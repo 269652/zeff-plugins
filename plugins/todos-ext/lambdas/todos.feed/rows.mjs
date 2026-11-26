@@ -95,6 +95,11 @@ export function rowTools(t, lang) {
       qPay: `pay-${r.id}`,
       qRepeat: `repeat-${r.id}`,
       qDue: `due-${r.id}`,
+      qRemind: `remind-${r.id}`,
+      remind: r.reminderAt ? `${r.reminderAt.slice(8, 10)}.${r.reminderAt.slice(5, 7)}. ${r.reminderAt.slice(11, 16)}` : "",
+      remindDate: r.reminderAt ? r.reminderAt.slice(0, 10) : "",
+      remindTime: r.reminderAt ? r.reminderAt.slice(11, 16) : "",
+      remindTip: r.reminderAt ? t("Reminder: {when} — change", { when: r.reminderAt.replace("T", " ") }) : t("Remind me — a notification at the time you set"),
       qOps: `ops-${r.id}`,
       // Under the row, as the built-in page had it: the context toggle (counted; its cards come when it opens), the actions as cards, the other ways, the plan.
       ctx: r.context && r.context.n > 0 && !closed ? JSON.stringify(r.context) : "",
