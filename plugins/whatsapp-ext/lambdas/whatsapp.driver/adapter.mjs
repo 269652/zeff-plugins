@@ -424,12 +424,13 @@ export async function readMedia({ contract, since, kinds, skip, maxFiles, maxByt
       const mime = String(m.mimetype || "").split(";")[0];
       const ext = mime.split("/")[1]?.replace(/^x-/, "").replace(/\+.*/, "") || "bin";
       const name = String(m.filename || "").trim() || `${kind === "document" ? "file" : "voice-message"}-${m.t}.${kind === "voice" ? "ogg" : ext}`;
-      const chatName = nameOf(chat.contact) || chat.formattedTitle || chat.name || chat.id?.user || "?";
+      // (the same name readMessages gives the conversation: the file and its chat belong together)
+      const chatName = chat.formattedTitle || chat.name || nameOf(chat.contact) || chat.id?.user || "?";
       const when = new Date(m.t * 1000);
       const stamp = `${String(when.getDate()).padStart(2, "0")}.${String(when.getMonth() + 1).padStart(2, "0")}. ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
       // The name the document gets: where it came from is in it (the Document review reads names): "WhatsApp Michel – rowCalc.html", "WhatsApp Michel – Sprachnachricht 28.11. 14:12.ogg".
       const docName = `WhatsApp ${chatName} - ${kind === "document" ? name : `${kind === "voice" ? "Sprachnachricht" : "Audio"} ${stamp}${/\.[a-z0-9]{2,4}$/i.test(name) ? name.slice(name.lastIndexOf(".")) : ""}`}`;
-      files.push({ id, chat: nameOf(chat.contact) || chat.formattedTitle || chat.name || chat.id?.user || "?", from: group ? nameOf(m.senderObj) || m.notifyName || "?" : nameOf(chat.contact) || chat.formattedTitle || chat.name || "?", t: m.t, kind, name, docName, mime, size: buf.byteLength, caption: String(m.caption || "").slice(0, 500), base64: toBase64(buf) });
+      files.push({ id, chat: chatName, from: group ? nameOf(m.senderObj) || m.notifyName || "?" : nameOf(chat.contact) || chat.formattedTitle || chat.name || "?", t: m.t, kind, name, docName, mime, size: buf.byteLength, caption: String(m.caption || "").slice(0, 500), base64: toBase64(buf) });
     } catch (e) {
       skipped.push({ id, why: String((e && e.message) || e).slice(0, 160) });
     }

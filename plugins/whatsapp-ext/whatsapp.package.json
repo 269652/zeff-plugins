@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "whatsapp-ext",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "name": "WhatsApp",
   "description": "WhatsApp read into Zeff — a sync of the Sync menu.",
   "icon": "🟢",
@@ -171,7 +171,8 @@
                       "base64": "{{ f.base64 }}",
                       "mime": "{{ f.mime }}",
                       "source": "whatsapp",
-                      "key": "{{ f.id }}"
+                      "key": "{{ f.id }}",
+                      "conv": "wa:{{ f.chat }}"
                     }
                   }
                 ]

@@ -2229,7 +2229,7 @@
     {
       "id": "whatsapp-ext",
       "name": "WhatsApp",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "description": "Reads your WhatsApp chats' messages into Zeff from WhatsApp Web in the account's automation Chrome — no chat opened, nothing marked read. Replies and a chat's history go through the same scraper. Its scraper is a lambda you (or the AI) can mend when WhatsApp Web changes.",
       "keywords": [
         "whatsapp",
@@ -2253,7 +2253,7 @@
           {
             "name": "WhatsApp",
             "icon": "🟢",
-            "version": "1.1.1",
+            "version": "1.1.2",
             "pages": 1
           }
         ],
@@ -2272,8 +2272,8 @@
         ]
       },
       "files": 8,
-      "size": 66599,
-      "hash": "3f087e53099bb0330e989baaf45c12df892b8306a97151ec63de8fb760fdd080",
+      "size": 66676,
+      "hash": "4970be4206d3b7ccec01dd9163924d46e416b4ad481d62c59f5816bb6cb8232b",
       "readme": "Reads your WhatsApp chats' messages into Zeff from WhatsApp Web in the account's automation Chrome — no chat opened, nothing marked read. Replies and a chat's history go through the same scraper. Its scraper is a lambda you (or the AI) can mend when WhatsApp Web changes."
     },
     {
