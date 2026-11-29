@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "documents-ext",
   "name": "Documents",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Your documents: the text read out of text files, Office files, PDFs, pictures and recordings, the AI's todos from them, which documents belong to which todo, your local folders read in by themselves. Its steps are lambdas and flows you or the AI can change.",
   "author": "Zeff",
   "keywords": ["documents", "pdf", "office", "files", "ocr", "text"],
