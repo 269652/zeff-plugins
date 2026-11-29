@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "news-ext",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "News",
   "description": "Your news, gathered for you: the feeds you pick, everything scored for you.",
   "icon": "📰",
@@ -1303,6 +1303,41 @@
                 "action": "sql.exec",
                 "input": {
                   "statements": "{{ steps.ahead.statements }}"
+                }
+              }
+            ],
+            "catch": []
+          },
+          {
+            "id": "softH",
+            "kind": "try",
+            "nodes": [
+              {
+                "id": "touch",
+                "kind": "action",
+                "action": "store.query",
+                "input": {
+                  "store": "news-ext.items",
+                  "limit": 1
+                }
+              },
+              {
+                "id": "plain",
+                "kind": "action",
+                "action": "lambda.invoke",
+                "input": {
+                  "name": "news.headlines",
+                  "event": {
+                    "batches": 2
+                  }
+                }
+              },
+              {
+                "id": "plainw",
+                "kind": "action",
+                "action": "sql.exec",
+                "input": {
+                  "statements": "{{ steps.plain.statements }}"
                 }
               }
             ],

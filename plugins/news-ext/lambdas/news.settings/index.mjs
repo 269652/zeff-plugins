@@ -7,7 +7,7 @@ import { ALL_FEEDS, DEFAULT_PREFS, STARTER_NAMES, categoriesOf, formatInterests,
  * returns { prefs } (the whole new value of the preference news:prefs, for the flow to keep) or { error }.
  */
 const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d);
-const BOOLS = ["topicSearch", "useWork", "useProfile", "diversity", "digest", "autoDiscover", "aiTags", "images", "prefetch", "funnel"];
+const BOOLS = ["topicSearch", "useWork", "useProfile", "diversity", "digest", "autoDiscover", "aiTags", "images", "prefetch", "funnel", "plainTitles"];
 const truthy = (v) => v === true || v === "true" || v === "on" || v === "1" || v === 1;
 
 export async function handler(event, context) {
@@ -76,6 +76,7 @@ export async function handler(event, context) {
       flag("images", "Pictures", "Show each item's picture (loaded from their sites by your browser)"),
       flag("prefetch", "Read ahead", "After each fetch, read the whole text of the best unread items"),
       flag("funnel", "The agent's filter", "An agent reads the news first and lets only what interests you through"),
+      flag("plainTitles", "Plain headlines", "The AI rewrites clickbait headlines from the headline and the article text — the original stays in the item (the headline and the start of the text go to your AI)"),
     ],
     sources,
     sourceCount: sources.length,

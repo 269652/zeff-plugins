@@ -22,6 +22,8 @@
 <on event="all" action="state" state="source" value=""/>
 <split side=left width=240>
 <col gap=4>
+<stick>
+<col gap=4>
 <heading level=2>News</heading>
 <col gap=1>
 {{#each data.news.views}}
@@ -29,6 +31,8 @@
 {{/each}}
 </col>
 <button run="news.fetch-round" done="Fetched." emit="news-changed" label="↻ Refresh" variant=primary wide=true/>
+</col>
+</stick>
 {{#if data.news.categories}}
 <col gap=1>
 <small><muted>Categories</muted></small>

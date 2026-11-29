@@ -7,7 +7,7 @@ import { DEFAULT_PREFS, FUNNEL_INSTRUCTIONS, FUNNEL_SCHEMA, tokens } from "./lib
  * has seen go first (they wouldn't be shown any more). The built-in's runFunnelRounds (src/plugins/news/funnel.ts, store.ts). event: { rounds } — 3 with the sync, 10 by hand.
  */
 const FUNNEL_DAYS = 2;
-const STALE = "gate = '' and state = 'new' and seen_at is null and vote != 1 and published_at <= ?1 and id not in (select item_id from news_similar)";
+const STALE = "gate = '' and state = 'new' and seen_at is null and vote != 1 and published_at <= ? and id not in (select item_id from news_similar)";
 const tagsOf = (raw) => {
   try {
     const t = JSON.parse(raw ?? "[]");
@@ -32,7 +32,7 @@ export async function handler(event, context) {
   const statements = [];
   const cleared = (await q(`select count(*) n from news_items where ${STALE}`, [cutoff]))[0]?.n ?? 0;
   if (cleared) {
-    statements.push({ sql: `insert or replace into news_gone (url_key, title_key, at) select url_key, case when length(title_key) > 12 then title_key else '' end, ?2 from news_items where ${STALE}`, params: [cutoff, nowIso] });
+    statements.push({ sql: `insert or replace into news_gone (url_key, title_key, at) select url_key, case when length(title_key) > 12 then title_key else '' end, ? from news_items where ${STALE}`, params: [nowIso, cutoff] });
     statements.push({ sql: `delete from news_items where ${STALE}`, params: [cutoff] });
   }
 

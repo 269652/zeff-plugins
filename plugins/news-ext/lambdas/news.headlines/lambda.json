@@ -1,0 +1,14 @@
+{
+  "name": "news.headlines",
+  "label": "News: plain headlines",
+  "what": "Clickbait headlines of the best new items are rewritten from the headline and the text of the article — what happened, not the tease. The original is kept.",
+  "kind": "function",
+  "zeff": [
+    "pref.get",
+    "sql.query",
+    "prompts.fill",
+    "ai.json"
+  ],
+  "timeoutMs": 600000,
+  "memoryMb": 256
+}

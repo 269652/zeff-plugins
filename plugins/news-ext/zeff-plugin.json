@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "news-ext",
   "name": "News",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Your news, gathered for you: the feeds you pick plus a search per interest, everything scored for you, filtered by an agent, tagged, with an overview, stories, discovery, a page and settings of its own, a widget, a Today line and the news you kept for databases.",
   "author": "Zeff",
   "keywords": ["news", "feeds", "rss", "interests", "reading"],
@@ -98,6 +98,11 @@
         "id": "digest",
         "label": "News: the overview",
         "what": "The briefing of the day: what matters, the themes, the few to read first."
+      },
+      {
+        "id": "headlines",
+        "label": "News: plain headlines",
+        "what": "Rewrites clickbait headlines from the headline and the text of the article: what happened, not the tease. The original is kept."
       }
     ],
     "stores": [
@@ -235,6 +240,10 @@
           },
           {
             "name": "content",
+            "type": "text"
+          },
+          {
+            "name": "title_orig",
             "type": "text"
           }
         ]
