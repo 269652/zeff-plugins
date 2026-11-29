@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "whatsapp-ext",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "WhatsApp",
   "description": "WhatsApp read into Zeff — a sync of the Sync menu.",
   "icon": "🟢",
@@ -44,7 +44,7 @@
       "flow": {
         "name": "whatsapp.sync",
         "title": "Read WhatsApp",
-        "description": "Your chats' latest messages (WhatsApp Web's chat list — no chat opened, nothing marked read).",
+        "description": "Your chats' latest messages (WhatsApp Web's chat list — no chat opened, nothing marked read) The files and voice messages sent to you are kept as documents (read, voice messages transcribed) for the Document review.",
         "inputs": [],
         "nodes": [
           {
@@ -123,6 +123,61 @@
               "source": "whatsapp",
               "messages": "{{ steps.read.messages }}"
             }
+          },
+          {
+            "id": "media",
+            "kind": "try",
+            "nodes": [
+              {
+                "id": "taken",
+                "kind": "action",
+                "action": "documents.taken",
+                "input": {
+                  "source": "whatsapp"
+                }
+              },
+              {
+                "id": "files",
+                "kind": "action",
+                "action": "driver.call",
+                "input": {
+                  "name": "whatsapp.driver",
+                  "event": {
+                    "tool": "whatsapp_media",
+                    "args": {
+                      "days": 3,
+                      "maxFiles": 6,
+                      "maxMB": 8,
+                      "skip": "{{ steps.taken.keys }}",
+                      "openIfMissing": false,
+                      "launch": false
+                    }
+                  }
+                }
+              },
+              {
+                "id": "keepf",
+                "kind": "foreach",
+                "items": "{{ steps.files.files }}",
+                "as": "f",
+                "max": 30,
+                "nodes": [
+                  {
+                    "id": "adddoc",
+                    "kind": "action",
+                    "action": "documents.add",
+                    "input": {
+                      "name": "{{ f.docName }}",
+                      "base64": "{{ f.base64 }}",
+                      "mime": "{{ f.mime }}",
+                      "source": "whatsapp",
+                      "key": "{{ f.id }}"
+                    }
+                  }
+                ]
+              }
+            ],
+            "catch": []
           },
           {
             "id": "fine",

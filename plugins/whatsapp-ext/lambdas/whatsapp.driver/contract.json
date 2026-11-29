@@ -31,6 +31,13 @@
       ],
       "optional": true,
       "note": "Whether an id is you — a group message that mentions or quotes you is to you."
+    },
+    "download": {
+      "names": [
+        "WAWebDownloadManager"
+      ],
+      "optional": true,
+      "note": "The app's own decrypting download of a message's file (downloadAndMaybeDecrypt({ directPath, mediaKey, … })): what whatsapp_media takes the files with. Found by name, else by that function."
     }
   },
   "selectors": {

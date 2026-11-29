@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import { connectToChrome, ChromeConnectError, withTabLock } from "zeff:chrome";
 import { serveMcp } from "zeff:automation/mcp-stdio";
 import { report } from "zeff:automation/contract";
-import { contract as loadContract, css, inPage, parseWhen, readRows, readState, readHeader, readMessages, readHistory, scrollChatTop, sentSeen, selfCheck } from "./adapter.mjs";
+import { contract as loadContract, css, inPage, parseWhen, readRows, readState, readHeader, readMessages, readMedia, readHistory, scrollChatTop, sentSeen, selfCheck } from "./adapter.mjs";
 
 export { parseWhen };
 
@@ -270,6 +270,26 @@ async function whatsappMessages({ days = 3, maxLoads = 4, maxMessages = 3000, op
 }
 
 /**
+ * The files and voice messages sent to you (documents of any type, voice messages, audio) of the chats active in the last days, downloaded by WhatsApp Web's own
+ * download — no chat opened, nothing marked read. `skip`: message ids already taken. Returns JSON { files: [{ id, chat, from, t, kind, name, mime, size, caption,
+ * base64 }], skipped: [{ id, why }] }.
+ */
+async function whatsappMedia({ days = 3, kinds = [], skip = [], maxFiles = 10, maxMB = 15, openIfMissing = false, launch = openIfMissing } = {}) {
+  const C = loadContract();
+  const span = Math.min(120, Math.max(1, Number(days) || 3));
+  const browser = await connectToChrome(CDP, { launchUrls: launch ? [HOME] : [] });
+  try {
+    const page = await whatsappPage(browser, C, { openIfMissing: !!openIfMissing });
+    const got = await inPage(page, readMedia, { contract: C, since: Math.floor(Date.now() / 1000) - span * 86400, kinds: Array.isArray(kinds) ? kinds : [], skip: Array.isArray(skip) ? skip.slice(0, 5000) : [], maxFiles: Math.min(30, Math.max(1, Number(maxFiles) || 10)), maxBytes: Math.min(50, Math.max(1, Number(maxMB) || 15)) * 1048576 });
+    if (got.error) return noInternals(got);
+    debug(`${got.files.length} files taken, ${got.skipped.length} skipped (downloader ${got.downloader})`);
+    return JSON.stringify({ files: got.files, skipped: got.skipped, downloader: got.downloader });
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}
+
+/**
  * Send a message to a chat — on your click (an Auto-Aktion), never by itself: the chat found by its
  * exact name through WhatsApp Web's search and opened (that marks it read, as you'd do), checked
  * that it's that chat, the text typed (line breaks as Shift+Enter) and sent; seen as sent.
@@ -398,6 +418,22 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { chat: { type: "string", description: "The chat's exact name." }, text: { type: "string", description: "The message." } }, required: ["chat", "text"] },
   },
   {
+    name: "whatsapp_media",
+    description: "Download the files and voice messages sent to you (documents of any type, voice messages, audio) of the chats active in the last days through WhatsApp Web's own download — read-only: no chat opened, nothing marked read. skip: message ids already taken. Returns JSON { files: [{ id, chat, from, t, kind, name, mime, size, caption, base64 }], skipped: [{ id, why }], downloader }.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        days: { type: "number", description: "How many days back (default 3, at most 120)." },
+        kinds: { type: "array", items: { type: "string", enum: ["document", "voice", "audio"] }, description: "Which (default all three)." },
+        skip: { type: "array", items: { type: "string" }, description: "Message ids not to take again." },
+        maxFiles: { type: "number", description: "At most this many files (default 10, at most 30)." },
+        maxMB: { type: "number", description: "Skip files above this size (default 15)." },
+        openIfMissing: OPEN,
+        launch: LAUNCH,
+      },
+    },
+  },
+  {
     name: "whatsapp_messages",
     description: "Read the messages of the chats active in the last days from WhatsApp Web — read-only: what it has decrypted for display, earlier ones loaded from its local store; no chat opened, nothing marked read. Returns JSON { messages } — or { error: \"no-internals\" } when WhatsApp Web doesn't offer that (use whatsapp_chats then).",
     inputSchema: {
@@ -426,6 +462,7 @@ const locked = (tool, fn) => (args) => withTabLock("WhatsApp", tool, () => fn(ar
       whatsapp_selftest: locked("whatsapp_selftest", whatsappSelftest),
       whatsapp_chats: locked("whatsapp_chats", whatsappChats),
       whatsapp_messages: locked("whatsapp_messages", whatsappMessages),
+      whatsapp_media: locked("whatsapp_media", whatsappMedia),
       whatsapp_history: locked("whatsapp_history", whatsappHistory),
       whatsapp_send: locked("whatsapp_send", whatsappSend),
     },

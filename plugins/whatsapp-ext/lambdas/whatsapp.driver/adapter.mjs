@@ -323,3 +323,116 @@ export async function runSelfCheck(page) {
   const checks = await inPage(page, selfCheck, { contract: c });
   return report("whatsapp", checks, c);
 }
+
+/**
+ * The files and voice messages of the chats active since `since` (seconds) — documents (any file type), voice messages and audio sent TO you, at most
+ * `maxFiles`, each at most `maxBytes`, not the ones in `skip` (message ids already taken) — downloaded by WhatsApp Web's own download (the same decrypting
+ * download the app uses when you tap a file), nothing opened or marked seen. Returns { files: [{ id, chat, from, t, kind, name, mime, size, caption, base64 }],
+ * skipped: [{ id, why }] } — `skipped` says why a file wasn't taken (the contract drifts: the first thing to look at when no file comes).
+ */
+export async function readMedia({ contract, since, kinds, skip, maxFiles, maxBytes }) {
+  const P = window.__zeffProbe;
+  const C = P.module(contract.modules.collections)?.mod;
+  if (!C?.Chat?.getModelsArray) return { error: "no-internals", missing: ["collections"] };
+  const known = new Set(skip || []);
+  // The download: by the module's known name (contract.modules.download), else by what it can do. Its shape has changed over time: the module itself, its
+  // `downloadManager`, or its default export.
+  const found = P.module(contract.modules.download) ?? P.module({ names: [], has: ["downloadAndMaybeDecrypt:function"] }) ?? P.module({ names: [], has: ["downloadManager.downloadAndMaybeDecrypt:function"] });
+  const dm = [found?.mod?.downloadManager, found?.mod?.default, found?.mod].find((x) => x && typeof x.downloadAndMaybeDecrypt === "function") ?? null;
+  const KIND = { document: "document", ptt: "voice", audio: "audio" };
+  const idOf = (chat, m) => (typeof m.id?._serialized === "string" ? m.id._serialized : /^(true|false)_/.test(String(m.id ?? "")) ? String(m.id) : `${chat.id?._serialized}|${m.t}`);
+  const nameOf = (c) => c?.formattedName || c?.name || c?.pushname || c?.verifiedName || c?.id?.user || "";
+  const toBase64 = (buf) => {
+    const bytes = new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+  const download = async (m) => {
+    // 1. the app's own decrypting download. It wants the message's mimetype, and a logging object (downloadQpl) it only calls — a stand-in that accepts
+    // any call is enough (without it: "Cannot read properties of undefined (reading 'addAnnotations')"). A file WhatsApp no longer keeps answers 404.
+    if (dm && m.directPath && m.mediaKey) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 45000);
+      const stub = () => new Proxy(function () {}, { get: (t, k) => (k === "then" ? undefined : stub()), apply: () => stub() });
+      try {
+        const buf = await dm.downloadAndMaybeDecrypt({ directPath: m.directPath, encFilehash: m.encFilehash, filehash: m.filehash, mediaKey: m.mediaKey, mediaKeyTimestamp: m.mediaKeyTimestamp, type: m.type === "ptt" ? "audio" : m.type, mimetype: m.mimetype, signal: ac.signal, downloadQpl: stub() });
+        if (buf) return buf;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    // 2. what the message model itself offers
+    if (typeof m.downloadMedia === "function") {
+      const r = await m.downloadMedia({ downloadEvenIfExpensive: true, rmrReason: 1 });
+      const blob = r?.mediaBlob ?? r?.blob ?? r;
+      if (blob?.arrayBuffer) return blob.arrayBuffer();
+    }
+    // 3. already downloaded for display
+    const blob = m.mediaData?.mediaBlob;
+    if (blob?.arrayBuffer) return blob.arrayBuffer();
+    throw new Error(dm ? "no way to download this message's file" : "no download module (contract.modules.download)");
+  };
+  const wanted = new Set((kinds && kinds.length ? kinds : ["document", "voice", "audio"]).map(String));
+  const files = [];
+  const skipped = [];
+  const chats = C.Chat.getModelsArray().filter((c) => !c.archive && !/@(newsletter|broadcast)$/.test(c.id?._serialized ?? "") && c.id?.user !== "status" && c.id?.user !== "0");
+  // (a chat with only its latest message loaded — WhatsApp Web loads the rest when it is opened — gets its recent ones, as readMessages does: nothing is opened or marked read)
+  const load = P.module(contract.modules.load)?.mod;
+  const lastAt = (c) => Math.max(c.t || 0, ...(c.msgs?.getModelsArray?.() ?? []).map((m) => m.t || 0));
+  for (const chat of chats) {
+    const msgs = () => chat.msgs?.getModelsArray?.() ?? [];
+    if (lastAt(chat) < since || !load) continue;
+    try {
+      if (!msgs().length && load.loadRecentMsgs) await load.loadRecentMsgs({ chat, msgs: chat.msgs });
+      // earlier ones, from WhatsApp's own store, until the window is covered (a few times at most — as readMessages)
+      for (let n = 0; n < 4 && msgs().length && msgs()[0].t >= since; n++) {
+        const before = msgs().length;
+        await load.loadEarlierMsgs({ chat, msgs: chat.msgs }).catch(() => load.loadEarlierMsgs(chat));
+        if (msgs().length === before) break;
+      }
+    } catch {
+      // as it is
+    }
+  }
+  const list = [];
+  for (const chat of chats) {
+    const group = !!chat.isGroup || /@g\.us$/.test(chat.id?._serialized ?? "");
+    for (const m of chat.msgs?.getModelsArray?.() ?? []) {
+      const kind = KIND[m.type];
+      if (!kind || !wanted.has(kind) || m.t < since || m.id?.fromMe || m.isNotification || m.revokeTimestamp) continue;
+      const id = idOf(chat, m);
+      if (known.has(id)) continue;
+      list.push({ chat, m, id, kind, group });
+    }
+  }
+  // (the newest first: the maximum cuts the oldest)
+  list.sort((a, b) => b.m.t - a.m.t);
+  for (const { chat, m, id, kind, group } of list) {
+    if (files.length >= maxFiles) break;
+    const size = Number(m.size) || 0;
+    if (size > maxBytes) {
+      skipped.push({ id, why: `too large (${Math.round(size / 1048576)} MB)` });
+      continue;
+    }
+    try {
+      const buf = await download(m);
+      if (buf.byteLength > maxBytes) {
+        skipped.push({ id, why: "too large" });
+        continue;
+      }
+      const mime = String(m.mimetype || "").split(";")[0];
+      const ext = mime.split("/")[1]?.replace(/^x-/, "").replace(/\+.*/, "") || "bin";
+      const name = String(m.filename || "").trim() || `${kind === "document" ? "file" : "voice-message"}-${m.t}.${kind === "voice" ? "ogg" : ext}`;
+      const chatName = nameOf(chat.contact) || chat.formattedTitle || chat.name || chat.id?.user || "?";
+      const when = new Date(m.t * 1000);
+      const stamp = `${String(when.getDate()).padStart(2, "0")}.${String(when.getMonth() + 1).padStart(2, "0")}. ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
+      // The name the document gets: where it came from is in it (the Document review reads names): "WhatsApp Michel – rowCalc.html", "WhatsApp Michel – Sprachnachricht 28.11. 14:12.ogg".
+      const docName = `WhatsApp ${chatName} - ${kind === "document" ? name : `${kind === "voice" ? "Sprachnachricht" : "Audio"} ${stamp}${/\.[a-z0-9]{2,4}$/i.test(name) ? name.slice(name.lastIndexOf(".")) : ""}`}`;
+      files.push({ id, chat: nameOf(chat.contact) || chat.formattedTitle || chat.name || chat.id?.user || "?", from: group ? nameOf(m.senderObj) || m.notifyName || "?" : nameOf(chat.contact) || chat.formattedTitle || chat.name || "?", t: m.t, kind, name, docName, mime, size: buf.byteLength, caption: String(m.caption || "").slice(0, 500), base64: toBase64(buf) });
+    } catch (e) {
+      skipped.push({ id, why: String((e && e.message) || e).slice(0, 160) });
+    }
+  }
+  return { files, skipped, chats: chats.length, downloader: dm ? "found" : "missing" };
+}
