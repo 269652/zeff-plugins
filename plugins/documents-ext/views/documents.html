@@ -46,8 +46,8 @@
 <grid cols=4 gap=3 min=200>
 {{#each data.docs.items}}
 <col gap=1>
-<row gap=2><check bind="checked" value="{{ id }}"/><grow/>{{#if unread}}<dot color="#4f46e5"/>{{/if}}</row>
 <box action="state" state="selected" value="{{ id }}" tip="{{ tip }}">
+<check bind="checked" value="{{ id }}" corner=tl/>{{#if unread}}<dot color="#4f46e5" corner=br tip="Unread"/>{{/if}}
 <col gap=2>
 {{#if isImage}}<img src="{{ fileUrl }}" alt="{{ title }}" h=140 fit=cover/>{{#else}}<box tone=muted><col gap=1 align=center><heading level=1>{{ icon }}</heading><small><muted>{{ ending }}</muted></small></col></box>{{/if}}
 <clamp lines=2>{{#if unread}}<b>{{ title | truncate(80) }}</b>{{#else}}{{ title | truncate(80) }}{{/if}}</clamp>

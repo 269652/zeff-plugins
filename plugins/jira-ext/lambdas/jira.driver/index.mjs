@@ -302,7 +302,7 @@ export async function handler(event, context) {
       const myRaw = extractIssues(payloadOf(await call(tool, { jql, limit, fields, expand: "changelog" })));
       const myTickets = normalize(myRaw);
 
-      // 2. All issues on each enabled board (any assignee); the first enabled board wins per ticket.
+      // 2. All issues on each enabled board (any assignee) — a ticket on several boards is a member of each (its board_id: the first).
       const members = [];
       const seen = new Set();
       const boardTickets = [];
@@ -312,22 +312,50 @@ export async function handler(event, context) {
         for (let startAt = 0; startAt < BOARD_MAX; startAt += BOARD_PAGE) {
           let payload;
           try {
-            payload = payloadOf(await call("jira_get_board_issues", { board_id: String(boardId), jql: "ORDER BY updated DESC", fields, limit: BOARD_PAGE, start_at: startAt }));
+            payload = payloadOf(await call("jira_get_board_issues", { board_id: String(boardId), jql: "ORDER BY updated DESC", fields: `${fields},sprint`, limit: BOARD_PAGE, start_at: startAt }));
           } catch {
             unread.push(boardId);
             break;
           }
           const raw = extractIssues(payload);
           if (raw.length === 0) break;
+          // (a ticket on several boards belongs to each of them — the sprint board and the project board alike — with its sprint there)
+          const sprintOf = new Map(raw.map((r) => [String(r?.key ?? "").toUpperCase(), r?.sprint]));
           for (const x of normalize(raw)) {
             boardTickets.push(x);
-            if (!seen.has(x.key)) {
-              seen.add(x.key);
-              members.push({ key: x.key, boardId });
-            }
+            const pair = `${boardId}|${x.key}`;
+            if (seen.has(pair)) continue;
+            seen.add(pair);
+            const sp = sprintOf.get(x.key.toUpperCase());
+            members.push({ key: x.key, boardId, ...(sp?.name ? { sprint: sp.name, sprintState: sp.state ?? "" } : {}) });
           }
           const total = Number(payload?.total ?? 0);
           if (raw.length < BOARD_PAGE || (total > 0 && startAt + BOARD_PAGE >= total)) break;
+        }
+        // A scrum board: which of its tickets are in which open sprint (the active one, the planned ones) — the rest is its backlog.
+        if (!unread.includes(boardId)) {
+          let sprints = [];
+          try {
+            const sp = payloadOf(await call("jira_get_sprints_from_board", { board_id: String(boardId), state: "active,future" }));
+            sprints = (Array.isArray(sp) ? sp : (sp?.values ?? sp?.sprints ?? [])).filter((x) => x && x.id);
+          } catch {
+            // (a kanban board: no sprints)
+          }
+          const inSprint = new Map();
+          for (const sprint of sprints.slice(0, 12)) {
+            for (let at = 0; at < BOARD_MAX; at += BOARD_PAGE) {
+              let page;
+              try {
+                page = payloadOf(await call("jira_get_sprint_issues", { sprint_id: String(sprint.id), fields: "status", limit: BOARD_PAGE, start_at: at }));
+              } catch {
+                break;
+              }
+              const got = extractIssues(page);
+              for (const r of got) if (r?.key) inSprint.set(String(r.key).toUpperCase(), { sprint: String(sprint.name ?? ""), sprintState: String(sprint.state ?? "").toLowerCase() });
+              if (got.length < BOARD_PAGE) break;
+            }
+          }
+          if (inSprint.size) for (const m of members) if (m.boardId === boardId) Object.assign(m, inSprint.get(m.key.toUpperCase()) ?? { sprint: undefined, sprintState: undefined });
         }
       }
       if (myTickets.length === 0 && boardTickets.length === 0) throw new Error(`The Jira MCP tool "${tool}" / jira_get_board_issues returned no recognizable issues. Check the plugin's settings.`);

@@ -1,0 +1,10 @@
+{
+  "name": "adpworld.settings",
+  "label": "ADP World: where",
+  "what": "where: the sign-in and payslip addresses (the plugin's settings), and what the sync says when the automation Chrome isn't running.",
+  "kind": "function",
+  "zeff": [],
+  "timeoutMs": 60000,
+  "memoryMb": 128,
+  "secrets": ["SIGNIN_URL", "PAYSLIP_URL"]
+}

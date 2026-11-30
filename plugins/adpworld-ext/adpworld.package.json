@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "adpworld-ext",
+  "version": "1.0.0",
+  "name": "ADP World",
+  "description": "Your payslips from ADP World in the documents — a sync of the Sync menu.",
+  "icon": "🧾",
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "ADP World",
+      "icon": "🧾",
+      "content": { "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Your payslips from ADP World, read in the automation Chrome and kept in the documents (source ADP World). The sync is the flow below — a step of the Sync menu, once a day. You sign in to ADP World yourself in the automation Chrome; when that has run out, Zeff says so and its \"Sign in\" opens the sign-in page. The scraper is the driver lambda adpworld.driver (Studio → Lambdas): when ADP changes its page, it is mended there." }] }] }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Read the ADP World payslips",
+      "icon": "⚡",
+      "content": { "type": "doc", "content": [{ "type": "paragraph" }] },
+      "flow": {
+        "name": "adpworld.sync",
+        "title": "Read the ADP World payslips",
+        "description": "Your payslips from ADP World — found by the scraper adpworld.driver in the automation Chrome, each new one downloaded into the documents (source adpworld). By itself only while the automation Chrome runs.",
+        "inputs": [],
+        "nodes": [
+          { "id": "cfg", "kind": "action", "action": "lambda.invoke", "input": { "name": "adpworld.settings", "event": {} } },
+          { "id": "up", "kind": "action", "action": "chrome.up", "input": {} },
+          { "id": "wait", "kind": "if", "when": "env.trigger.kind == 'schedule' and not steps.up.up", "then": [{ "id": "later", "kind": "return", "value": { "ok": false, "message": "{{ steps.cfg.notRunning }}" } }], "else": [] },
+          { "id": "taken", "kind": "action", "action": "documents.taken", "input": { "source": "adpworld" } },
+          {
+            "id": "reading",
+            "kind": "try",
+            "nodes": [
+              { "id": "read", "kind": "action", "action": "driver.call", "input": { "name": "adpworld.driver", "event": { "tool": "payslips", "payslipUrl": "{{ steps.cfg.payslipUrl }}", "signinUrl": "{{ steps.cfg.signinUrl }}", "skip": "{{ steps.taken.keys }}", "launch": "{{ env.trigger.kind != 'schedule' }}" } } }
+            ],
+            "catch": [
+              { "id": "signin", "kind": "action", "action": "login.notice", "input": { "service": "adpworld", "label": "ADP World", "url": "{{ steps.cfg.signinUrl }}", "message": "{{ error.message }}" } },
+              { "id": "failed", "kind": "return", "value": { "ok": false, "message": "{{ error.message | truncate(300) }}" } }
+            ]
+          },
+          {
+            "id": "keep",
+            "kind": "foreach",
+            "items": "{{ steps.read.files }}",
+            "as": "f",
+            "max": 60,
+            "nodes": [
+              { "id": "adddoc", "kind": "action", "action": "documents.add", "input": { "name": "{{ f.name }}", "base64": "{{ f.base64 }}", "mime": "{{ f.mime }}", "source": "adpworld", "key": "{{ f.id }}" } }
+            ]
+          },
+          { "id": "fine", "kind": "action", "action": "login.notice", "input": { "service": "adpworld", "label": "ADP World", "url": "{{ steps.cfg.signinUrl }}", "ok": true } },
+          { "id": "done", "kind": "return", "value": { "ok": "{{ steps.read.ok }}", "message": "{{ steps.read.message }}" } }
+        ],
+        "requested": { "driver": ["adpworld.driver"], "sync": ["documents"] },
+        "triggers": [{ "kind": "schedule", "everyMinutes": 1440, "from": "08:00", "to": "20:00" }],
+        "sync": { "label": "ADP World", "what": "Your payslips from ADP World (ADP World opened in a fresh tab of the automation Chrome, each new payslip downloaded into the documents — nothing in ADP changes)", "chrome": true }
+      }
+    }
+  ]
+}

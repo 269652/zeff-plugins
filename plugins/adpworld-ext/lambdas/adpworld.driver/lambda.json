@@ -1,0 +1,8 @@
+{
+  "name": "adpworld.driver",
+  "label": "ADP World: the scraper",
+  "what": "Reads your payslips in ADP World in the account's automation Chrome (a fresh tab, the payslip page opened, each new payslip's PDF downloaded with your sign-in, the tab closed — nothing changes in ADP). Tool payslips { payslipUrl, signinUrl, skip, launch } -> { files, ok, message, probe }; tool probe -> what the page shows (to mend the scraper).",
+  "kind": "driver",
+  "timeoutMs": 600000,
+  "memoryMb": 512
+}

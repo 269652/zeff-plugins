@@ -1,0 +1,43 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "adpworld-ext",
+  "name": "ADP World",
+  "version": "1.0.0",
+  "description": "Your payslips from ADP World in Zeff's documents: read in the account's automation Chrome (you sign in there yourself — Zeff never types credentials), each new payslip downloaded once. A todo's plan offers them where a task needs proof of income.",
+  "author": "Zeff",
+  "keywords": ["adp", "payslip", "gehaltsabrechnung", "entgeltabrechnung", "documents"],
+  "category": "finance",
+  "icon": "🧾",
+  "requires": { "plugins": ["documents"] },
+  "apiVersion": 1,
+  "permissions": ["exec"],
+  "contributes": {
+    "lambdas": "lambdas",
+    "workspacePackages": ["adpworld.package.json"],
+    "settings": [
+      {
+        "key": "SIGNIN_URL",
+        "label": "Sign-in address",
+        "kind": "text",
+        "default": "https://online.emea.adp.com/signin/v1/?APPID=ADPworld&productId=d3012000-a7b7-6167-e053-f282530b58ef",
+        "help": "Where ADP World is signed in to. You sign in yourself in the automation Chrome; Zeff opens this page when the sign-in has run out."
+      },
+      {
+        "key": "PAYSLIP_URL",
+        "label": "Payslip address",
+        "kind": "text",
+        "default": "https://adpworld.adp.com/ADPWorld/",
+        "help": "The ADP World page with your payslips."
+      }
+    ],
+    "docGenerators": [
+      {
+        "id": "payslips",
+        "label": "Payslips (ADP World)",
+        "describe": "Gehaltsabrechnungen / Entgeltabrechnungen / Lohnabrechnungen (Gehaltsnachweise, Einkommensnachweise) der letzten Monate als PDF aus ADP World — Nachweis über das Einkommen, z. B. für Gläubiger, Inkasso, Schuldnerberatung, Vermieter, Bank, Behörden.",
+        "documents": { "source": "adpworld", "newest": 3 },
+        "flow": "adpworld.sync"
+      }
+    ]
+  }
+}
