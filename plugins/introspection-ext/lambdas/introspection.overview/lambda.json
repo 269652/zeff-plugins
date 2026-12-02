@@ -1,0 +1,18 @@
+{
+  "name": "introspection.overview",
+  "label": "Introspection: how Zeff is used",
+  "what": "What you used in the last days and what stood in the way — the pages you open and the apps you never do, what fails, what is slow, what you click again and again, when in the day you work — from what Zeff notes about its use (names and counts). Also as a short text for the AI, and the hints for the pages where something is slow or fails.",
+  "kind": "function",
+  "zeff": [
+    "core.sql.query",
+    "apps.list",
+    "pages.titles",
+    "db.query"
+  ],
+  "sql": [
+    "usage_days",
+    "usage_events"
+  ],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

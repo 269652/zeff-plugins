@@ -1,0 +1,32 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "introspection-ext",
+  "name": "Introspection",
+  "version": "0.1.0",
+  "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow, what you click again and again — with suggestions from the AI you accept or wave away, and a hint on the page where something stands in your way. It reads only what Zeff notes about its use (names and counts); nothing changes without your click.",
+  "author": "Zeff",
+  "keywords": ["usage", "habits", "suggestions", "improve", "introspection", "friction"],
+  "category": "ai",
+  "icon": "🔍",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "lambdas": "lambdas",
+    "workspacePackages": ["introspection.package.json"],
+    "aiTasks": [
+      {
+        "id": "suggest",
+        "label": "Introspection: suggestions",
+        "what": "Suggests improvements from how Zeff was used — it is given the names of your pages, flows and tools with their counts, never what is in them."
+      }
+    ],
+    "reviewSources": [
+      {
+        "id": "suggestions",
+        "label": "Suggestions for your Zeff",
+        "listLambda": "introspection.review",
+        "actFlow": "introspection.review-act"
+      }
+    ]
+  }
+}

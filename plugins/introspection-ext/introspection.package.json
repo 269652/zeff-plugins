@@ -1,0 +1,495 @@
+{
+  "format": 1,
+  "id": "introspection-ext",
+  "version": "1.0.0",
+  "name": "Introspection",
+  "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow — with suggestions you accept or wave away.",
+  "icon": "🔍",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Introspection",
+      "icon": "🔍",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "How you use Zeff — and what could be better. The overview is the database below; its flows are the pages beside it."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It reads only what Zeff notes about its use (names and counts, Settings → What leaves this PC). A suggestion changes nothing by itself: you accept it or wave it away."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Introspection",
+      "icon": "🔍",
+      "slug": "introspection",
+      "schema": {
+        "titleName": "Suggestion",
+        "properties": [
+          {
+            "id": "pkind",
+            "name": "Kind",
+            "type": "select",
+            "options": [
+              {
+                "id": "k1",
+                "name": "Setting",
+                "color": "blue"
+              },
+              {
+                "id": "k2",
+                "name": "Change",
+                "color": "orange"
+              },
+              {
+                "id": "k3",
+                "name": "Automation",
+                "color": "green"
+              },
+              {
+                "id": "k4",
+                "name": "New app",
+                "color": "yellow"
+              },
+              {
+                "id": "k5",
+                "name": "Clean-up",
+                "color": "blue"
+              }
+            ]
+          },
+          {
+            "id": "pstatus",
+            "name": "Status",
+            "type": "select",
+            "options": [
+              {
+                "id": "s1",
+                "name": "New",
+                "color": "blue"
+              },
+              {
+                "id": "s2",
+                "name": "Accepted",
+                "color": "green"
+              },
+              {
+                "id": "s3",
+                "name": "Dismissed",
+                "color": "yellow"
+              },
+              {
+                "id": "s4",
+                "name": "Done",
+                "color": "green"
+              }
+            ]
+          },
+          {
+            "id": "pwhat",
+            "name": "What",
+            "type": "text"
+          },
+          {
+            "id": "pwhy",
+            "name": "Why",
+            "type": "text"
+          },
+          {
+            "id": "peffort",
+            "name": "Effort",
+            "type": "select",
+            "options": [
+              {
+                "id": "e1",
+                "name": "Small",
+                "color": "green"
+              },
+              {
+                "id": "e2",
+                "name": "Medium",
+                "color": "yellow"
+              },
+              {
+                "id": "e3",
+                "name": "Large",
+                "color": "orange"
+              }
+            ]
+          },
+          {
+            "id": "pkey",
+            "name": "Key",
+            "type": "text"
+          },
+          {
+            "id": "pfound",
+            "name": "Found",
+            "type": "date"
+          }
+        ],
+        "views": [
+          {
+            "id": "vio1",
+            "name": "Overview",
+            "type": "app",
+            "app": "template",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": [],
+            "template": "<state name=\"days\" value=\"30\" keep=true/>\n<data name=\"o\" lambda=\"introspection.overview\" with=\"days={{ state.days }}\"/>\n<on event=\"looked\" action=\"reload\"/>\n<header title=\"Introspection\" subtitle=\"How you use Zeff — and what could be better\" icon=\"🔍\">\n<tabs bind=\"days\" options=\"7:7 days, 30:30 days, 90:90 days\" look=pill/>\n<button run=\"introspection.suggest\" with=\"days={{ state.days }}\" done=\"Looked.\" emit=\"looked\" label=\"Look for suggestions now\" icon=\"✨\" variant=primary confirm=\"This sends the names of your pages, flows and tools with their counts to the AI you chose — never what is in them. Go on?\"/>\n</header>\n{{#if not data.o}}<muted>Loading …</muted>{{#else}}\n{{#if data.o.empty}}\n<empty icon=\"📭\" title=\"Nothing noted yet\" text=\"Zeff notes which pages, flows and tools you use — names and counts only. Use Zeff for a while, then look here again.\"/>\n<row gap=2 justify=start><a href=\"/privacy/usage\">What Zeff notes about its use — and the switch</a></row>\n{{#else}}\n<grid cols=4 min=150>\n<tile label=\"Page views\" value=\"{{ data.o.figures.views }}\" sub=\"on {{ data.o.figures.activeDays }} days\" icon=\"👀\"/>\n<tile label=\"Time in view\" value=\"{{ data.o.figures.minutes }} min\" icon=\"⏱\"/>\n<tile label=\"Runs\" value=\"{{ data.o.figures.runs }}\" sub=\"flows, functions, actions\" icon=\"⚙️\"/>\n{{#if data.o.figures.fails}}<tile label=\"Failed\" value=\"{{ data.o.figures.fails }}\" sub=\"{{ data.o.figures.failRate }} % of the runs\" tone=warn icon=\"⚠️\"/>{{#else}}<tile label=\"Failed\" value=\"0\" sub=\"nothing failed\" tone=good icon=\"✅\"/>{{/if}}\n</grid>\n<let name=\"fresh\" value=\"rows | where('Status', 'New')\"/>\n<let name=\"accepted\" value=\"rows | where('Status', 'Accepted')\"/>\n<section title=\"Suggestions\" aside=\"{{ fresh | count }} new\" card=true>\n<cards source=\"fresh\" cols=2 empty=\"No open suggestions. “Look for suggestions now” asks the AI; it also looks every Monday morning.\">\n<col gap=1>\n<row gap=2 align=center>{{ Kind | chip }}<small><muted>{{ Effort }}</muted></small></row>\n<b>{{ title }}</b>\n<text>{{ What }}</text>\n<small><muted>{{ Why }}</muted></small>\n<row gap=2>\n<button action=\"set\" prop=\"Status\" value=\"Accepted\" label=\"Accept\" variant=primary/>\n<button action=\"set\" prop=\"Status\" value=\"Dismissed\" label=\"Dismiss\" variant=quiet/>\n<button action=\"open\" label=\"Open\" variant=link/>\n</row>\n</col>\n</cards>\n</section>\n<section title=\"Accepted — still to do\" aside=\"{{ accepted | count }}\" card=true collapsible=true>\n<list source=\"accepted\" empty=\"Nothing accepted yet.\">\n<row gap=2 align=center><col fill=true><b>{{ title }}</b><small><muted>{{ What }}</muted></small></col><button action=\"set\" prop=\"Status\" value=\"Done\" label=\"Done\" variant=quiet/></row>\n</list>\n</section>\n<grid cols=2 min=320>\n<section title=\"What you use most\" card=true>\n<datatable source=\"data.o.used\" empty=\"—\">\n<column label=\"Page\">{{ icon }} {{ label }}</column>\n<column label=\"Views\" align=right>{{ n }}</column>\n<column label=\"Minutes\" align=right>{{ minutes }}</column>\n<column label=\"Days\" align=right>{{ days }}</column>\n</datatable>\n</section>\n<section title=\"Never opened in this time\" aside=\"{{ data.o.unused | count }}\" card=true>\n<list source=\"data.o.unused\" spacing=compact empty=\"Everything in your menu was opened at least once.\">\n<row gap=2 align=center><a href=\"{{ href }}\">{{ label }}</a><grow/><small><muted>{{ kind }}</muted></small></row>\n</list>\n</section>\n</grid>\n<section title=\"Where it hurts\" card=true>\n<col gap=2>\n{{#if not data.o.failing}}{{#if not data.o.slow}}{{#if not data.o.repeated}}<muted>Nothing fails, nothing is slow, nothing is clicked again and again.</muted>{{/if}}{{/if}}{{/if}}\n{{#each data.o.failing}}\n<row gap=2 align=center wrap=false><pill label=\"fails\" tone=bad/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · {{ fails }} of {{ n }} runs failed ({{ rate }} %) · last on {{ last }}</muted></small></col></row>\n{{/each}}\n{{#each data.o.slow}}\n<row gap=2 align=center wrap=false><pill label=\"slow\" tone=warn/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · pages waited for it {{ n }} times, {{ seconds }} s on average ({{ waited }} min in all)</muted></small></col></row>\n{{/each}}\n{{#each data.o.repeated}}\n<row gap=2 align=center wrap=false><pill label=\"again and again\" tone=muted/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · {{ clicks }} clicks on {{ days }} days — {{ perDay }} a day</muted></small></col></row>\n{{/each}}\n</col>\n</section>\n<grid cols=2 min=320>\n<section title=\"When you use Zeff\" card=true>\n<chart kind=column source=\"data.o.hours\" group=\"hour\" value=\"n\" calc=sum empty=\"—\"/>\n</section>\n<section title=\"Ways you often go\" card=true>\n<list source=\"data.o.ways\" spacing=compact empty=\"No way from one page to the next gone three times or more.\">\n<row gap=2 align=center><text>{{ from }} → {{ to }}</text><grow/><small><muted>{{ n }}×</muted></small></row>\n</list>\n</section>\n</grid>\n{{/if}}\n<small><muted>From what Zeff notes about its use: names and counts only, kept on this PC.</muted> <a href=\"/privacy/usage\">See all of it, or switch it off</a></small>\n{{/if}}\n"
+          },
+          {
+            "id": "vio2",
+            "name": "All suggestions",
+            "type": "table",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": [
+              "pkey"
+            ]
+          }
+        ]
+      },
+      "rows": []
+    },
+    {
+      "id": "i3",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Look for suggestions",
+      "icon": "✨",
+      "flow": {
+        "name": "introspection.suggest",
+        "title": "Look for suggestions",
+        "description": "Looks at how Zeff was used in the last days (names and counts only), leaves a hint on the pages where something is slow or fails, and asks the AI for at most five suggestions — each a new row under Introspection, for you to accept or dismiss. By hand, and every Monday morning. It changes nothing else.",
+        "inputs": [
+          {
+            "name": "days",
+            "type": "number",
+            "default": 30,
+            "help": "How many days to look at"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "look",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "introspection.overview",
+              "event": {
+                "days": "{{ input.days }}"
+              }
+            }
+          },
+          {
+            "id": "none",
+            "kind": "if",
+            "when": "{{ steps.look.empty }}",
+            "then": [
+              {
+                "id": "nothing",
+                "kind": "return",
+                "value": {
+                  "message": "Nothing noted yet — nothing to suggest.",
+                  "added": 0
+                }
+              }
+            ],
+            "else": []
+          },
+          {
+            "id": "hints",
+            "kind": "foreach",
+            "items": "steps.look.hints",
+            "as": "h",
+            "max": 6,
+            "nodes": [
+              {
+                "id": "put",
+                "kind": "action",
+                "action": "hint.put",
+                "input": {
+                  "key": "{{ h.key }}",
+                  "page": "{{ h.page }}",
+                  "ref": "{{ h.ref }}",
+                  "text": "{{ h.text }}",
+                  "href": "/workspace/introspection",
+                  "label": "Introspection",
+                  "days": 14
+                }
+              }
+            ]
+          },
+          {
+            "id": "ai",
+            "kind": "action",
+            "action": "ai.json",
+            "input": {
+              "prompt": "You look at how one person uses Zeff — their own work desk on their PC: pages (apps), flows (automations), functions, tools for agents, AI steps. Below is what Zeff noted about its use: names and counts only.\n\nSuggest at most 5 improvements that these numbers really support. Fewer is better than weak ones; none is fine when nothing stands out.\n\nKinds:\n- \"Setting\": a setting or the menu changed (hide what is never opened, put what is used most first, a start page).\n- \"Change\": an existing page, view or flow made better (a slow view, a flow that fails, two pages always opened one after the other brought together).\n- \"Automation\": something clicked again and again done by the clock or by an event instead.\n- \"New app\": a small new app or page that would fit the way this person works (say what it shows and from what).\n- \"Clean-up\": something unused removed or switched off.\n\nFor each: key (a short stable name in lower case with dashes for exactly this suggestion, so it is not made twice: \"hide-unused-kanban\"), title (at most 80 characters, what would change), kind, why (the numbers from below that show it — one or two sentences), what (what exactly would be done, concretely, in one to three sentences), effort (\"Small\", \"Medium\" or \"Large\").\n\nRules: only what the numbers show — no general advice. Never suggest what is under ALREADY SUGGESTED. Name pages, flows and apps as they are named below. Write title, why and what in this language: {{ steps.look.language }}.\n\n{{ steps.look.brief }}",
+              "schema": {
+                "type": "object",
+                "required": [
+                  "suggestions"
+                ],
+                "properties": {
+                  "suggestions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "key",
+                        "title",
+                        "kind",
+                        "why",
+                        "what",
+                        "effort"
+                      ],
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "Setting",
+                            "Change",
+                            "Automation",
+                            "New app",
+                            "Clean-up"
+                          ]
+                        },
+                        "why": {
+                          "type": "string"
+                        },
+                        "what": {
+                          "type": "string"
+                        },
+                        "effort": {
+                          "type": "string",
+                          "enum": [
+                            "Small",
+                            "Medium",
+                            "Large"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "task": "introspection-ext.suggest"
+            }
+          },
+          {
+            "id": "fresh",
+            "kind": "script",
+            "code": "const known = new Set(steps.look.known || []);\nconst seen = new Set();\nconst key = (s) => String(s.key || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);\nreturn (steps.ai.suggestions || []).map((s) => ({ ...s, key: key(s) })).filter((s) => s.key && s.title && !known.has(s.key) && !seen.has(s.key) && seen.add(s.key)).slice(0, 5);"
+          },
+          {
+            "id": "add",
+            "kind": "foreach",
+            "items": "steps.fresh",
+            "as": "s",
+            "max": 5,
+            "nodes": [
+              {
+                "id": "row",
+                "kind": "action",
+                "action": "db.insert",
+                "input": {
+                  "database": "@introspection-ext.i2",
+                  "title": "{{ s.title }}",
+                  "values": {
+                    "Kind": "{{ s.kind }}",
+                    "Status": "New",
+                    "What": "{{ s.what }}",
+                    "Why": "{{ s.why }}",
+                    "Effort": "{{ s.effort }}",
+                    "Key": "{{ s.key }}",
+                    "Found": "{{ env.today }}"
+                  },
+                  "unique": "Key"
+                }
+              }
+            ]
+          },
+          {
+            "id": "done",
+            "kind": "return",
+            "value": {
+              "message": "{{ steps.fresh | count }} new suggestions.",
+              "added": "{{ steps.fresh | count }}"
+            }
+          }
+        ],
+        "requested": {
+          "ai": true,
+          "write": [
+            "@introspection-ext.i2"
+          ],
+          "hints": true
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          },
+          {
+            "kind": "schedule",
+            "at": "08:00",
+            "days": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i4",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Decide a suggestion",
+      "icon": "✅",
+      "flow": {
+        "name": "introspection.review-act",
+        "title": "Decide a suggestion",
+        "description": "What the review queue's buttons do with a suggestion: accept it (it goes to “Accepted — still to do”), dismiss it, or leave it for later.",
+        "inputs": [
+          {
+            "name": "item",
+            "type": "text",
+            "help": "The entry of the review queue: its id — the suggestion's row"
+          },
+          {
+            "name": "action",
+            "type": "text",
+            "help": "accept, dismiss or later"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "which",
+            "kind": "switch",
+            "on": "input.action",
+            "cases": [
+              {
+                "value": "accept",
+                "nodes": [
+                  {
+                    "id": "accept",
+                    "kind": "action",
+                    "action": "db.update",
+                    "input": {
+                      "row": "{{ input.item }}",
+                      "values": {
+                        "Status": "Accepted"
+                      }
+                    }
+                  },
+                  {
+                    "id": "said",
+                    "kind": "return",
+                    "value": {
+                      "message": "Accepted — it waits under Introspection."
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "dismiss",
+                "nodes": [
+                  {
+                    "id": "dismiss",
+                    "kind": "action",
+                    "action": "db.update",
+                    "input": {
+                      "row": "{{ input.item }}",
+                      "values": {
+                        "Status": "Dismissed"
+                      }
+                    }
+                  },
+                  {
+                    "id": "said2",
+                    "kind": "return",
+                    "value": {
+                      "message": "Dismissed."
+                    }
+                  }
+                ]
+              }
+            ],
+            "default": [
+              {
+                "id": "later",
+                "kind": "return",
+                "value": {
+                  "message": "Left for later."
+                }
+              }
+            ]
+          }
+        ],
+        "requested": {
+          "write": [
+            "@introspection-ext.i2"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "the suggestions have their fields",
+      "check": "property",
+      "db": "i2",
+      "property": "Status",
+      "type": "select"
+    },
+    {
+      "name": "the overview's view is a valid template",
+      "check": "view",
+      "db": "i2"
+    },
+    {
+      "name": "the overview page is there",
+      "check": "page",
+      "item": "i1"
+    }
+  ]
+}

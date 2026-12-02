@@ -1,0 +1,11 @@
+{
+  "name": "introspection.review",
+  "label": "Introspection: the suggestions that wait",
+  "what": "The new suggestions for the review queue: each with what would change and why, to accept, dismiss or leave for later.",
+  "kind": "function",
+  "zeff": [
+    "db.query"
+  ],
+  "timeoutMs": 20000,
+  "memoryMb": 128
+}

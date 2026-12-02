@@ -917,6 +917,60 @@
       "readme": "Reads your mail accounts (IMAP / POP3) into Zeff — each under its name, from its own server; none marked read. Replies are sent over the account's SMTP server on your click."
     },
     {
+      "id": "introspection-ext",
+      "name": "Introspection",
+      "version": "0.1.0",
+      "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow, what you click again and again — with suggestions from the AI you accept or wave away, and a hint on the page where something stands in your way. It reads only what Zeff notes about its use (names and counts); nothing changes without your click.",
+      "keywords": [
+        "usage",
+        "habits",
+        "suggestions",
+        "improve",
+        "introspection",
+        "friction"
+      ],
+      "category": "ai",
+      "icon": "🔍",
+      "author": "Zeff",
+      "path": "plugins/introspection-ext",
+      "requires": {
+        "apiVersion": 1
+      },
+      "adds": {
+        "apps": [
+          {
+            "name": "Introspection",
+            "icon": "🔍",
+            "version": "1.0.0",
+            "pages": 1,
+            "databases": 1
+          }
+        ],
+        "pages": 1,
+        "databases": [
+          "Introspection"
+        ],
+        "flows": [
+          {
+            "name": "introspection.suggest",
+            "title": "Look for suggestions"
+          },
+          {
+            "name": "introspection.review-act",
+            "title": "Decide a suggestion"
+          }
+        ],
+        "functions": 2,
+        "aiTasks": [
+          "Introspection: suggestions"
+        ]
+      },
+      "files": 8,
+      "size": 39436,
+      "hash": "3bd295a401ffbae310eaed2317b0c97c48e2c53538ee899090e37f165d552e14",
+      "readme": "Zeff looks at how you use it and says what could be better: what you never open, what fails, what makes you wait, what you\nclick by hand day after day. It only ever **suggests** — nothing in your Zeff changes without your click.\n\nIt is built from the kit: a package (a page, a database, an app view in the view language, two flows) and two functions.\nEverything in it can be changed like anything else you built yourself."
+    },
+    {
       "id": "jira-ext",
       "name": "Jira",
       "version": "1.0.0",
