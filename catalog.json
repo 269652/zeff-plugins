@@ -982,8 +982,8 @@
         ]
       },
       "files": 10,
-      "size": 81113,
-      "hash": "ff9fd3f36dd823a02cd35ac6463263ec5cff433936d7d5d643e6044ca0d21998",
+      "size": 81610,
+      "hash": "a03e878fd68b437c0b625c22f457db2ab77de0e6abdbef065b5117ef4350e68d",
       "readme": "Zeff looks at how you use it and says what could be better: what you never open, what fails, what makes you wait, what you\nclick by hand day after day. And it builds what you need: say it, or pick a suggestion — Zeff **pitches** what it would build,\nyou **refine** it together, and Zeff's assistant **builds** it. Nothing in your Zeff is built or changed without your click, and\nwhat a build changed is shown and taken back with one more."
     },
     {
