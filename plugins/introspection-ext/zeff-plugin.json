@@ -2,22 +2,39 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "introspection-ext",
   "name": "Introspection",
-  "version": "0.1.0",
-  "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow, what you click again and again — with suggestions from the AI you accept or wave away, and a hint on the page where something stands in your way. It reads only what Zeff notes about its use (names and counts); nothing changes without your click.",
+  "version": "0.2.0",
+  "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow, what you click again and again — with suggestions from the AI, and a hint on the page where something stands in your way. Say what you need, or pick a suggestion: Zeff pitches what it would build, you refine it together, and its assistant builds it — you see what changed and take it back with one click. It reads only what Zeff notes about its use (names and counts); nothing is built or changed without your click.",
   "author": "Zeff",
-  "keywords": ["usage", "habits", "suggestions", "improve", "introspection", "friction"],
+  "keywords": [
+    "usage",
+    "habits",
+    "suggestions",
+    "improve",
+    "introspection",
+    "friction",
+    "pitch",
+    "build",
+    "app"
+  ],
   "category": "ai",
   "icon": "🔍",
   "apiVersion": 1,
   "permissions": [],
   "contributes": {
     "lambdas": "lambdas",
-    "workspacePackages": ["introspection.package.json"],
+    "workspacePackages": [
+      "introspection.package.json"
+    ],
     "aiTasks": [
       {
         "id": "suggest",
         "label": "Introspection: suggestions",
         "what": "Suggests improvements from how Zeff was used — it is given the names of your pages, flows and tools with their counts, never what is in them."
+      },
+      {
+        "id": "pitch",
+        "label": "Introspection: pitch",
+        "what": "Pitches what Zeff would build for a suggestion or for what you say you need, and writes the order for the assistant — it is given the suggestion, what you wrote about it, and the names of your pages, flows and tools with their counts, never what is in them."
       }
     ],
     "reviewSources": [
@@ -27,6 +44,10 @@
         "listLambda": "introspection.review",
         "actFlow": "introspection.review-act"
       }
-    ]
+    ],
+    "locales": {
+      "de": "i18n/de.json",
+      "es": "i18n/es.json"
+    }
   }
 }
