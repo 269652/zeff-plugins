@@ -5,21 +5,105 @@
 <state name="addopen" value=""/>
 <state name="sideedit" value=""/>
 <state name="incomeedit" value=""/>
-<data name="app" lambda="finances.debts-app" with="dir={{ state.dir }}, withFixed={{ state.fixed }}"/>
+<state name="noprivate" value="false" keep="true"/>
+<state name="payto" value="" keep="true"/>
+<state name="attachable" value="" keep="true"/>
+<state name="offer" value="" keep="true"/>
+<state name="basis" value="" keep="true"/>
+<state name="stepup" value="true" keep="true"/>
+<data name="app" lambda="finances.debts-app" with="dir={{ state.dir }}, withFixed={{ state.fixed }}, noPrivate={{ state.noprivate }}, to={{ state.payto }}, attachable={{ state.attachable }}, offer={{ state.offer }}, basis={{ state.basis }}, stepup={{ state.stepup }}" debounce=500 hold="withFixed, noPrivate, to, attachable, offer, basis, stepup"/>
 <on event="debt-changed" action="reload"/>
 
 <row gap=4 align=end>
-  <tabs bind="dir" options="owe:Creditors overview, owed:Debtors overview"/>
+  <tabs bind="dir" options="owe:Creditors overview, owed:Debtors overview, pay:What I can pay"/>
   <printonly>
-    <heading level=2>{{ data.app.owe ? 'Creditors overview' : 'Debtors overview' }}</heading>
+    {{#if data.app.pay}}<heading level=2>What I can pay each month</heading>{{#else}}{{#if data.app.owe}}<heading level=2>Creditors overview</heading>{{#else}}<heading level=2>Debtors overview</heading>{{/if}}{{/if}}
     <muted>As of {{ data.app.asOf }}</muted>
   </printonly>
   <grow/>
+  <toggle bind="noprivate" label="Without private loans"/>
   <button action="print" label="Print / save as PDF"/>
 </row>
+{{#if data.app.hidden}}
+<noprint><small><muted>Private loans left out: {{ data.app.hidden.count }} ({{ data.app.hidden.open | euro }}).</muted></small></noprint>
+<printonly><small><muted>Private loans are not listed here.</muted></small></printonly>
+{{/if}}
 
 {{#if not data.app}}
   {{#if data.app_error}}<box tone=bad title="Something went wrong"><text>{{ data.app_error }}</text></box>{{#else}}<text tone=muted>…</text>{{/if}}
+{{#else}}
+{{#if data.app.pay}}
+<noprint>
+<box>
+  <col gap=2>
+    <grid cols=2 gap=2 min=240>
+      <select bind="payto" label="For which creditor" options="{{ data.app.pay.targets | tojson }}"/>
+      <input bind="attachable" type=number label="Attachable a month (as the creditor or the court named it)"/>
+      <input bind="offer" type=number label="Your offer a month (empty: what is free)"/>
+      <input bind="basis" label="Where the attachable amount is from"/>
+    </grid>
+    <toggle bind="stepup" label="Instalments that end go to this creditor too"/>
+  </col>
+</box>
+</noprint>
+
+{{#if not data.app.pay.ready}}
+  <noprint><muted>Choose the creditor and enter the attachable amount.</muted></noprint>
+{{#else}}
+
+<text>To: {{ data.app.pay.to.who }} {{ data.app.pay.to.ref }}</text>
+<grid cols=4 min=170>
+  {{#if data.app.income}}<tile label="Net income a month" value="{{ data.app.income | euro }}"/>{{/if}}
+  <tile label="Attachable a month" value="{{ data.app.pay.attachable | euro }}" sub="{{ data.app.pay.basis }}"/>
+  <tile label="Instalments to others a month" value="{{ data.app.pay.deducted | euro }}"/>
+  <tile label="My offer a month" value="{{ data.app.pay.offer | euro }}"/>
+</grid>
+<noprint>
+  {{#if data.app.pay.unsure}}<box tone=warn><text>No due day is set for: {{ data.app.pay.unsure }}. Check that these are really agreed or paid before you send this sheet.</text></box>{{/if}}
+  {{#if data.app.pay.over}}<box tone=warn><text>That is {{ data.app.pay.over | euro }} more than is free.</text></box>{{/if}}
+  {{#if data.app.pay.under}}<box tone=warn><text>{{ data.app.pay.under | euro }} a month would stay free — the creditor will see that.</text></box>{{/if}}
+</noprint>
+
+<section title="Instalments to other creditors">
+  <datatable source="data.app.pay.rows" empty="None running.">
+    <column label="Creditor">{{ who }} <small><muted>{{ ref }}</muted></small></column>
+    <column label="A month" align=right foot="{{ data.app.pay.deducted | euro }}">{{ rate | euro }}</column>
+    <column label="Until" nowrap=true>{{ until }}</column>
+  </datatable>
+</section>
+<text>Attachable {{ data.app.pay.attachable | euro }}, less {{ data.app.pay.deducted | euro }}: {{ data.app.pay.free | euro }} a month are free.</text>
+
+{{#if data.app.pay.hasLater}}
+<section title="Instalments agreed for later">
+  <datatable source="data.app.pay.later">
+    <column label="Creditor">{{ who }} <small><muted>{{ ref }}</muted></small></column>
+    <column label="A month" align=right>{{ rate | euro }}</column>
+    <column label="From month" nowrap=true>{{ from }}</column>
+  </datatable>
+</section>
+{{/if}}
+
+{{#if data.app.pay.hasWaiting}}
+<section title="Also open, with no instalment yet">
+  <datatable source="data.app.pay.waiting">
+    <column label="Creditor">{{ who }} <small><muted>{{ ref }}</muted></small></column>
+    <column label="Open" align=right>{{ open | euro }}</column>
+  </datatable>
+</section>
+{{/if}}
+
+{{#if data.app.pay.grows}}
+<section title="What this creditor gets">
+  <datatable source="data.app.pay.steps">
+    <column label="From month" nowrap=true>{{ from }}</column>
+    <column label="A month" align=right>{{ amount | euro }}</column>
+    <column label="Because">{{#if ended}}<text>paid off: {{ ended }}</text>{{/if}}{{#if begins}}<text>starts: {{ begins }}</text>{{/if}}</column>
+  </datatable>
+</section>
+{{/if}}
+
+{{#if data.app.pay.paidBy}}<text>Paid this way, the {{ data.app.pay.to.open | euro }} open are settled by {{ data.app.pay.paidBy }} (without interest).</text>{{/if}}
+{{/if}}
 {{#else}}
 
 <grid cols=4 min=190>
@@ -32,7 +116,7 @@
   <tile label="{{ data.app.owe ? 'Debt-free' : 'All back' }}" value="{{ data.app.debtFree | default('—') }}" sub="{{ data.app.debtFreeNote }}"/>
   {{#if data.app.owe}}
     <tile label="{{ data.app.fixedOn ? 'Left after instalments and fixed costs' : 'Left after the instalments' }}" value="{{ data.app.left | euro(0) | default('—') }}" tone="{{ data.app.leftTone }}">
-      <button action="state" state="incomeedit" value="1" label="{{ data.app.income | euro(0) | default('Set your income') }}" variant=link/>{{#if data.app.fixedOn}} · fixed costs {{ data.app.fixed | euro(0) }}{{/if}}
+      {{#if data.app.income}}<button action="state" state="incomeedit" value="1" label="{{ data.app.income | euro(0) }}" variant=link print=true/>{{#else}}<button action="state" state="incomeedit" value="1" label="Set your income" variant=link/>{{/if}}{{#if data.app.fixedOn}} · fixed costs {{ data.app.fixed | euro(0) }}{{/if}}
     </tile>
   {{#else}}
     <tile label="Next payment" value="{{ data.app.nextAmount | euro | default('—') }}" sub="{{ data.app.nextDate }}" tone="{{ data.app.nextOverdue ? 'bad' : 'plain' }}"/>
@@ -43,22 +127,22 @@
 
 <datatable source="data.app.debts" empty="{{ data.app.owe ? 'No debts — or not written down yet (+ Debt).' : 'Nobody owes you anything — or it isn\'t written down yet (+ Debt).' }}">
   <column label="{{ data.app.owe ? 'Creditor' : 'Debtor' }}" foot="Total">
-    <row gap=2 wrap=false><dot color="{{ color }}"/><button action="open" row="{{ id }}" label="{{ creditor }}" variant=link/>{{#if creditorId}}<button action="state" state="sideedit" value="{{ id }}" label="✎" variant=quiet/>{{/if}}</row>
+    <row gap=2 wrap=false><dot color="{{ color }}"/><button action="open" row="{{ id }}" label="{{ creditor }}" variant=link print=true/>{{#if creditorId}}<button action="state" state="sideedit" value="{{ id }}" label="✎" variant=quiet/>{{/if}}</row>
     <small><muted>{{ what }}</muted></small>
     {{#if contact}}<small><muted>{{ contact | truncate(70) }}</muted></small>{{/if}}
   </column>
   <column label="Total" align=right foot="{{ data.app.total | euro }}">
-    <text tone=muted>{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ total | euro }}" variant=link/>{{#else}}{{ total | euro }}{{/if}}</text>
+    <text tone=muted>{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ total | euro }}" variant=link print=true/>{{#else}}{{ total | euro }}{{/if}}</text>
   </column>
   <column label="Open" align=right foot="{{ data.app.open | euro }}">
-    <b>{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ open | euro }}" variant=link/>{{#else}}{{ open | euro }}{{/if}}</b>
+    <b>{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ open | euro }}" variant=link print=true/>{{#else}}{{ open | euro }}{{/if}}</b>
     {{#if paid}}<bar value="{{ paid }}" max=1 fill="{{ color }}"/>{{/if}}
   </column>
   <column label="Instalment" align=right foot="{{ data.app.ratesAll | euro }}">
-    {{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ installment | euro | default('—') }}" variant=link/>{{#else}}{{ installment | euro | default('—') }}{{/if}}
+    {{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ installment | euro | default('—') }}" variant=link print=true/>{{#else}}{{ installment | euro | default('—') }}{{/if}}
   </column>
   <column label="Next due">
-    {{#if overdue}}<text tone=bad>{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ dueText | default('—') }}" variant=link/>{{#else}}{{ dueText | default('—') }}{{/if}}</text>{{#else}}{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ dueText | default('—') }}" variant=link/>{{#else}}{{ dueText | default('—') }}{{/if}}{{/if}}
+    {{#if overdue}}<text tone=bad>{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ dueText | default('—') }}" variant=link print=true/>{{#else}}{{ dueText | default('—') }}{{/if}}</text>{{#else}}{{#if manual}}<button action="state" state="edit" value="{{ id }}" label="{{ dueText | default('—') }}" variant=link print=true/>{{#else}}{{ dueText | default('—') }}{{/if}}{{/if}}
     {{#if nextWhat}}<small><muted>{{ nextWhat | truncate(28) }}</muted></small>{{/if}}
   </column>
   <column label="Plan" nowrap=true>
@@ -184,4 +268,5 @@
   </col>
 </dialog>
 
+{{/if}}
 {{/if}}

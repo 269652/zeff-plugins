@@ -1,7 +1,7 @@
 {
   "id": "lang-es",
   "name": "Español",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
   "author": "Zeff",
   "keywords": ["spanish", "español", "translation", "language", "locale"],
