@@ -9400,5 +9400,10 @@
   "Deploy to test": "Deploy auf Test",
   "Test answers": "Test antwortet",
   "Test was deployed {at}": "Test wurde am {at} ausgerollt",
-  "test: {at}": "Test: {at}"
+  "test: {at}": "Test: {at}",
+  "No verdict — the agent didn't finish its check: {line}": "Kein Urteil — der Agent hat seine Prüfung nicht abgeschlossen: {line}",
+  "Waits for your merge": "Wartet auf deinen Merge",
+  "Waits for the pipeline": "Wartet auf die Pipeline",
+  "Waits for the deploy to test": "Wartet auf den Deploy auf Test",
+  "Waits for the test system": "Wartet auf das Testsystem"
 }

@@ -76,7 +76,10 @@ async function change(call, op, t, plain) {
     // The description goes as Markdown; the type as asked, else as this Jira names it (the kernel lists the ones to try), till one is taken.
     const project = op.ticket.split("-")[0];
     // Its source ticket's labels and components: they put a ticket on its board.
-    const source = payloadOf(await call("jira_get_issue", { issue_key: op.ticket, fields: "labels,components" })) ?? {};
+    // (from no ticket — only its project: those of a ticket on the board you work on, op.like; nothing to link it to)
+    const linkTo = op.ticket.includes("-") ? op.ticket : null;
+    const template = linkTo ?? op.like ?? null;
+    const source = template ? (payloadOf(await call("jira_get_issue", { issue_key: template, fields: "labels,components" })) ?? {}) : {};
     const names = (v) => (Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x : String(x?.name ?? ""))).filter(Boolean) : []);
     const labels = names(source.labels);
     const components = names(source.components);
@@ -104,7 +107,7 @@ async function change(call, op, t, plain) {
       }
     }
     let linked = "";
-    try {
+    if (linkTo) try {
       await call("jira_create_issue_link", { link_type: "Relates", inward_issue_key: key, outward_issue_key: op.ticket });
       linked = ` ${t("(linked to {ticket})", { ticket: op.ticket })}`;
     } catch {
