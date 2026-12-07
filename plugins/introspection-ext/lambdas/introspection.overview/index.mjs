@@ -3,7 +3,8 @@
  * Introspection page shows, what its weekly look hands the AI (`brief` — one line per thing, names and numbers), and the
  * hints for the pages where something is slow or fails (`hints`). It reads; it changes nothing.
  *
- * event: { days?: 30 }
+ * event: { days?: 30, known?: [{ key, status, title }] } — known: what was suggested besides its own rows (the flow's proposals,
+ * decided or not), so that the AI never suggests it again.
  */
 import { digest } from "./digest.mjs";
 
@@ -47,7 +48,10 @@ export async function handler(event, context) {
   const apps = (await safe("apps.list", {}, { apps: [] })).apps ?? [];
   const top = (await safe("pages.titles", { top: true }, { pages: [] })).pages ?? [];
   const opened = refs.length ? ((await safe("pages.titles", { ids: refs }, { pages: [] })).pages ?? []) : [];
-  const known = ((await safe("db.query", { database: SUGGESTIONS, limit: 300 }, { rows: [] })).rows ?? []).map((r) => ({ key: String(r.Key ?? ""), status: String(r.Status ?? ""), title: String(r.title ?? "") }));
+  const rows = ((await safe("db.query", { database: SUGGESTIONS, limit: 300 }, { rows: [] })).rows ?? []).map((r) => ({ key: String(r.Key ?? ""), status: String(r.Status ?? ""), title: String(r.title ?? "") }));
+  const told = (Array.isArray(event?.known) ? event.known : []).filter((k) => k && typeof k === "object").slice(0, 300).map((k) => ({ key: String(k.key ?? ""), status: String(k.status ?? ""), title: String(k.title ?? "") }));
+  // (a row and the proposal it came from: once — the row says more)
+  const known = [...rows, ...told.filter((k) => !rows.some((r) => r.key === k.key))];
 
   return digest({ days, since, totals, pages, things, hours, paths, apps, top, opened, known, language: context.language ?? "en" });
 }

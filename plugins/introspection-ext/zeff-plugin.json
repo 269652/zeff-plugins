@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "introspection-ext",
   "name": "Introspection",
-  "version": "0.2.0",
-  "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow, what you click again and again — with suggestions from the AI, and a hint on the page where something stands in your way. Say what you need, or pick a suggestion: Zeff pitches what it would build, you refine it together, and its assistant builds it — you see what changed and take it back with one click. It reads only what Zeff notes about its use (names and counts); nothing is built or changed without your click.",
+  "version": "0.3.0",
+  "description": "How you use Zeff, and what could be better: what you never open, what fails, what is slow, what you click again and again — with suggestions from the AI and repairs for what stands in the way, on its page and in the review queue. Take one on, or say what you need: Zeff pitches what it would build, you refine it together, and its assistant builds it — you see what changed and take it back with one click. It reads only names and counts; nothing is built or changed without your click.",
   "author": "Zeff",
   "keywords": [
     "usage",
@@ -14,7 +14,8 @@
     "friction",
     "pitch",
     "build",
-    "app"
+    "app",
+    "repair"
   ],
   "category": "ai",
   "icon": "🔍",
@@ -35,14 +36,6 @@
         "id": "pitch",
         "label": "Introspection: pitch",
         "what": "Pitches what Zeff would build for a suggestion or for what you say you need, and writes the order for the assistant — it is given the suggestion, what you wrote about it, and the names of your pages, flows and tools with their counts, never what is in them."
-      }
-    ],
-    "reviewSources": [
-      {
-        "id": "suggestions",
-        "label": "Suggestions for your Zeff",
-        "listLambda": "introspection.review",
-        "actFlow": "introspection.review-act"
       }
     ],
     "locales": {

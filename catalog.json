@@ -919,8 +919,8 @@
     {
       "id": "introspection-ext",
       "name": "Introspection",
-      "version": "0.2.0",
-      "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow, what you click again and again — with suggestions from the AI, and a hint on the page where something stands in your way. Say what you need, or pick a suggestion: Zeff pitches what it would build, you refine it together, and its assistant builds it — you see what changed and take it back with one click. It reads only what Zeff notes about its use (names and counts); nothing is built or changed without your click.",
+      "version": "0.3.0",
+      "description": "How you use Zeff, and what could be better: what you never open, what fails, what is slow, what you click again and again — with suggestions from the AI and repairs for what stands in the way, on its page and in the review queue. Take one on, or say what you need: Zeff pitches what it would build, you refine it together, and its assistant builds it — you see what changed and take it back with one click. It reads only names and counts; nothing is built or changed without your click.",
       "keywords": [
         "usage",
         "habits",
@@ -930,7 +930,8 @@
         "friction",
         "pitch",
         "build",
-        "app"
+        "app",
+        "repair"
       ],
       "category": "ai",
       "icon": "🔍",
@@ -944,7 +945,7 @@
           {
             "name": "Introspection",
             "icon": "🔍",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "pages": 1,
             "databases": 1
           }
@@ -959,7 +960,7 @@
             "title": "Look for suggestions"
           },
           {
-            "name": "introspection.review-act",
+            "name": "introspection.decide",
             "title": "Decide a suggestion"
           },
           {
@@ -973,17 +974,33 @@
           {
             "name": "introspection.build",
             "title": "Build a suggestion"
+          },
+          {
+            "name": "introspection.adopt",
+            "title": "Take a suggestion on"
+          },
+          {
+            "name": "introspection.drop",
+            "title": "Leave a suggestion"
+          },
+          {
+            "name": "introspection.check",
+            "title": "Look for what stands in the way"
+          },
+          {
+            "name": "introspection.waiting",
+            "title": "What waits for your word"
           }
         ],
-        "functions": 2,
+        "functions": 1,
         "aiTasks": [
           "Introspection: suggestions",
           "Introspection: pitch"
         ]
       },
-      "files": 10,
-      "size": 81610,
-      "hash": "a03e878fd68b437c0b625c22f457db2ab77de0e6abdbef065b5117ef4350e68d",
+      "files": 8,
+      "size": 100508,
+      "hash": "fc9929b30b97bbc536b6a5a98406fb6dcc93996d7542b863f3b44b2a37842258",
       "readme": "Zeff looks at how you use it and says what could be better: what you never open, what fails, what makes you wait, what you\nclick by hand day after day. And it builds what you need: say it, or pick a suggestion — Zeff **pitches** what it would build,\nyou **refine** it together, and Zeff's assistant **builds** it. Nothing in your Zeff is built or changed without your click, and\nwhat a build changed is shown and taken back with one more."
     },
     {
