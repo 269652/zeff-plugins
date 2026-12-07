@@ -9393,5 +9393,12 @@
   "Briefing of {project}": "Briefing von {project}",
   "The codebase has no instructions or skills for agents (AGENTS.md, CLAUDE.md, .github/skills …).": "Die Codebase hat keine Anweisungen oder Skills für Agenten (AGENTS.md, CLAUDE.md, .github/skills …).",
   "Skills": "Skills",
-  "Skills and instructions for agents in {project}": "Skills und Anweisungen für Agenten in {project}"
+  "Skills and instructions for agents in {project}": "Skills und Anweisungen für Agenten in {project}",
+  "{main}'s pipeline ✓ — waiting for the deploy to test: it still runs what was deployed {at} (merged {merged}).": "Pipeline von {main} ✓ — warte auf den Deploy auf Test: dort läuft noch der Stand vom {at} (gemergt {merged}).",
+  "!{iid} merged, deployed to test {at}": "!{iid} gemergt, auf Test ausgerollt {at}",
+  "Merged": "Gemergt",
+  "Deploy to test": "Deploy auf Test",
+  "Test answers": "Test antwortet",
+  "Test was deployed {at}": "Test wurde am {at} ausgerollt",
+  "test: {at}": "Test: {at}"
 }
