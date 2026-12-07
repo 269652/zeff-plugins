@@ -25,6 +25,7 @@
  *     reused). dryRun: check project and branches, create nothing.
  */
 import { connectToChrome, ChromeConnectError, withTabLock } from "zeff:chrome";
+import { deployState } from "./deploy-state.mjs";
 
 const CDP = process.env.GITLAB_CDP_ENDPOINT || process.env.CHRONO_CDP_ENDPOINT || "http://127.0.0.1:9222";
 const log = (...a) => process.stderr.write(`[gitlab-mcp] ${a.join(" ")}\n`);
@@ -279,6 +280,22 @@ async function mergeViaApi({ project, iid, dryRun }) {
     return { url: done.web_url, state: done.state };
   } catch (e) {
     return { error: String(e?.message || e) };
+  }
+}
+
+/** Where a ticket's change stands on its way to test (its merge requests, the test environment's last deployment, whether that holds the merge) — read only. */
+async function gitlabDeployState({ baseUrl, project, branches = [], ticket = "", env = "", iid = 0 } = {}) {
+  const base = String(baseUrl || "").replace(/\/+$/, "");
+  if (!project) throw new Error("project is needed.");
+  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
+  try {
+    const { page, signIn } = await gitlabPage(browser, base, true);
+    const r = await page.evaluate(deployState, { project, branches, ticket, env, iid: Number(iid) || 0 });
+    if (isSignIn(page.url()) || r.error === "signin") throw new Error(signIn);
+    if (r.error) throw new Error(r.error);
+    return JSON.stringify(r);
+  } finally {
+    await browser.close().catch(() => {});
   }
 }
 
@@ -547,6 +564,15 @@ const TOOLS = [
     },
   },
   {
+    name: "gitlab_deploy_state",
+    description: "Read only: where a ticket's change stands on its way to the test system — its merge requests (by branch, else by ticket key), whether one is merged into the default branch, the test environment's last successful deployment and whether it holds the merge (else the default branch's pipeline that holds it). Returns JSON { main, mrs, env, deployed, contained, pipeline }.",
+    inputSchema: {
+      type: "object",
+      properties: { baseUrl: { type: "string" }, project: { type: "string" }, branches: { type: "array", items: { type: "string" } }, ticket: { type: "string" }, env: { type: "string" }, iid: { type: "number" } },
+      required: ["baseUrl", "project"],
+    },
+  },
+  {
     name: "gitlab_merge_mr",
     description: "Merge an open merge request through GitLab's API from a GitLab tab in the automation Chrome. dryRun: only check. Returns JSON { url, state }.",
     inputSchema: {
@@ -624,6 +650,7 @@ serveMcp({
     gitlab_items: (args) => withTabLock("GitLab", "gitlab_items", () => gitlabItems(args), debug),
     gitlab_reply: (args) => withTabLock("GitLab", "gitlab_reply", () => gitlabReply(args), debug),
     gitlab_merge_mr: (args) => withTabLock("GitLab", "gitlab_merge_mr", () => gitlabMergeMr(args), debug),
+    gitlab_deploy_state: (args) => withTabLock("GitLab", "gitlab_deploy_state", () => gitlabDeployState(args), debug),
     gitlab_close_mr: (args) => withTabLock("GitLab", "gitlab_close_mr", () => gitlabCloseMr(args), debug),
     gitlab_comment: (args) => withTabLock("GitLab", "gitlab_comment", () => gitlabComment(args), debug),
     gitlab_resolve: (args) => withTabLock("GitLab", "gitlab_resolve", () => gitlabResolve(args), debug),
