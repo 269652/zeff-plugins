@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "people-ext",
   "name": "People (AI steps)",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "What the AI does with your people: reads what new messages say about them (roles, tasks, promises, links), writes their overview, tells a person from an organisation and places them in a circle, and matches the names. The contacts themselves stay Zeff's.",
   "author": "Zeff",
   "keywords": ["people", "contacts", "relationships", "crm", "summaries"],
@@ -441,12 +441,14 @@
       {
         "id": "classify",
         "label": "People: person or organisation, circle",
-        "what": "Places contacts: a person or an organisation, and their circle."
+        "what": "Places contacts: a person or an organisation, and their circle.",
+        "idempotent": true
       },
       {
         "id": "normalize",
         "label": "People: one identity per person",
-        "what": "Matches the names in your todos, chats and mails to your profiles."
+        "what": "Matches the names in your todos, chats and mails to your profiles.",
+        "idempotent": true
       }
     ]
   }

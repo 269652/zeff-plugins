@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "knowledge-ext",
   "name": "Knowledge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ask the knowledge — Confluence's pages compiled into a knowledge graph by Zeff's knowledge server — in a chat with sources, have it read, keep something in it, and have its pages matched to your open todos.",
   "author": "Zeff",
   "keywords": ["knowledge", "confluence", "wiki", "graph", "chat", "sources"],
@@ -33,7 +33,8 @@
       {
         "id": "relations",
         "label": "Knowledge matching",
-        "what": "Picks from the knowledge base's hits what really fits each todo."
+        "what": "Picks from the knowledge base's hits what really fits each todo.",
+        "idempotent": true
       }
     ]
   }
