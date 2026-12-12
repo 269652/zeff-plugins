@@ -95,7 +95,7 @@ every prompt. You see each prompt under *What went to the AI*. The AI tasks are 
 | The flow `introspection.waiting` | nothing: it reads its own open proposals for the page |
 | The flows `introspection.pitch` and `introspection.wish` | an AI step, writing to its own database |
 | The flow `introspection.build` | handing a request to the assistant (`assistant`), the AI, writing to its own database — trying and steering |
-| The flow `introspection.keep` | writing to its own database — what *Keep it* does (`assistant.keep` lets the trial's undo entry go) |
+| The flow `introspection.keep` | nothing: `assistant.keep` lets the trial's undo entry go — what *Keep it* does (the page marks the suggestion done) |
 
 `assistant` is the one to look at: with it the build flow may give the assistant an order, and the assistant makes and
 changes pages, views and flows. It runs only from *Try it* (with the order you were shown) and *Steer* (with what you
