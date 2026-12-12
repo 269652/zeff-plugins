@@ -1,17 +1,20 @@
-# Introspection (introspection-ext)
+# Self Improvement (introspection-ext)
 
-Zeff looks at how you use it and says what could be better: what you never open, what fails, what makes you wait, what you
-click by hand day after day. And it builds what you need: say it, or pick a suggestion — Zeff **pitches** what it would build,
-you **refine** it together, and Zeff's assistant **builds** it. Nothing in your Zeff is built or changed without your click, and
-what a build changed is shown and taken back with one more.
+Zeff improving itself, with you. It looks at how you use it and says what could be better: what you never open, what fails,
+what makes you wait, what you click by hand day after day. And it builds what you need: say it, or pick a suggestion — Zeff
+**pitches** what it would build, you **refine** it together, and Zeff's assistant builds it **on trial**. You try it, **steer** it
+with what should be different, then **keep** it or **roll** the whole trial **back** with one click. Nothing in your Zeff is built
+or changed without your click.
 
-It is built from the kit: a package (a page, a database, an app view in the view language, nine flows) and a function.
+It is in the menu as **Self Improvement** (until 0.4 it was called Introspection; its id and its flows' names stay
+`introspection…`). It is built from the kit: a package (a page, a database, an app view in the view language, ten flows) and a
+function.
 Everything in it can be changed like anything else you built yourself. What it proposes are the kit's proposals
 (`proposal.put`, `proposal.sync`): they wait in the review queue like everything else Zeff proposes.
 
 ## What you get
 
-- **Workspace → Introspection**: the overview. How much you used Zeff in the last 7, 30 or 90 days, what you use most, what
+- **Menu → Self Improvement** (also in the Workspace tree): the overview. How much you used Zeff in the last 7, 30 or 90 days, what you use most, what
   is there and never opened, where it hurts (what fails, what is slow, what you repeat by hand), at which hours you work,
   and the suggestions.
 - **Look for suggestions now** on that page, and by itself every Monday at 08:00.
@@ -24,9 +27,10 @@ Everything in it can be changed like anything else you built yourself. What it p
   off for three days; a dismissed one is never suggested again.
 - **A hint in place**: on a page that fails or waits, a small note in the corner that says so and links to the overview.
   Closed once, it stays closed.
-- **Something you need?** at the top of the page: say in your words what you would like Zeff to do for you.
+- **Something you need?** at the top of the page: say in your words what you would like Zeff to do, or do better.
+- **On trial**, at the top of the page: what is in your Zeff to try right now, until you keep it or roll it back.
 
-## Pitch, refine, build
+## Pitch, refine, try, steer — then keep or roll back
 
 1. **Pitch it** — on a suggestion, a repair, or what you typed. The AI says what Zeff would build: what you see, what it
    keeps, what runs by itself, what it would ask to be allowed, what it leaves alone — and asks what is still open. It is
@@ -34,12 +38,19 @@ Everything in it can be changed like anything else you built yourself. What it p
    the programs found), so it pitches only what can be built here. Nothing is built.
 2. **Refine the pitch** — answer a question, add a wish, say what to leave out. What you said is kept with the suggestion; it
    pitches again. As often as you like.
-3. **Build it** — the order for the assistant is shown word for word (*The order for the assistant*). You confirm, and Zeff's
-   assistant builds it with the kit: pages, databases, views, flows. It takes a few minutes.
-4. **What changed** — the suggestion shows what the assistant said, a link to what it made, and the change card: every page,
-   view, flow and function it made or changed, what it was and what it is. A flow it made can do nothing until you grant
-   what it asks for on its page; a function it wrote is switched off until you switch it on. **Undo all of it** takes the
-   whole build back — the pitch stays, so you can say what should be different and build again.
+3. **Try it** — the order for the assistant is shown word for word (*The order for the assistant*). You confirm, and Zeff's
+   assistant builds it with the kit: pages, databases, views, flows. It takes a few minutes. The suggestion is then **on trial**:
+   it shows what the assistant said, *Try it out* (a link to what it made), and the change card: every page, view, flow and
+   function it made or changed, what it was and what it is. A flow it made can do nothing until you grant what it asks for on
+   its page; a function it wrote is switched off until you switch it on.
+4. **Steer it** — say what should be different. The assistant gets that, the order and what it said before, and changes what
+   it built instead of building anew. What it changes joins the trial. As often as you like.
+5. **Keep it** — the trial ends and the change stays. Or **Roll back** on the change card: it takes the whole trial back, the
+   first build and every change steered into it, in one click. The pitch stays, so you can say what should be different and
+   try again.
+
+A trial waits as long as you like: its entry of the undo history is held (the history otherwise keeps only the last 40
+actions, for 30 days) until you keep it or roll it back.
 
 To keep what was built as a plugin (to hand on, or to install elsewhere): open it, then *⋯ → Save as plugin*.
 
@@ -64,12 +75,13 @@ failed and their last error, which wait for permissions, which functions are off
 - **A pitch**: the suggestion (or what you typed under *Something you need?*), what you wrote to refine it, the same brief
   of names and counts, and the kit as it is on this computer, so that it builds on what is there. A repair's last error is
   part of what it is about.
-- **A build**: the order shown under *The order for the assistant*, to Zeff's assistant — who then reads and changes your
+- **A try**: the order shown under *The order for the assistant*, to Zeff's assistant — who then reads and changes your
   Workspace with its tools, as it does when you ask it in the sidebar.
+- **Steering**: what you wrote under *Steer it*, the order and what the assistant said when it built it, to the assistant.
 
 A row's own title is never in the brief ("a row of “Contacts”"), and what your data boundaries hold back stays out as with
-every prompt. You see each prompt under *What went to the AI*. The AI tasks are the rows "Introspection: suggestions" and
-"Introspection: pitch" in *Settings → AI*; the build is the Workspace assistant's.
+every prompt. You see each prompt under *What went to the AI*. The AI tasks are the rows "Self Improvement: suggestions" and
+"Self Improvement: pitch" in *Settings → AI*; trying and steering are the Workspace assistant's.
 
 ## What it asks for
 
@@ -82,17 +94,19 @@ every prompt. You see each prompt under *What went to the AI*. The AI tasks are 
 | The flows `introspection.adopt` and `introspection.drop` | writing to its own database — what accepting and dismissing do |
 | The flow `introspection.waiting` | nothing: it reads its own open proposals for the page |
 | The flows `introspection.pitch` and `introspection.wish` | an AI step, writing to its own database |
-| The flow `introspection.build` | handing a request to the assistant (`assistant`), the AI, writing to its own database |
+| The flow `introspection.build` | handing a request to the assistant (`assistant`), the AI, writing to its own database — trying and steering |
+| The flow `introspection.keep` | writing to its own database — what *Keep it* does (`assistant.keep` lets the trial's undo entry go) |
 
 `assistant` is the one to look at: with it the build flow may give the assistant an order, and the assistant makes and
-changes pages, views and flows. It runs only from *Build it*, with the order you were shown. Take the permission away on
-the flow's page (*Build a suggestion*) and Introspection still pitches, but builds nothing.
+changes pages, views and flows. It runs only from *Try it* (with the order you were shown) and *Steer* (with what you
+wrote). Take the permission away on the flow's page (*Try a suggestion*) and Self Improvement still pitches, but builds
+nothing.
 
 ## The parts
 
 | | |
 | --- | --- |
-| `introspection.package.json` | The page, the database "Introspection" with the app view "Overview", the nine flows |
+| `introspection.package.json` | The page, the database "Ideas" with the app view "Overview", the ten flows |
 | `lambdas/introspection.overview` | The analysis (`digest.mjs`: pure, the thresholds are in `LIMITS` at its top) |
 | `i18n/de.json`, `i18n/es.json` | Its page in German and Spanish |
 

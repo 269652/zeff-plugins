@@ -1,17 +1,17 @@
 {
   "format": 1,
   "id": "introspection-ext",
-  "version": "1.2.0",
-  "name": "Introspection",
-  "description": "How you use Zeff, and what could be better: what you open and what you never do, what fails, what is slow — with suggestions and repairs you take on, put off or wave away.",
-  "icon": "🔍",
+  "version": "1.3.0",
+  "name": "Self Improvement",
+  "description": "Zeff improving itself, with you: ideas from how you use it and what stands in the way, and your own — tried out on trial, steered, then kept or rolled back.",
+  "icon": "🌱",
   "localize": true,
   "items": [
     {
       "id": "i1",
       "kind": "page",
-      "title": "Introspection",
-      "icon": "🔍",
+      "title": "Self Improvement",
+      "icon": "🌱",
       "content": {
         "type": "doc",
         "content": [
@@ -28,7 +28,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "It reads only what Zeff notes about its use (names and counts, Settings → What leaves this PC). A suggestion changes nothing by itself: you accept it or wave it away. Its flows are the pages under this one."
+                "text": "Ideas from the AI and your own. Try one: Zeff's assistant builds it on trial — use it, steer it, then keep it or roll it all back. It reads only what Zeff notes about its use (names and counts, Settings → What leaves this PC). Its flows are the pages under this one."
               }
             ]
           }
@@ -39,7 +39,7 @@
       "id": "i2",
       "parent": "i1",
       "kind": "database",
-      "title": "Introspection",
+      "title": "Ideas",
       "icon": "🔍",
       "slug": "introspection",
       "schema": {
@@ -126,6 +126,11 @@
                 "id": "s8",
                 "name": "Proposed",
                 "color": "gray"
+              },
+              {
+                "id": "s9",
+                "name": "On trial",
+                "color": "purple"
               }
             ]
           },
@@ -219,7 +224,7 @@
             },
             "sorts": [],
             "hidden": [],
-            "template": "<state name=\"days\" value=\"30\" keep=true/>\n<state name=\"note\" value=\"\"/>\n<state name=\"wish\" value=\"\"/>\n<data name=\"o\" lambda=\"introspection.overview\" with=\"days={{ state.days }}\"/>\n<data name=\"w\" flow=\"introspection.waiting\"/>\n<on event=\"looked\" action=\"reload\"/>\n<on event=\"decided\" action=\"reload\"/>\n<header title=\"Introspection\" subtitle=\"How you use Zeff — and what could be better\" icon=\"🔍\">\n<tabs bind=\"days\" options=\"7:7 days, 30:30 days, 90:90 days\" look=pill/>\n<button run=\"introspection.suggest\" with=\"days={{ state.days }}\" done=\"Looked.\" emit=\"looked\" label=\"Look for suggestions now\" icon=\"✨\" variant=primary confirm=\"This sends the names of your pages, flows and tools with their counts to the AI you chose — never what is in them. Go on?\"/>\n</header>\n<selected>\n<on event=\"unbuilt\" action=\"set\" prop=\"Status\" value=\"Pitched\"/>\n<section title=\"{{ title }}\" card=true>\n<col gap=2>\n<row gap=2 align=center>{{ Kind | chip }}{{ Status | chip }}<small><muted>{{ Effort }}</muted></small><grow/><button action=\"state\" state=\"selected\" value=\"\" label=\"Close\" variant=quiet/></row>\n<text>{{ What }}</text>\n{{#if Why}}<small><muted>{{ Why }}</muted></small>{{/if}}\n{{#if Pitch}}\n<callout tone=info title=\"The pitch\" icon=\"💡\"><markdown value=\"{{ Pitch }}\"/></callout>\n{{#if Asks}}<callout tone=warn title=\"Open questions\" icon=\"❓\"><text pre=true>{{ Asks }}</text></callout>{{/if}}\n{{#if Notes}}<fold label=\"What you said so far\"><text pre=true tone=muted>{{ Notes }}</text></fold>{{/if}}\n{{/if}}\n{{#if Status == 'Building'}}\n<callout tone=info title=\"The assistant is building this\" icon=\"🛠\"><text>It takes a few minutes. You can leave this page — what it built shows here when it is through.</text></callout>\n<row gap=2><button action=\"reload\" label=\"Look again\" variant=quiet/></row>\n{{#else}}{{#if Status == 'Built'}}\n<callout tone=good title=\"Built\" icon=\"✅\"><markdown value=\"{{ Result }}\"/></callout>\n<row gap=2 align=center>\n{{#if Made}}<button action=\"url\" href=\"{{ Made }}\" label=\"Open what was built\" icon=\"↗\" variant=primary/>{{/if}}\n<button action=\"set\" prop=\"Status\" value=\"Done\" label=\"Keep it — done\" variant=plain/>\n</row>\n<changes undo=\"{{ Undo }}\" title=\"What the build changed\" undone=\"unbuilt\"/>\n<small><muted>Not what you wanted? “Undo all of it” takes the build back — the pitch stays, so you can say what should be different and build again. To keep the app as a plugin (to hand on, or to install elsewhere): open it, then ⋯ → Save as plugin.</muted></small>\n{{#else}}{{#if Status == 'Done'}}\n<muted>Done.</muted>\n{{#else}}\n<input bind=\"note\" type=textarea rows=2 grow=true stack=true label=\"What should be different — or what should it know first?\" placeholder=\"Answer a question, add a wish, say what to leave out …\"/>\n<row gap=2 align=center>\n{{#if Pitch}}\n<button run=\"introspection.pitch\" with='{\"note\": {{ state.note | tojson }}}' then=\"note=\" lock=\"pitch\" label=\"Refine the pitch\" icon=\"💡\" variant=plain disabled=\"{{ not state.note }}\" confirm=\"This asks the AI you chose. It is given the suggestion, what you wrote here, and the names of your pages, flows and tools with their counts — never what is in them. Go on?\"/>\n{{#else}}\n<button run=\"introspection.pitch\" with='{\"note\": {{ state.note | tojson }}}' then=\"note=\" lock=\"pitch\" label=\"Pitch it\" icon=\"💡\" variant=primary confirm=\"This asks the AI you chose. It is given the suggestion, what you wrote here, and the names of your pages, flows and tools with their counts — never what is in them. Go on?\"/>\n{{/if}}\n{{#if Brief}}<button run=\"introspection.build\" lock=\"pitch\" label=\"Build it\" icon=\"🛠\" variant=primary confirm=\"Hand this to Zeff's assistant to build? It makes and changes pages, views and flows as the order below says. Flows it makes can do nothing until you allow them, functions it writes stay switched off, and “Undo all of it” takes everything back.\"/>{{/if}}\n<grow/>\n<button action=\"set\" prop=\"Status\" value=\"Dismissed\" label=\"Dismiss\" variant=quiet/>\n</row>\n{{#if Brief}}<fold label=\"The order for the assistant — exactly what “Build it” hands over\"><text pre=true tone=muted>{{ Brief }}</text></fold>{{/if}}\n{{/if}}{{/if}}{{/if}}\n</col>\n</section>\n</selected>\n<let name=\"fresh\" value=\"rows | where('Status', 'New')\"/>\n<let name=\"accepted\" value=\"rows | where('Status', 'Accepted')\"/>\n<let name=\"works\" value=\"rows | where('Status', '!=', 'New') | where('Status', '!=', 'Accepted') | where('Status', '!=', 'Dismissed') | where('Status', '!=', 'Done') | where('Status', '!=', 'Proposed')\"/>\n<section title=\"Something you need?\" sub=\"Say what you would like Zeff to do for you. It pitches an app or a change, you refine it together, then Zeff's assistant builds it — nothing is built before you say so.\" card=true>\n<row gap=2 align=end>\n<col fill=true><input bind=\"wish\" type=textarea rows=2 grow=true placeholder=\"A place to keep which books I lent to whom, with a reminder after four weeks …\"/></col>\n<button run=\"introspection.wish\" with='{\"wish\": {{ state.wish | tojson }}}' then=\"wish=\" lock=\"pitch\" label=\"Pitch it\" icon=\"💡\" variant=primary disabled=\"{{ not state.wish }}\" confirm=\"This asks the AI you chose. It is given the suggestion, what you wrote here, and the names of your pages, flows and tools with their counts — never what is in them. Go on?\"/>\n</row>\n</section>\n{{#if works | count}}\n<section title=\"In the works\" aside=\"{{ works | count }}\" card=true>\n<list source=\"works\">\n<row gap=2 align=center><col fill=true><b>{{ title }}</b><small><muted>{{ What }}</muted></small></col>{{ Status | chip }}<button action=\"select\" label=\"Open\" variant=quiet/></row>\n</list>\n</section>\n{{/if}}\n{{#if data.w.repairs | count}}\n<section title=\"What stands in the way\" sub=\"Found in what is built: flows that fail or wait for a permission, functions still switched off, apps whose own checks fail. “Have it repaired …” lets Zeff pitch the repair; its assistant makes it when you say so.\" aside=\"{{ data.w.repairs | count }}\" card=true>\n<list source=\"data.w.repairs\">\n<col gap=1>\n<row gap=2 align=center><pill label=\"to repair\" tone=warn/><b>{{ title }}</b></row>\n<small><muted>{{ why }}</muted></small>\n<small>{{ detail }}</small>\n<row gap=2>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=accepted\" lock=\"decide\" emit=\"decided\" fill=\"selected=row\" label=\"Have it repaired …\" icon=\"🛠\" variant=primary tip=\"Zeff pitches the repair, you refine it, its assistant makes it\"/>\n{{#if href}}<button action=\"url\" href=\"{{ href }}\" label=\"Look at it\" variant=plain/>{{/if}}\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=later\" lock=\"decide\" emit=\"decided\" label=\"Later\" variant=quiet tip=\"Put off for three days\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=dismissed\" lock=\"decide\" emit=\"decided\" label=\"Dismiss\" variant=quiet/>\n</row>\n</col>\n</list>\n</section>\n{{/if}}\n{{#if not data.o}}<muted>Loading …</muted>{{#else}}\n{{#if data.o.empty}}\n<empty icon=\"📭\" title=\"Nothing noted yet\" text=\"Zeff notes which pages, flows and tools you use — names and counts only. Use Zeff for a while, then look here again.\"/>\n<row gap=2 justify=start><a href=\"/privacy/usage\">What Zeff notes about its use — and the switch</a></row>\n{{#else}}\n<grid cols=4 min=150>\n<tile label=\"Page views\" value=\"{{ data.o.figures.views }}\" sub=\"on {{ data.o.figures.activeDays }} days\" icon=\"👀\"/>\n<tile label=\"Time in view\" value=\"{{ data.o.figures.minutes }} min\" icon=\"⏱\"/>\n<tile label=\"Runs\" value=\"{{ data.o.figures.runs }}\" sub=\"flows, functions, actions\" icon=\"⚙️\"/>\n{{#if data.o.figures.fails}}<tile label=\"Failed\" value=\"{{ data.o.figures.fails }}\" sub=\"{{ data.o.figures.failRate }} % of the runs\" tone=warn icon=\"⚠️\"/>{{#else}}<tile label=\"Failed\" value=\"0\" sub=\"nothing failed\" tone=good icon=\"✅\"/>{{/if}}\n</grid>\n<section title=\"Suggestions\" aside=\"{{ data.w.suggestions | count }} new\" card=true>\n<cards source=\"data.w.suggestions\" cols=2 empty=\"No open suggestions. “Look for suggestions now” asks the AI; it also looks every Monday morning.\">\n<col gap=1>\n<row gap=2 align=center>{{ kind | chip }}<small><muted>{{ effort }}</muted></small></row>\n<b>{{ title }}</b>\n<text>{{ detail }}</text>\n<small><muted>{{ why }}</muted></small>\n<row gap=2>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=accepted\" lock=\"decide\" emit=\"decided\" fill=\"selected=row\" label=\"Pitch it …\" icon=\"💡\" variant=primary tip=\"See what Zeff would build for this, refine it, then have it built\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=accepted\" lock=\"decide\" emit=\"decided\" label=\"I'll do it myself\" variant=quiet tip=\"It goes to “Accepted — still to do”\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=later\" lock=\"decide\" emit=\"decided\" label=\"Later\" variant=quiet tip=\"Put off for three days\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=dismissed\" lock=\"decide\" emit=\"decided\" label=\"Dismiss\" variant=quiet/>\n</row>\n</col>\n</cards>\n{{#if fresh | count}}\n<cards source=\"fresh\" cols=2>\n<col gap=1>\n<row gap=2 align=center>{{ Kind | chip }}<small><muted>{{ Effort }}</muted></small></row>\n<b>{{ title }}</b>\n<text>{{ What }}</text>\n<small><muted>{{ Why }}</muted></small>\n<row gap=2>\n<button action=\"select\" label=\"Pitch it …\" icon=\"💡\" variant=primary tip=\"See what Zeff would build for this, refine it, then have it built\"/>\n<button action=\"set\" prop=\"Status\" value=\"Accepted\" label=\"I'll do it myself\" variant=quiet tip=\"It goes to “Accepted — still to do”\"/>\n<button action=\"set\" prop=\"Status\" value=\"Dismissed\" label=\"Dismiss\" variant=quiet/>\n</row>\n</col>\n</cards>\n{{/if}}\n{{#if data.w.later}}<small><muted>{{ data.w.later }} put off for later — they come back by themselves.</muted></small>{{/if}}\n</section>\n<section title=\"Accepted — still to do\" aside=\"{{ accepted | count }}\" card=true collapsible=true>\n<list source=\"accepted\" empty=\"Nothing accepted yet.\">\n<row gap=2 align=center><col fill=true><b>{{ title }}</b><small><muted>{{ What }}</muted></small></col><button action=\"select\" label=\"Pitch it …\" variant=quiet/><button action=\"set\" prop=\"Status\" value=\"Done\" label=\"Done\" variant=quiet/></row>\n</list>\n</section>\n<grid cols=2 min=320>\n<section title=\"What you use most\" card=true>\n<datatable source=\"data.o.used\" empty=\"—\">\n<column label=\"Page\">{{ icon }} {{ label }}</column>\n<column label=\"Views\" align=right>{{ n }}</column>\n<column label=\"Minutes\" align=right>{{ minutes }}</column>\n<column label=\"Days\" align=right>{{ days }}</column>\n</datatable>\n</section>\n<section title=\"Never opened in this time\" aside=\"{{ data.o.unused | count }}\" card=true>\n<list source=\"data.o.unused\" spacing=compact empty=\"Everything in your menu was opened at least once.\">\n<row gap=2 align=center><a href=\"{{ href }}\">{{ label }}</a><grow/><small><muted>{{ kind }}</muted></small></row>\n</list>\n</section>\n</grid>\n<section title=\"Where it hurts\" card=true>\n<col gap=2>\n{{#if not data.o.failing}}{{#if not data.o.slow}}{{#if not data.o.repeated}}<muted>Nothing fails, nothing is slow, nothing is clicked again and again.</muted>{{/if}}{{/if}}{{/if}}\n{{#each data.o.failing}}\n<row gap=2 align=center wrap=false><pill label=\"fails\" tone=bad/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · {{ fails }} of {{ n }} runs failed ({{ rate }} %) · last on {{ last }}</muted></small></col></row>\n{{/each}}\n{{#each data.o.slow}}\n<row gap=2 align=center wrap=false><pill label=\"slow\" tone=warn/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · pages waited for it {{ n }} times, {{ seconds }} s on average ({{ waited }} min in all)</muted></small></col></row>\n{{/each}}\n{{#each data.o.repeated}}\n<row gap=2 align=center wrap=false><pill label=\"again and again\" tone=muted/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · {{ clicks }} clicks on {{ days }} days — {{ perDay }} a day</muted></small></col></row>\n{{/each}}\n</col>\n</section>\n<grid cols=2 min=320>\n<section title=\"When you use Zeff\" card=true>\n<chart kind=column source=\"data.o.hours\" group=\"hour\" value=\"n\" calc=sum empty=\"—\"/>\n</section>\n<section title=\"Ways you often go\" card=true>\n<list source=\"data.o.ways\" spacing=compact empty=\"No way from one page to the next gone three times or more.\">\n<row gap=2 align=center><text>{{ from }} → {{ to }}</text><grow/><small><muted>{{ n }}×</muted></small></row>\n</list>\n</section>\n</grid>\n{{/if}}\n<small><muted>From what Zeff notes about its use: names and counts only, kept on this PC.</muted> <a href=\"/privacy/usage\">See all of it, or switch it off</a></small>\n{{/if}}\n"
+            "template": "<state name=\"days\" value=\"30\" keep=true/>\n<state name=\"note\" value=\"\"/>\n<state name=\"wish\" value=\"\"/>\n<state name=\"steer\" value=\"\"/>\n<data name=\"o\" lambda=\"introspection.overview\" with=\"days={{ state.days }}\"/>\n<data name=\"w\" flow=\"introspection.waiting\"/>\n<on event=\"looked\" action=\"reload\"/>\n<on event=\"decided\" action=\"reload\"/>\n<header title=\"Self Improvement\" subtitle=\"Ideas from the AI and yours — try one on trial, keep what helps\" icon=\"🌱\">\n<tabs bind=\"days\" options=\"7:7 days, 30:30 days, 90:90 days\" look=pill/>\n<button run=\"introspection.suggest\" with=\"days={{ state.days }}\" done=\"Looked.\" emit=\"looked\" label=\"Look for suggestions now\" icon=\"✨\" variant=primary confirm=\"This sends the names of your pages, flows and tools with their counts to the AI you chose — never what is in them. Go on?\"/>\n</header>\n<selected>\n<on event=\"unbuilt\" action=\"set\" prop=\"Status\" value=\"Pitched\"/>\n<section title=\"{{ title }}\" card=true>\n<col gap=2>\n<row gap=2 align=center>{{ Kind | chip }}{{ Status | chip }}<small><muted>{{ Effort }}</muted></small><grow/><button action=\"state\" state=\"selected\" value=\"\" label=\"Close\" variant=quiet/></row>\n<text>{{ What }}</text>\n{{#if Why}}<small><muted>{{ Why }}</muted></small>{{/if}}\n{{#if Pitch}}\n<callout tone=info title=\"The pitch\" icon=\"💡\"><markdown value=\"{{ Pitch }}\"/></callout>\n{{#if Asks}}<callout tone=warn title=\"Open questions\" icon=\"❓\"><text pre=true>{{ Asks }}</text></callout>{{/if}}\n{{#if Notes}}<fold label=\"What you said so far\"><text pre=true tone=muted>{{ Notes }}</text></fold>{{/if}}\n{{/if}}\n{{#if Status == 'Building'}}\n<callout tone=info title=\"The assistant is working on this\" icon=\"🛠\"><text>It takes a few minutes. You can leave this page — what it changed shows here when it is through.</text></callout>\n<row gap=2><button action=\"reload\" label=\"Look again\" variant=quiet/></row>\n{{#else}}{{#if Status == 'On trial' or Status == 'Built'}}\n<callout tone=info title=\"On trial\" icon=\"🧪\"><text>The change is in your Zeff now, so you can try it. Keep it if it helps, steer it with what should be different, or roll it all back — the pitch stays.</text></callout>\n{{#if Result}}<markdown value=\"{{ Result }}\"/>{{/if}}\n<row gap=2 align=center>\n{{#if Made}}<button action=\"url\" href=\"{{ Made }}\" label=\"Try it out\" icon=\"↗\" variant=primary/>{{/if}}\n<button run=\"introspection.keep\" lock=\"pitch\" emit=\"decided\" label=\"Keep it\" icon=\"✓\" variant=plain tip=\"It stays as it is — the trial ends\"/>\n</row>\n<input bind=\"steer\" type=textarea rows=2 grow=true stack=true label=\"Steer it — what should be different?\" placeholder=\"Bigger buttons, a column for the due date, leave out the reminder …\"/>\n<row gap=2 align=center>\n<button run=\"introspection.build\" with='{\"steer\": {{ state.steer | tojson }}}' then=\"steer=\" lock=\"pitch\" label=\"Steer\" icon=\"🧭\" variant=primary disabled=\"{{ not state.steer }}\" confirm=\"Hand this to Zeff's assistant? It changes what it built as you say, and that stays on trial too: “Roll back” takes the first build and every change steered into it back.\"/>\n</row>\n<changes undo=\"{{ Undo }}\" title=\"What the trial changed\" label=\"Roll back\" undone=\"unbuilt\"/>\n<small><muted>“Roll back” takes the whole trial back — the first build and every change steered into it; the pitch stays, so you can say what should be different and try again. To keep an app as a plugin (to hand on, or to install elsewhere): open it, then ⋯ → Save as plugin.</muted></small>\n{{#else}}{{#if Status == 'Done'}}\n<muted>Done.</muted>\n{{#else}}\n<input bind=\"note\" type=textarea rows=2 grow=true stack=true label=\"What should be different — or what should it know first?\" placeholder=\"Answer a question, add a wish, say what to leave out …\"/>\n<row gap=2 align=center>\n{{#if Pitch}}\n<button run=\"introspection.pitch\" with='{\"note\": {{ state.note | tojson }}}' then=\"note=\" lock=\"pitch\" label=\"Refine the pitch\" icon=\"💡\" variant=plain disabled=\"{{ not state.note }}\" confirm=\"This asks the AI you chose. It is given the suggestion, what you wrote here, and the names of your pages, flows and tools with their counts — never what is in them. Go on?\"/>\n{{#else}}\n<button run=\"introspection.pitch\" with='{\"note\": {{ state.note | tojson }}}' then=\"note=\" lock=\"pitch\" label=\"Pitch it\" icon=\"💡\" variant=primary confirm=\"This asks the AI you chose. It is given the suggestion, what you wrote here, and the names of your pages, flows and tools with their counts — never what is in them. Go on?\"/>\n{{/if}}\n{{#if Brief}}<button run=\"introspection.build\" lock=\"pitch\" label=\"Try it\" icon=\"🧪\" variant=primary confirm=\"Hand this to Zeff's assistant to try it out? It makes and changes pages, views and flows as the order below says — on trial: you try it, steer it, then keep it or roll it all back. Flows it makes can do nothing until you allow them, functions it writes stay switched off.\"/>{{/if}}\n<grow/>\n<button action=\"set\" prop=\"Status\" value=\"Dismissed\" label=\"Dismiss\" variant=quiet/>\n</row>\n{{#if Brief}}<fold label=\"The order for the assistant — exactly what “Try it” hands over\"><text pre=true tone=muted>{{ Brief }}</text></fold>{{/if}}\n{{/if}}{{/if}}{{/if}}\n</col>\n</section>\n</selected>\n<let name=\"fresh\" value=\"rows | where('Status', 'New')\"/>\n<let name=\"accepted\" value=\"rows | where('Status', 'Accepted')\"/>\n<let name=\"works\" value=\"rows | where('Status', '!=', 'New') | where('Status', '!=', 'Accepted') | where('Status', '!=', 'Dismissed') | where('Status', '!=', 'Done') | where('Status', '!=', 'Proposed') | where('Status', '!=', 'On trial')\"/>\n<let name=\"trials\" value=\"rows | where('Status', 'On trial')\"/>\n{{#if trials | count}}\n<section title=\"On trial\" sub=\"In your Zeff now, to try: keep what helps, steer it, or roll it back.\" aside=\"{{ trials | count }}\" card=true tone=info>\n<list source=\"trials\">\n<row gap=2 align=center><col fill=true><b>{{ title }}</b><small><muted>{{ What }}</muted></small></col>{{#if Made}}<button action=\"url\" href=\"{{ Made }}\" label=\"Try it out\" variant=plain/>{{/if}}<button action=\"select\" label=\"Keep, steer or roll back …\" variant=quiet/></row>\n</list>\n</section>\n{{/if}}\n<section title=\"Something you need?\" sub=\"Say what you would like Zeff to do or do better. It pitches an app or a change, you refine it together, then Zeff's assistant builds it on trial — nothing is built before you say so.\" card=true>\n<row gap=2 align=end>\n<col fill=true><input bind=\"wish\" type=textarea rows=2 grow=true placeholder=\"A place to keep which books I lent to whom, with a reminder after four weeks …\"/></col>\n<button run=\"introspection.wish\" with='{\"wish\": {{ state.wish | tojson }}}' then=\"wish=\" lock=\"pitch\" label=\"Pitch it\" icon=\"💡\" variant=primary disabled=\"{{ not state.wish }}\" confirm=\"This asks the AI you chose. It is given the suggestion, what you wrote here, and the names of your pages, flows and tools with their counts — never what is in them. Go on?\"/>\n</row>\n</section>\n{{#if works | count}}\n<section title=\"In the works\" aside=\"{{ works | count }}\" card=true>\n<list source=\"works\">\n<row gap=2 align=center><col fill=true><b>{{ title }}</b><small><muted>{{ What }}</muted></small></col>{{ Status | chip }}<button action=\"select\" label=\"Open\" variant=quiet/></row>\n</list>\n</section>\n{{/if}}\n{{#if data.w.repairs | count}}\n<section title=\"What stands in the way\" sub=\"Found in what is built: flows that fail or wait for a permission, functions still switched off, apps whose own checks fail. “Have it repaired …” lets Zeff pitch the repair; its assistant makes it when you say so.\" aside=\"{{ data.w.repairs | count }}\" card=true>\n<list source=\"data.w.repairs\">\n<col gap=1>\n<row gap=2 align=center><pill label=\"to repair\" tone=warn/><b>{{ title }}</b></row>\n<small><muted>{{ why }}</muted></small>\n<small>{{ detail }}</small>\n<row gap=2>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=accepted\" lock=\"decide\" emit=\"decided\" fill=\"selected=row\" label=\"Have it repaired …\" icon=\"🛠\" variant=primary tip=\"Zeff pitches the repair, you refine it, its assistant makes it\"/>\n{{#if href}}<button action=\"url\" href=\"{{ href }}\" label=\"Look at it\" variant=plain/>{{/if}}\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=later\" lock=\"decide\" emit=\"decided\" label=\"Later\" variant=quiet tip=\"Put off for three days\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=dismissed\" lock=\"decide\" emit=\"decided\" label=\"Dismiss\" variant=quiet/>\n</row>\n</col>\n</list>\n</section>\n{{/if}}\n{{#if not data.o}}<muted>Loading …</muted>{{#else}}\n{{#if data.o.empty}}\n<empty icon=\"📭\" title=\"Nothing noted yet\" text=\"Zeff notes which pages, flows and tools you use — names and counts only. Use Zeff for a while, then look here again.\"/>\n<row gap=2 justify=start><a href=\"/privacy/usage\">What Zeff notes about its use — and the switch</a></row>\n{{#else}}\n<grid cols=4 min=150>\n<tile label=\"Page views\" value=\"{{ data.o.figures.views }}\" sub=\"on {{ data.o.figures.activeDays }} days\" icon=\"👀\"/>\n<tile label=\"Time in view\" value=\"{{ data.o.figures.minutes }} min\" icon=\"⏱\"/>\n<tile label=\"Runs\" value=\"{{ data.o.figures.runs }}\" sub=\"flows, functions, actions\" icon=\"⚙️\"/>\n{{#if data.o.figures.fails}}<tile label=\"Failed\" value=\"{{ data.o.figures.fails }}\" sub=\"{{ data.o.figures.failRate }} % of the runs\" tone=warn icon=\"⚠️\"/>{{#else}}<tile label=\"Failed\" value=\"0\" sub=\"nothing failed\" tone=good icon=\"✅\"/>{{/if}}\n</grid>\n<section title=\"Suggestions\" aside=\"{{ data.w.suggestions | count }} new\" card=true>\n<cards source=\"data.w.suggestions\" cols=2 empty=\"No open suggestions. “Look for suggestions now” asks the AI; it also looks every Monday morning.\">\n<col gap=1>\n<row gap=2 align=center>{{ kind | chip }}<small><muted>{{ effort }}</muted></small></row>\n<b>{{ title }}</b>\n<text>{{ detail }}</text>\n<small><muted>{{ why }}</muted></small>\n<row gap=2>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=accepted\" lock=\"decide\" emit=\"decided\" fill=\"selected=row\" label=\"Pitch it …\" icon=\"💡\" variant=primary tip=\"See what Zeff would build for this, refine it, then have it built\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=accepted\" lock=\"decide\" emit=\"decided\" label=\"I'll do it myself\" variant=quiet tip=\"It goes to “Accepted — still to do”\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=later\" lock=\"decide\" emit=\"decided\" label=\"Later\" variant=quiet tip=\"Put off for three days\"/>\n<button run=\"introspection.decide\" with=\"id={{ id }}, verdict=dismissed\" lock=\"decide\" emit=\"decided\" label=\"Dismiss\" variant=quiet/>\n</row>\n</col>\n</cards>\n{{#if fresh | count}}\n<cards source=\"fresh\" cols=2>\n<col gap=1>\n<row gap=2 align=center>{{ Kind | chip }}<small><muted>{{ Effort }}</muted></small></row>\n<b>{{ title }}</b>\n<text>{{ What }}</text>\n<small><muted>{{ Why }}</muted></small>\n<row gap=2>\n<button action=\"select\" label=\"Pitch it …\" icon=\"💡\" variant=primary tip=\"See what Zeff would build for this, refine it, then have it built\"/>\n<button action=\"set\" prop=\"Status\" value=\"Accepted\" label=\"I'll do it myself\" variant=quiet tip=\"It goes to “Accepted — still to do”\"/>\n<button action=\"set\" prop=\"Status\" value=\"Dismissed\" label=\"Dismiss\" variant=quiet/>\n</row>\n</col>\n</cards>\n{{/if}}\n{{#if data.w.later}}<small><muted>{{ data.w.later }} put off for later — they come back by themselves.</muted></small>{{/if}}\n</section>\n<section title=\"Accepted — still to do\" aside=\"{{ accepted | count }}\" card=true collapsible=true>\n<list source=\"accepted\" empty=\"Nothing accepted yet.\">\n<row gap=2 align=center><col fill=true><b>{{ title }}</b><small><muted>{{ What }}</muted></small></col><button action=\"select\" label=\"Pitch it …\" variant=quiet/><button action=\"set\" prop=\"Status\" value=\"Done\" label=\"Done\" variant=quiet/></row>\n</list>\n</section>\n<grid cols=2 min=320>\n<section title=\"What you use most\" card=true>\n<datatable source=\"data.o.used\" empty=\"—\">\n<column label=\"Page\">{{ icon }} {{ label }}</column>\n<column label=\"Views\" align=right>{{ n }}</column>\n<column label=\"Minutes\" align=right>{{ minutes }}</column>\n<column label=\"Days\" align=right>{{ days }}</column>\n</datatable>\n</section>\n<section title=\"Never opened in this time\" aside=\"{{ data.o.unused | count }}\" card=true>\n<list source=\"data.o.unused\" spacing=compact empty=\"Everything in your menu was opened at least once.\">\n<row gap=2 align=center><a href=\"{{ href }}\">{{ label }}</a><grow/><small><muted>{{ kind }}</muted></small></row>\n</list>\n</section>\n</grid>\n<section title=\"Where it hurts\" card=true>\n<col gap=2>\n{{#if not data.o.failing}}{{#if not data.o.slow}}{{#if not data.o.repeated}}<muted>Nothing fails, nothing is slow, nothing is clicked again and again.</muted>{{/if}}{{/if}}{{/if}}\n{{#each data.o.failing}}\n<row gap=2 align=center wrap=false><pill label=\"fails\" tone=bad/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · {{ fails }} of {{ n }} runs failed ({{ rate }} %) · last on {{ last }}</muted></small></col></row>\n{{/each}}\n{{#each data.o.slow}}\n<row gap=2 align=center wrap=false><pill label=\"slow\" tone=warn/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · pages waited for it {{ n }} times, {{ seconds }} s on average ({{ waited }} min in all)</muted></small></col></row>\n{{/each}}\n{{#each data.o.repeated}}\n<row gap=2 align=center wrap=false><pill label=\"again and again\" tone=muted/><col fill=true><b>{{ name }}</b><small><muted>{{ kind }} · {{ clicks }} clicks on {{ days }} days — {{ perDay }} a day</muted></small></col></row>\n{{/each}}\n</col>\n</section>\n<grid cols=2 min=320>\n<section title=\"When you use Zeff\" card=true>\n<chart kind=column source=\"data.o.hours\" group=\"hour\" value=\"n\" calc=sum empty=\"—\"/>\n</section>\n<section title=\"Ways you often go\" card=true>\n<list source=\"data.o.ways\" spacing=compact empty=\"No way from one page to the next gone three times or more.\">\n<row gap=2 align=center><text>{{ from }} → {{ to }}</text><grow/><small><muted>{{ n }}×</muted></small></row>\n</list>\n</section>\n</grid>\n{{/if}}\n<small><muted>From what Zeff notes about its use: names and counts only, kept on this PC.</muted> <a href=\"/privacy/usage\">See all of it, or switch it off</a></small>\n{{/if}}\n"
           },
           {
             "id": "vio2",
@@ -254,7 +259,7 @@
       "flow": {
         "name": "introspection.suggest",
         "title": "Look for suggestions",
-        "description": "Looks at how Zeff was used in the last days (names and counts only), leaves a hint on the pages where something is slow or fails, and asks the AI for at most five suggestions — each one waits for your word on the Introspection page and in the review queue on Today: take it on, put it off or dismiss it (a dismissed one is never suggested again). It also looks for what stands in the way (the flow “Look for what stands in the way”). By hand, and every Monday morning. It changes nothing else.",
+        "description": "Looks at how Zeff was used in the last days (names and counts only), leaves a hint on the pages where something is slow or fails, and asks the AI for at most five suggestions — each one waits for your word on the Self Improvement page and in the review queue on Today: take it on, put it off or dismiss it (a dismissed one is never suggested again). It also looks for what stands in the way (the flow “Look for what stands in the way”). By hand, and every Monday morning. It changes nothing else.",
         "inputs": [
           {
             "name": "days",
@@ -387,7 +392,7 @@
                   "ref": "{{ h.ref }}",
                   "text": "{{ h.text }}",
                   "href": "/workspace/introspection",
-                  "label": "Introspection",
+                  "label": "Self Improvement",
                   "days": 14
                 }
               }
@@ -528,7 +533,7 @@
       "flow": {
         "name": "introspection.decide",
         "title": "Decide a suggestion",
-        "description": "What the buttons of the Introspection page do with a suggestion or a repair: take it on (it becomes a row under “Accepted — still to do”, opened at once by “Pitch it …”), put it off for three days, or dismiss it (never suggested again). The review queue on Today decides them the same way.",
+        "description": "What the buttons of the Self Improvement page do with a suggestion or a repair: take it on (it becomes a row under “Accepted — still to do”, opened at once by “Pitch it …”), put it off for three days, or dismiss it (never suggested again). The review queue on Today decides them the same way.",
         "inputs": [
           {
             "name": "id",
@@ -599,7 +604,7 @@
               {
                 "id": "norow",
                 "kind": "fail",
-                "message": "Start this from a suggestion on the Introspection page."
+                "message": "Start this from a suggestion on the Self Improvement page."
               }
             ],
             "else": []
@@ -870,13 +875,19 @@
       "id": "i7",
       "parent": "i1",
       "kind": "page",
-      "title": "Build a suggestion",
+      "title": "Try a suggestion",
       "icon": "🛠",
       "flow": {
         "name": "introspection.build",
-        "title": "Build a suggestion",
-        "description": "Hands a pitched suggestion's order (the text shown under “The order for the assistant”) to Zeff's assistant, who builds it with its tools: pages, databases, views, flows. Only by your click on “Build it”. What it makes that runs code stays switched off, a flow it makes has no permissions until you grant them, and the whole build is one entry of the undo history — the suggestion shows what changed and takes it back.",
-        "inputs": [],
+        "title": "Try a suggestion",
+        "description": "Hands a pitched suggestion's order (the text shown under “The order for the assistant”) to Zeff's assistant, who builds it with its tools: pages, databases, views, flows — on trial. Steered (steer: what should be different), the assistant changes what it built, and that joins the trial. Only by your click on “Try it” or “Steer”. What it makes that runs code stays switched off, a flow it makes has no permissions until you grant them, and the whole trial is one entry of the undo history, kept until you keep it or roll it back.",
+        "inputs": [
+          {
+            "name": "steer",
+            "type": "text",
+            "help": "What should be different about what it built — the trial is changed, not built anew"
+          }
+        ],
         "nodes": [
           {
             "id": "none",
@@ -892,18 +903,43 @@
             "else": []
           },
           {
+            "id": "ask",
+            "kind": "script",
+            "code": "const steer = String(flowInput.steer || '').trim();\nconst cut = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n) + ' …' : s; };\nif (!steer) return { steer: false, request: String(row.Brief), undo: 0, said: 'On trial — try it; what changed is listed below.', failed: 'The build failed' };\nif (!Number(row.Undo)) throw new Error('There is nothing on trial to steer — try it first.');\nconst request = ['You built the change below in my Zeff earlier; it is on trial now and I am trying it. Change what you built as I say, with your tools — keep the rest as it is, and do not build it anew.', '', 'WHAT SHOULD BE DIFFERENT:', cut(steer, 1200), '', 'THE ORDER YOU BUILT IT FROM:', cut(row.Brief, 1800), '', 'WHAT YOU SAID WHEN YOU BUILT IT:', cut(row.Result, 700)].join('\\n');\nconst notes = [String(row.Notes || '').trim(), 'Steered: ' + cut(steer, 1200)].filter(Boolean).join('\\n').slice(-6000);\nreturn { steer: true, request, undo: Number(row.Undo), notes, said: 'Steered — still on trial; what changed is listed below.', failed: 'Steering failed' };"
+          },
+          {
             "id": "start",
-            "kind": "action",
-            "action": "db.update",
-            "input": {
-              "row": "{{ row.id }}",
-              "values": {
-                "Status": "Building",
-                "Result": "",
-                "Undo": "",
-                "Made": ""
+            "kind": "if",
+            "when": "{{ steps.ask.steer }}",
+            "then": [
+              {
+                "id": "steering",
+                "kind": "action",
+                "action": "db.update",
+                "input": {
+                  "row": "{{ row.id }}",
+                  "values": {
+                    "Status": "Building"
+                  }
+                }
               }
-            }
+            ],
+            "else": [
+              {
+                "id": "fresh",
+                "kind": "action",
+                "action": "db.update",
+                "input": {
+                  "row": "{{ row.id }}",
+                  "values": {
+                    "Status": "Building",
+                    "Result": "",
+                    "Undo": "",
+                    "Made": ""
+                  }
+                }
+              }
+            ]
           },
           {
             "id": "work",
@@ -914,14 +950,16 @@
                 "kind": "action",
                 "action": "assistant.run",
                 "input": {
-                  "request": "{{ row.Brief }}",
-                  "label": "Introspection: {{ row.title }}"
+                  "request": "{{ steps.ask.request }}",
+                  "label": "Self Improvement: {{ row.title }}",
+                  "hold": true,
+                  "into": "{{ steps.ask.undo }}"
                 }
               },
               {
                 "id": "first",
                 "kind": "script",
-                "code": "const m = (steps.build.made || [])[0];\nreturn { href: m ? m.href : '', undo: steps.build.undo || '' };"
+                "code": "const m = (steps.build.made || [])[0];\nreturn { href: m ? m.href : (steps.ask.steer ? (row.Made || '') : ''), undo: steps.build.undo || (steps.ask.steer ? row.Undo : '') };"
               },
               {
                 "id": "save",
@@ -933,28 +971,68 @@
                     "Result": "{{ steps.build.reply }}",
                     "Undo": "{{ steps.first.undo }}",
                     "Made": "{{ steps.first.href }}",
-                    "Status": "Built"
+                    "Status": "On trial"
                   }
                 }
+              },
+              {
+                "id": "said",
+                "kind": "if",
+                "when": "{{ steps.ask.steer }}",
+                "then": [
+                  {
+                    "id": "kept",
+                    "kind": "action",
+                    "action": "db.update",
+                    "input": {
+                      "row": "{{ row.id }}",
+                      "values": {
+                        "Notes": "{{ steps.ask.notes }}"
+                      }
+                    }
+                  }
+                ],
+                "else": []
               }
             ],
             "catch": [
               {
                 "id": "back",
-                "kind": "action",
-                "action": "db.update",
-                "input": {
-                  "row": "{{ row.id }}",
-                  "values": {
-                    "Status": "Pitched",
-                    "Result": "The build failed: {{ error.message }}"
+                "kind": "if",
+                "when": "{{ steps.ask.steer }}",
+                "then": [
+                  {
+                    "id": "still",
+                    "kind": "action",
+                    "action": "db.update",
+                    "input": {
+                      "row": "{{ row.id }}",
+                      "values": {
+                        "Status": "On trial",
+                        "Result": "Steering failed: {{ error.message }} — the trial is as it was before, but for what the assistant changed before it failed (in the list below)."
+                      }
+                    }
                   }
-                }
+                ],
+                "else": [
+                  {
+                    "id": "pitched",
+                    "kind": "action",
+                    "action": "db.update",
+                    "input": {
+                      "row": "{{ row.id }}",
+                      "values": {
+                        "Status": "Pitched",
+                        "Result": "The build failed: {{ error.message }}"
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "id": "failed",
                 "kind": "fail",
-                "message": "The build failed: {{ error.message }}"
+                "message": "{{ steps.ask.failed }}: {{ error.message }}"
               }
             ]
           },
@@ -962,7 +1040,7 @@
             "id": "done",
             "kind": "return",
             "value": {
-              "message": "Built — what changed is listed below."
+              "message": "{{ steps.ask.said }}"
             }
           }
         ],
@@ -989,7 +1067,7 @@
       "flow": {
         "name": "introspection.adopt",
         "title": "Take a suggestion on",
-        "description": "What accepting a suggestion or a repair does — on the Introspection page or in the review queue: it becomes a row under “Accepted — still to do” (one that already was a row is moved there), to pitch and build from there or to do yourself. It writes only Introspection's own database.",
+        "description": "What accepting a suggestion or a repair does — on the Self Improvement page or in the review queue: it becomes a row under “Accepted — still to do” (one that already was a row is moved there), to pitch and build from there or to do yourself. It writes only its own database.",
         "inputs": [
           {
             "name": "proposal",
@@ -1136,7 +1214,7 @@
       "flow": {
         "name": "introspection.check",
         "title": "Look for what stands in the way",
-        "description": "Looks at what is built (kit.health — names and numbers, never content): flows that fail or wait for a permission, functions still switched off, apps whose own checks fail. Each finding waits as a repair on the Introspection page and in the review queue — with a hint on its page; what went away goes away by itself. Taken on, Zeff pitches the repair and its assistant makes it when you say so. Every morning, and by hand. It changes nothing else.",
+        "description": "Looks at what is built (kit.health — names and numbers, never content): flows that fail or wait for a permission, functions still switched off, apps whose own checks fail. Each finding waits as a repair on the Self Improvement page and in the review queue — with a hint on its page; what went away goes away by itself. Taken on, Zeff pitches the repair and its assistant makes it when you say so. Every morning, and by hand. It changes nothing else.",
         "inputs": [
           {
             "name": "days",
@@ -1201,7 +1279,7 @@
       "flow": {
         "name": "introspection.waiting",
         "title": "What waits for your word",
-        "description": "The open suggestions and repairs, for the Introspection page (those put off for later only counted). It reads only.",
+        "description": "The open suggestions and repairs, for the Self Improvement page (those put off for later only counted). It reads only.",
         "inputs": [],
         "nodes": [
           {
@@ -1225,6 +1303,78 @@
           }
         ],
         "requested": {},
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
+      }
+    },
+    {
+      "id": "i12",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Keep a change on trial",
+      "icon": "✅",
+      "flow": {
+        "name": "introspection.keep",
+        "title": "Keep a change on trial",
+        "description": "What “Keep it” does with a suggestion on trial: the trial ends and the change stays as it is — its entry of the undo history is no longer held (from then on the history keeps it as every other, the last 40 for 30 days), and the suggestion is done. It writes only its own database.",
+        "inputs": [],
+        "nodes": [
+          {
+            "id": "none",
+            "kind": "if",
+            "when": "{{ not row.id }}",
+            "then": [
+              {
+                "id": "norow",
+                "kind": "fail",
+                "message": "Start this from a suggestion on the Self Improvement page."
+              }
+            ],
+            "else": []
+          },
+          {
+            "id": "held",
+            "kind": "if",
+            "when": "{{ row.Undo }}",
+            "then": [
+              {
+                "id": "keep",
+                "kind": "action",
+                "action": "assistant.keep",
+                "input": {
+                  "undo": "{{ row.Undo }}"
+                }
+              }
+            ],
+            "else": []
+          },
+          {
+            "id": "done",
+            "kind": "action",
+            "action": "db.update",
+            "input": {
+              "row": "{{ row.id }}",
+              "values": {
+                "Status": "Done"
+              }
+            }
+          },
+          {
+            "id": "said",
+            "kind": "return",
+            "value": {
+              "message": "Kept — it stays as it is."
+            }
+          }
+        ],
+        "requested": {
+          "write": [
+            "@introspection-ext.i2"
+          ]
+        },
         "triggers": [
           {
             "kind": "manual"
