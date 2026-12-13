@@ -10,6 +10,7 @@
     "pref.get",
     "todos.open",
     "todos.sources",
+    "todos.links",
     "todos.tickets",
     "people.named-in",
     "mail.conversation",

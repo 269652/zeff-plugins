@@ -16,6 +16,7 @@
  *   outlook_attachments {ref}        -> one mail's attachments (name, size), the mail opened by its id in a
  *                                       tab of its own (see the Attachments section: may mark an unread one read)
  *   outlook_download {ref, ids, dir} -> those attachments saved into dir
+ *   outlook_links {ref}              -> the links in one mail's text (address and words), the mail opened by its id the same way
  *
  * Events come out Graph-shaped by the same extractor as the bookmarklet
  * (src/lib/calendar/owa-extractor.mjs), so already-booked meetings match up.
@@ -495,6 +496,14 @@ function watchItems(page) {
   return { items, stop: () => page.off("response", on) };
 }
 
+/** A row's message with attachments among the items seen: the one with its subject, else the newest. */
+function itemOf(items, row) {
+  const mine = [...items.values()].filter((i) => i.ConversationId?.Id === row.convId && i.HasAttachments);
+  const same = mine.filter((i) => String(i.Subject || "").trim() === String(row.subject).trim());
+  const pick = (same.length ? same : mine).sort((a, b) => String(b.DateTimeReceived).localeCompare(String(a.DateTimeReceived)))[0];
+  return pick?.ItemId?.Id;
+}
+
 /**
  * A row's own message among the items seen (with or without attachments): of its conversation, the one with its subject received
  * nearest the row's time — a conversation's mails share it; else its conversation's newest. Its id opens it (/mail/deeplink/read/<id>).
@@ -506,14 +515,6 @@ function messageOf(items, row) {
   const at = row.receivedAt ? Date.parse(row.receivedAt) : NaN;
   const off = (i) => (Number.isNaN(at) ? 0 : Math.abs(Date.parse(String(i.DateTimeReceived)) - at) || 0);
   return (same.length ? same : mine).sort((a, b) => off(a) - off(b) || String(b.DateTimeReceived).localeCompare(String(a.DateTimeReceived)))[0].ItemId.Id;
-}
-
-/** A row's message with attachments among the items seen: the one with its subject, else the newest. */
-function itemOf(items, row) {
-  const mine = [...items.values()].filter((i) => i.ConversationId?.Id === row.convId && i.HasAttachments);
-  const same = mine.filter((i) => String(i.Subject || "").trim() === String(row.subject).trim());
-  const pick = (same.length ? same : mine).sort((a, b) => String(b.DateTimeReceived).localeCompare(String(a.DateTimeReceived)))[0];
-  return pick?.ItemId?.Id;
 }
 
 const ATTACHMENTS_LIST = /anlage|attachment/i;
@@ -559,9 +560,22 @@ async function openMessage(browser, itemId) {
   }
 }
 
-/** Marks the opened mail unread again (the toolbar's or its "more" menu's entry). True when an entry was clicked. UNVERIFIED. */
+/**
+ * Marks the opened mail unread again: Outlook's own shortcut (Ctrl+U — "mark as unread", as its toolbar's "Gelesen/Ungelesen" says; that
+ * button itself is a toggle, so it isn't clicked), else an entry "mark as unread" where one shows. True when it was done.
+ */
 async function markUnreadAgain(page) {
   const re = /als ungelesen markieren|mark as unread/i;
+  try {
+    // (the read view in front, nothing typed into: the shortcut is the app's)
+    if (await page.locator('[aria-label="Nachrichtentext"], [aria-label="Message body"], div[role="document"]').first().isVisible().catch(() => false)) {
+      await page.keyboard.press("Control+U");
+      await page.waitForTimeout(1500);
+      return true;
+    }
+  } catch (e) {
+    debug(`mark unread again (shortcut): ${e?.message ?? e}`);
+  }
   try {
     const direct = page.getByRole("button", { name: re }).or(page.getByRole("menuitem", { name: re })).first();
     if (await direct.isVisible().catch(() => false)) {
@@ -576,6 +590,57 @@ async function markUnreadAgain(page) {
   } catch (e) {
     debug(`mark unread again: ${e?.message ?? e}`);
     return false;
+  }
+}
+
+/** The links in an opened mail's text, as the page has them (the reading view's message body): [{ href, text }] — null while it isn't there. */
+const BODY_LINKS = () => {
+  const body = document.querySelector('[aria-label="Nachrichtentext"], [aria-label="Message body"], div[role="document"]');
+  if (!body) return null;
+  return [...body.querySelectorAll("a[href]")]
+    .map((a) => ({ href: a.href, text: (a.innerText || a.getAttribute("title") || "").trim().replace(/\s+/g, " ").slice(0, 120) }))
+    .filter((l) => /^https?:/i.test(l.href));
+};
+
+/**
+ * One mail's links (read-only): the mail opened by its id in a tab of its own, as for its attachments — which may mark an UNREAD mail
+ * read; with `restoreUnread` and `wasUnread` it is marked unread again afterwards. Returns JSON { opened, links: [{ href, text }], restoredUnread }.
+ */
+async function outlookLinks({ ref = "", wasUnread = false, restoreUnread = false } = {}) {
+  if (!ref) throw new Error("No message id for this mail (the list didn't give one).");
+  const browser = await connectToChrome(CDP, {});
+  try {
+    const context = browser.contexts()[0];
+    if (!context) throw new ChromeConnectError("The automation Chrome has no window open.");
+    const origin = new URL(context.pages().find((p) => isOutlookMail(p.url()))?.url() ?? "https://outlook.office.com/mail/").origin;
+    const page = await context.newPage();
+    try {
+      await page.goto(`${origin}/mail/deeplink/read/${encodeURIComponent(ref)}`, { waitUntil: "domcontentloaded", timeout: 60000 }).catch((e) => debug(`opening a message: ${e}`));
+      let links = null;
+      let last = "";
+      let stable = 0;
+      for (let i = 0; i < 40; i++) {
+        if (isLoginUrl(page.url())) throw new Error("Outlook shows its sign-in page — sign in in the automation Chrome, then try again.");
+        const now = await page.evaluate(BODY_LINKS).catch(() => null);
+        if (now) {
+          // The body is there; wait until what it links stops changing (its pictures and buttons come in after it).
+          const sig = JSON.stringify(now);
+          stable = sig === last ? stable + 1 : 0;
+          last = sig;
+          links = now;
+          if (stable >= 2) break;
+        }
+        await page.waitForTimeout(500);
+      }
+      if (!links) throw new Error("The mail's text didn't show in Outlook.");
+      const restored = wasUnread && restoreUnread ? await markUnreadAgain(page) : false;
+      const seen = new Set();
+      return JSON.stringify({ opened: true, restoredUnread: restored, links: links.filter((l) => !seen.has(l.href) && seen.add(l.href)).slice(0, 60) });
+    } finally {
+      await page.close().catch(() => {});
+    }
+  } finally {
+    await browser.close().catch(() => {});
   }
 }
 
@@ -695,6 +760,20 @@ const TOOLS = [
     },
   },
   {
+    name: "outlook_links",
+    description:
+      "The links in one Outlook mail's text (address and the words linked): the mail is opened by its id in a tab of its own — that may mark an unread mail read; with wasUnread+restoreUnread it is marked unread again afterwards. Returns JSON { opened, restoredUnread, links: [{ href, text }] }.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ref: { type: "string", description: "The message id (attachRef of outlook_mail)." },
+        wasUnread: { type: "boolean" },
+        restoreUnread: { type: "boolean", description: "Mark it unread again when wasUnread." },
+      },
+      required: ["ref"],
+    },
+  },
+  {
     name: "outlook_download",
     description: "Save attachments of one Outlook mail into a folder (each card's download). Returns JSON { opened, files: [{ id, name, mime, size, path }], skipped, restoredUnread }.",
     inputSchema: {
@@ -724,5 +803,6 @@ serveMcp({
     outlook_mail: (args) => withTabLock("Outlook Mail", "outlook_mail", () => outlookMail(args), debug),
     outlook_attachments: (args) => withTabLock("Outlook Mail", "outlook_attachments", () => outlookAttachments(args), debug),
     outlook_download: (args) => withTabLock("Outlook Mail", "outlook_download", () => outlookDownload(args), debug),
+    outlook_links: (args) => withTabLock("Outlook Mail", "outlook_links", () => outlookLinks(args), debug),
   },
 });

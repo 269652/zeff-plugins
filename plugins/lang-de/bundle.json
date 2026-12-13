@@ -9626,5 +9626,8 @@
   "{name} comes from its plugin now": "{name} kommt jetzt aus seinem Plugin",
   "Its screen is the plugin's: switch to it in this account and it opens here.": "Die Ansicht gehört dem Plugin: wechsle in diesem Konto dazu, dann öffnet sie sich hier.",
   "The followed Jira boards as databases in the Workspace": "Die verfolgten Jira-Boards als Datenbanken im Workspace",
-  "Its database in the Workspace couldn't be made yet: {error}": "Seine Datenbank im Workspace konnte noch nicht angelegt werden: {error}"
+  "Its database in the Workspace couldn't be made yet: {error}": "Seine Datenbank im Workspace konnte noch nicht angelegt werden: {error}",
+  "Open in browser": "Im Browser öffnen",
+  "Open link": "Link öffnen",
+  "Open {link}": "{link} öffnen"
 }
