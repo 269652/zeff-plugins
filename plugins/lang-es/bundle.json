@@ -9631,5 +9631,6 @@
   "Open link": "Abrir enlace",
   "Open {link}": "Abrir {link}",
   "What needs you: sign-ins, questions, flows waiting for permissions, problems, repairs on trial, plugin updates": "Lo que te necesita: inicios de sesión, preguntas, flujos que esperan permisos, problemas, reparaciones a prueba, actualizaciones de plugins",
-  "{label}: needs you": "{label}: te necesita"
+  "{label}: needs you": "{label}: te necesita",
+  "{id} {to} installed and switched on": "{id} {to} instalado y activado"
 }

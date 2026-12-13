@@ -1,16 +1,17 @@
 <data name="c" do="compliance.rules"/>
+<state name="words" value=""/>
 
 {{#if not data.c}}
 <loading/>
 {{#else}}
-{{#if not data.c.there}}
-<text tone=muted>No rules here: Zeff reads them from compliance.yaml in its folder.</text>
-{{#else}}
 <col gap=3>
   <row justify=between align=center gap=2>
     <b>🛡️ Compliance{{#if data.c.company}} · {{ data.c.company }}{{/if}}</b>
-    <small><muted>{{ data.c.ok }} / {{ data.c.count }} ✓</muted></small>
+    {{#if data.c.there}}<small><muted>{{ data.c.ok }} / {{ data.c.count }} ✓</muted></small>{{/if}}
   </row>
+  {{#if not data.c.there}}
+  <text tone=muted>No rules yet. Zeff reads your company's compliance pages in Confluence and writes down the rules everyone has to follow — the ones it can check itself, it checks from then on.</text>
+  {{/if}}
   {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}
   {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}
   {{#each data.c.categories}}
@@ -41,7 +42,17 @@
     </col>
   </section>
   {{/each}}
-  {{#if data.c.updated}}<small><muted>Rules as of {{ data.c.updated }}</muted></small>{{/if}}
+  <hr/>
+  <row gap=2 align=center wrap=true>
+    {{#if data.c.own}}
+    <button run="compliance.gather" with='{"words": "{{ state.words }}"}' label="Update from Confluence" done="The rules are up to date with Confluence." variant=quiet tip="Read the compliance pages in Confluence again and write the rules down anew — your ticks stay"/>
+    {{#else}}
+    <button run="compliance.gather" with='{"words": "{{ state.words }}"}' label="Gather from Confluence" done="The rules are gathered from Confluence." tip="Read your company's compliance pages in Confluence and write down the rules — takes a few minutes"/>
+    {{/if}}
+    {{#if data.c.at}}<small><muted>From {{ data.c.from }} · {{ data.c.at | date }}</muted></small>{{/if}}
+  </row>
+  <section title="Search words" collapsible=true open=false quiet=true>
+    <input bind="words" placeholder="Compliance, Datenschutz, Copilot … — empty: the usual ones"/>
+  </section>
 </col>
-{{/if}}
 {{/if}}

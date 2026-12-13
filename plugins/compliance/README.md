@@ -9,8 +9,18 @@ The rules your organization asks you to follow, behind a 🛡️ in Zeff's heade
 | ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |
 | ☑ | You ticked it — the tick stays (*Undo* takes it back) |
 
-A red dot on the shield while a rule isn't kept or waits for your tick. The plugin carries no rules of its own: Zeff reads them from
-`compliance.yaml` in its folder (or the file `ZEFF_COMPLIANCE_FILE` names). Without one there is no shield.
+A red dot on the shield while a rule isn't kept or waits for your tick; a probe checks the rules Zeff can check every six hours
+and records a problem when one stops holding.
+
+## Where the rules come from
+
+**Gather from Confluence** (in the shield's popover, or on the Compliance page): the flow `compliance.gather` of its package
+searches your Confluence for compliance pages (`confluence.search` — as you, with the token the Team setup's Jira & Confluence step
+made; *Search words* changes what it looks for), the AI writes down the general rules (Settings → AI: *Compliance — gather*) with
+the checks Zeff can make (`compliance.checks`), and `compliance.save` keeps them as this account's rules — *Update from Confluence*
+does it again, your ticks stay with the rule ids. The plugin carries no rules of its own.
+
+Without gathered rules, Zeff reads `compliance.yaml` in its folder (or the file `ZEFF_COMPLIANCE_FILE` names).
 
 ## compliance.yaml
 
@@ -50,4 +60,5 @@ so a rules file can read, never change anything. Two the kernel has for it:
   settings) is cut out of a prompt before it goes to an AI: `ok`, `credentials` (how many — never one of them), `tooShort` (under 6
   characters: too short to tell from ordinary words).
 
-`compliance.rules` reads the rules and their marks (the block draws it), `compliance.tick` ticks a rule without a check.
+`compliance.rules` reads the rules and their marks (the block draws it), `compliance.tick` ticks a rule without a check,
+`compliance.save` keeps rules written down (a check that isn't a view's read is left out), `compliance.checks` lists the checks.

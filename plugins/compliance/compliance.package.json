@@ -1,9 +1,9 @@
 {
   "format": 1,
   "id": "compliance",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Compliance",
-  "description": "The rules your organization asks you to follow (compliance.yaml beside Zeff), each with its mark — the header's shield, also on this page.",
+  "description": "The rules your organization asks you to follow — gathered from Confluence, or compliance.yaml beside Zeff —, each with its mark: the header's shield, also on this page.",
   "icon": "🛡️",
   "localize": true,
   "items": [
@@ -36,6 +36,219 @@
           }
         ]
       }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Gather the rules from Confluence",
+      "icon": "🔎",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The flow behind “Gather from Confluence”: the pages found, the rules written down by the AI, kept."
+              }
+            ]
+          }
+        ]
+      },
+      "flow": {
+        "name": "compliance.gather",
+        "title": "Gather the rules from Confluence",
+        "description": "Your company's compliance pages read from Confluence (as you, with the Confluence token), the general rules written down by the AI (Settings → AI: Compliance — gather), the checks Zeff can make attached, kept as this account's rules; your ticks stay.",
+        "inputs": [
+          {
+            "name": "words",
+            "type": "text"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "now",
+            "kind": "action",
+            "action": "compliance.rules",
+            "input": {
+              "marks": false
+            }
+          },
+          {
+            "id": "checks",
+            "kind": "action",
+            "action": "compliance.checks",
+            "input": {}
+          },
+          {
+            "id": "found",
+            "kind": "action",
+            "action": "confluence.search",
+            "input": {
+              "words": "{{ input.words | default('Compliance, Datenschutz, data protection, privacy, Copilot, KI-Richtlinie, AI policy, Passwort, password, Informationssicherheit, information security, Pflichtschulung, mandatory training, Software') }}",
+              "limit": 20,
+              "text": true,
+              "maxChars": 120000
+            }
+          },
+          {
+            "id": "none",
+            "kind": "if",
+            "when": "{{ not steps.found.count }}",
+            "then": [
+              {
+                "id": "stop",
+                "kind": "fail",
+                "message": "Confluence found no pages for these words — try others (Search words)."
+              }
+            ],
+            "else": []
+          },
+          {
+            "id": "ai",
+            "kind": "action",
+            "action": "ai.json",
+            "input": {
+              "task": "compliance.gather",
+              "minutes": 15,
+              "prompt": "You read a company's Confluence pages (below) and write down the general compliance rules every employee has to follow: data protection, AI tools, credentials and passwords, software and devices, mandatory courses, security. Leave out rules for one client or one project, and anything that is only news.\n\nFor each rule give:\n- id: short, lower-case words with dashes. Where a rule is one of the current rules (their ids and titles below), keep its id — the user's ticks stay with it.\n- category: the id of one of your categories (ai, data-protection, credentials, software, training, security, other — or one the pages call for).\n- title: a few words. rule: what it asks, in one or two plain sentences. quote: the page's own words, shortened with … — never invented.\n- sources: the pages it comes from (title, url, updated — exactly as the pages below give them).\n- link: where a rule asks to do something at an address (a course, a form), that address.\n- check: only where one of these checks shows in Zeff itself that the rule is kept — copied exactly (for ai.providers, `only` is the AI tool the rules approve). Otherwise no check: the user ticks it.\n\nChecks Zeff has:\n{{ steps.checks.list | json }}\n\nThe current rules (keep their ids): {{ steps.now.ids | json }}\n\nGive the company's name as the pages give it, the categories you used (id, label), and at most 40 rules, the most important first. Write titles and rules in English.\n\nThe pages:\n\n{{ steps.found.digest }}",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company": {
+                    "type": "string"
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ]
+                    }
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "rule": {
+                          "type": "string"
+                        },
+                        "quote": {
+                          "type": "string"
+                        },
+                        "link": {
+                          "type": "string"
+                        },
+                        "check": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "type": "string"
+                              },
+                              "with": {
+                                "type": "object"
+                              },
+                              "is": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "is"
+                            ]
+                          }
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "updated": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "category",
+                        "title",
+                        "rule"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "rules"
+                ]
+              }
+            }
+          },
+          {
+            "id": "save",
+            "kind": "action",
+            "action": "compliance.save",
+            "input": {
+              "rules": "{{ steps.ai }}",
+              "from": "Confluence"
+            }
+          },
+          {
+            "id": "done",
+            "kind": "return",
+            "value": {
+              "count": "{{ steps.save.count }}",
+              "checked": "{{ steps.save.checked }}",
+              "pages": "{{ steps.found.count }}"
+            }
+          }
+        ],
+        "requested": {
+          "ai": true,
+          "commands": [
+            "compliance.save"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
+      }
     }
   ],
   "blocks": [
@@ -43,10 +256,10 @@
       "def": {
         "name": "compliance.panel",
         "title": "Compliance rules",
-        "description": "The rules of compliance.yaml by category, each with its mark: ✓ kept (Zeff checked it), ✗ not kept (and what Zeff saw), ○ for you to tick once you follow it, ☑ ticked.",
+        "description": "The rules in force by category, each with its mark: ✓ kept (Zeff checked it), ✗ not kept (and what Zeff saw), ○ for you to tick once you follow it, ☑ ticked — and the button that gathers them from Confluence.",
         "icon": "🛡️",
         "params": [],
-        "template": "<data name=\"c\" do=\"compliance.rules\"/>\n\n{{#if not data.c}}\n<loading/>\n{{#else}}\n{{#if not data.c.there}}\n<text tone=muted>No rules here: Zeff reads them from compliance.yaml in its folder.</text>\n{{#else}}\n<col gap=3>\n  <row justify=between align=center gap=2>\n    <b>🛡️ Compliance{{#if data.c.company}} · {{ data.c.company }}{{/if}}</b>\n    <small><muted>{{ data.c.ok }} / {{ data.c.count }} ✓</muted></small>\n  </row>\n  {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}\n  {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}\n  {{#each data.c.categories}}\n  <section title=\"{{ label }}\" aside=\"{{ count }}\" collapsible=true open=\"{{ failing or open ? 'true' : 'false' }}\">\n    <col gap=2>\n      {{#each rules}}\n      <row gap=2 align=start>\n        <col width=22>\n          {{#if state == 'fail'}}<ink tone=bad strong tip=\"Zeff checked it: not kept\">✗</ink>{{/if}}\n          {{#if state == 'ok'}}{{#if checked}}<ink tone=good strong tip=\"Zeff checked it: kept\">✓</ink>{{#else}}<ink tone=good strong tip=\"Ticked by you\">☑</ink>{{/if}}{{/if}}\n          {{#if state == 'open'}}<ink tone=faint strong tip=\"Zeff can't check it — tick it once you follow it\">○</ink>{{/if}}\n        </col>\n        <col fill=true gap=1>\n          <b>{{ title }}</b>\n          {{#if rule}}<clamp lines=3><small><muted>{{ rule }}</muted></small></clamp>{{/if}}\n          {{#if why}}<small><ink tone=bad>{{ why }}</ink></small>{{/if}}\n          <row gap=2 wrap=true>\n            {{#if link}}<small><a href=\"{{ link }}\">Open</a></small>{{/if}}\n            {{#each sources}}<small><a href=\"{{ url }}\">{{ title }}</a></small>{{/each}}\n          </row>\n        </col>\n        {{#if not checked}}\n        {{#if state == 'open'}}<button do=\"compliance.tick\" with=\"id={{ id }}\" label=\"Done\" variant=quiet tip=\"I follow it\"/>{{/if}}\n        {{#if state == 'ok'}}<button do=\"compliance.tick\" with=\"id={{ id }}, on=false\" label=\"Undo\" variant=quiet tip=\"Take the tick back\"/>{{/if}}\n        {{/if}}\n      </row>\n      {{/each}}\n    </col>\n  </section>\n  {{/each}}\n  {{#if data.c.updated}}<small><muted>Rules as of {{ data.c.updated }}</muted></small>{{/if}}\n</col>\n{{/if}}\n{{/if}}\n"
+        "template": "<data name=\"c\" do=\"compliance.rules\"/>\n<state name=\"words\" value=\"\"/>\n\n{{#if not data.c}}\n<loading/>\n{{#else}}\n<col gap=3>\n  <row justify=between align=center gap=2>\n    <b>🛡️ Compliance{{#if data.c.company}} · {{ data.c.company }}{{/if}}</b>\n    {{#if data.c.there}}<small><muted>{{ data.c.ok }} / {{ data.c.count }} ✓</muted></small>{{/if}}\n  </row>\n  {{#if not data.c.there}}\n  <text tone=muted>No rules yet. Zeff reads your company's compliance pages in Confluence and writes down the rules everyone has to follow — the ones it can check itself, it checks from then on.</text>\n  {{/if}}\n  {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}\n  {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}\n  {{#each data.c.categories}}\n  <section title=\"{{ label }}\" aside=\"{{ count }}\" collapsible=true open=\"{{ failing or open ? 'true' : 'false' }}\">\n    <col gap=2>\n      {{#each rules}}\n      <row gap=2 align=start>\n        <col width=22>\n          {{#if state == 'fail'}}<ink tone=bad strong tip=\"Zeff checked it: not kept\">✗</ink>{{/if}}\n          {{#if state == 'ok'}}{{#if checked}}<ink tone=good strong tip=\"Zeff checked it: kept\">✓</ink>{{#else}}<ink tone=good strong tip=\"Ticked by you\">☑</ink>{{/if}}{{/if}}\n          {{#if state == 'open'}}<ink tone=faint strong tip=\"Zeff can't check it — tick it once you follow it\">○</ink>{{/if}}\n        </col>\n        <col fill=true gap=1>\n          <b>{{ title }}</b>\n          {{#if rule}}<clamp lines=3><small><muted>{{ rule }}</muted></small></clamp>{{/if}}\n          {{#if why}}<small><ink tone=bad>{{ why }}</ink></small>{{/if}}\n          <row gap=2 wrap=true>\n            {{#if link}}<small><a href=\"{{ link }}\">Open</a></small>{{/if}}\n            {{#each sources}}<small><a href=\"{{ url }}\">{{ title }}</a></small>{{/each}}\n          </row>\n        </col>\n        {{#if not checked}}\n        {{#if state == 'open'}}<button do=\"compliance.tick\" with=\"id={{ id }}\" label=\"Done\" variant=quiet tip=\"I follow it\"/>{{/if}}\n        {{#if state == 'ok'}}<button do=\"compliance.tick\" with=\"id={{ id }}, on=false\" label=\"Undo\" variant=quiet tip=\"Take the tick back\"/>{{/if}}\n        {{/if}}\n      </row>\n      {{/each}}\n    </col>\n  </section>\n  {{/each}}\n  <hr/>\n  <row gap=2 align=center wrap=true>\n    {{#if data.c.own}}\n    <button run=\"compliance.gather\" with='{\"words\": \"{{ state.words }}\"}' label=\"Update from Confluence\" done=\"The rules are up to date with Confluence.\" variant=quiet tip=\"Read the compliance pages in Confluence again and write the rules down anew — your ticks stay\"/>\n    {{#else}}\n    <button run=\"compliance.gather\" with='{\"words\": \"{{ state.words }}\"}' label=\"Gather from Confluence\" done=\"The rules are gathered from Confluence.\" tip=\"Read your company's compliance pages in Confluence and write down the rules — takes a few minutes\"/>\n    {{/if}}\n    {{#if data.c.at}}<small><muted>From {{ data.c.from }} · {{ data.c.at | date }}</muted></small>{{/if}}\n  </row>\n  <section title=\"Search words\" collapsible=true open=false quiet=true>\n    <input bind=\"words\" placeholder=\"Compliance, Datenschutz, Copilot … — empty: the usual ones\"/>\n  </section>\n</col>\n{{/if}}\n"
       }
     }
   ]

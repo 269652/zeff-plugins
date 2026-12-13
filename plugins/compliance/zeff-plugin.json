@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "compliance",
   "name": "Compliance",
-  "version": "1.0.0",
-  "description": "The rules your organization asks you to follow — read from compliance.yaml beside Zeff — behind a shield in the header, each with its mark. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn't kept or waits for your tick. Without a compliance.yaml there is no shield.",
+  "version": "1.1.0",
+  "description": "The rules your organization asks you to follow behind a shield in the header, each with its mark. Gathered from your Confluence with one click (the AI writes the general rules down from the compliance pages) — or read from compliance.yaml beside Zeff. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗, and keeps checking in the background; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn’t kept or waits for your tick.",
   "author": "Zeff",
   "keywords": [
     "compliance",
@@ -11,7 +11,8 @@
     "policy",
     "privacy",
     "security",
-    "ai"
+    "ai",
+    "confluence"
   ],
   "category": "system",
   "icon": "🛡️",
@@ -31,17 +32,30 @@
         "icon": "🛡️",
         "label": "Compliance",
         "block": "compliance.panel",
-        "show": {
-          "do": "compliance.rules",
-          "with": {
-            "marks": false
-          },
-          "is": "there"
-        },
         "alert": {
           "do": "compliance.rules",
           "is": "failing || open"
         }
+      }
+    ],
+    "aiTasks": [
+      {
+        "id": "gather",
+        "label": "Compliance — gather",
+        "what": "Writes down the general compliance rules from your Confluence pages, with the checks Zeff can make."
+      }
+    ],
+    "probes": [
+      {
+        "id": "rules-kept",
+        "label": "The compliance rules Zeff checks are kept",
+        "check": {
+          "do": "compliance.rules",
+          "is": "!failing"
+        },
+        "every": 360,
+        "fix": "Open the shield in the header: the rule marked ✗ says what Zeff saw (an AI task on another AI than the approved one: Settings → AI; a credential too short to be cut: Settings → Secrets).",
+        "href": "/workspace"
       }
     ]
   }
