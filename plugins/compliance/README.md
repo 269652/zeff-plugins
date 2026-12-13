@@ -26,7 +26,7 @@ does it again, your ticks stay with the rule ids. The plugin carries no rules of
 
 **Find what Zeff can check**: when Zeff has learned checks since the rules were written down (an update of Zeff), the rules it
 can't check yet need not be gathered again — the flow `compliance.match` gives them and the checks Zeff has now to the AI (Settings →
-AI: *Compliance — match*), and `compliance.attach` keeps what fits: from then on Zeff checks those rules itself. It runs every hour by
+AI: *Compliance — match*), and `compliance.attach` keeps what fits: from then on Zeff checks those rules itself. It runs every six hours by
 itself and asks the AI only when there is something new to match (`compliance.rules` says `matched`); the panel shows the button
 meanwhile. A rule only you can keep stays for your tick.
 

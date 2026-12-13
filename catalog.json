@@ -363,7 +363,7 @@
     {
       "id": "compliance",
       "name": "Compliance",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "description": "The rules your organization asks you to follow behind a shield in the header, each with its mark. Gathered from your Confluence with one click (the AI writes the general rules down from the compliance pages) — or read from compliance.yaml beside Zeff. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗, and keeps checking in the background; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn’t kept or waits for your tick.",
       "keywords": [
         "compliance",
@@ -386,7 +386,7 @@
           {
             "name": "Compliance",
             "icon": "🛡️",
-            "version": "1.4.0",
+            "version": "1.4.1",
             "pages": 1
           }
         ],
@@ -407,8 +407,8 @@
         ]
       },
       "files": 7,
-      "size": 48351,
-      "hash": "c1688a301e1350ed6fb2af57bff189446493249f885f1d10312d878f3849caf5",
+      "size": 48383,
+      "hash": "fab6529b6c0ff9c731ceb6182b544803956f36642e4e732e35f557be12aaaa44",
       "readme": "The rules your organization asks you to follow, behind a 🛡️ in Zeff's header — each with its mark:\n\n| Mark | Means |\n| --- | --- |\n| ✓ | Zeff checked it: kept |\n| ✗ | Zeff checked it: not kept — what it saw stands under the rule |\n| ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |\n| ☑ | You ticked it — the tick stays (*Undo* takes it back) |"
     },
     {
@@ -1341,7 +1341,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1363,13 +1363,13 @@
         ]
       },
       "files": 2,
-      "size": 868387,
-      "hash": "0b2e6a83f79f643df9c110f3fddfb327aac510a48351a680985ef601d93ba603"
+      "size": 868948,
+      "hash": "23540e27bc8a379603eb50facad3ac92f515f545ff9cb9a9987d43f078646a27"
     },
     {
       "id": "lang-es",
       "name": "Español",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
       "keywords": [
         "spanish",
@@ -1391,8 +1391,8 @@
         ]
       },
       "files": 2,
-      "size": 864307,
-      "hash": "05556ee84ae9ae9d5d13cf437b9866bc308949fba58207730570b96977b8a698"
+      "size": 864844,
+      "hash": "d7774aea0a7021b6d559f7fa998925ad59e151ba023d181f16ea8a78ae4c4ea8"
     },
     {
       "id": "learn-ext",
@@ -1557,7 +1557,7 @@
     {
       "id": "lookups-ext",
       "name": "Lookups",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Search fields for your Workspace views: type a title, pick a suggestion, its data becomes a row — films and series, books, Wikipedia, Google's Knowledge Graph and web results. What you type goes to that service.",
       "keywords": [
         "lookup",
@@ -1586,9 +1586,9 @@
         ],
         "settings": 2
       },
-      "files": 17,
-      "size": 30106,
-      "hash": "2b8dd9c7ec0b4431f3d0f2ebd7f682edf8d0abbf64fbe196234dbaf7957ad9a9",
+      "files": 19,
+      "size": 31223,
+      "hash": "39f188b8a3439868b7e1edb7c4929708b35601d16dd8e1bafac47690742e7892",
       "readme": "Zeff's Lookups as a plugin: search fields for your own Workspace views (`<lookup>`). Type a title, pick a suggestion, and its data\nbecomes a row: films and series (TMDB, Wikidata, TVmaze), books (Open Library, Google Books), Wikipedia articles, Google's Knowledge\nGraph and web results."
     },
     {

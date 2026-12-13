@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (name) => fs.readFileSync(path.join(dir, "blocks", `${name}.html`), "utf8").replace(/\r\n/g, "\n").trimEnd() + "\n";
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 
 const BLOCKS = [
   {
@@ -117,11 +117,11 @@ const MATCH_SCHEMA = {
 };
 
 // Zeff learned checks since the rules were written down (an update): the rules it can't check yet matched with them — no new gathering.
-// Every hour by itself, only when there is something to match (compliance.rules: matched); the panel's button at once.
+// Every six hours by itself, only when there is something to match (compliance.rules: matched); the panel's button at once.
 const MATCH = {
   name: "compliance.match",
   title: "Match the rules with Zeff's checks",
-  description: "When Zeff has learned checks since the rules were gathered: the AI matches the rules Zeff can't check yet with them (Settings → AI: Compliance — match) — no new gathering, your ticks stay. Runs by itself every hour, and only when there is something new to match.",
+  description: "When Zeff has learned checks since the rules were gathered: the AI matches the rules Zeff can't check yet with them (Settings → AI: Compliance — match) — no new gathering, your ticks stay. Runs by itself every six hours, and only when there is something new to match.",
   inputs: [],
   nodes: [
     { id: "now", kind: "action", action: "compliance.rules", input: { marks: false } },
@@ -132,7 +132,7 @@ const MATCH = {
     { id: "done", kind: "return", value: { ran: true, attached: "{{ steps.attach.attached }}", what: "{{ steps.attach.what }}" } },
   ],
   requested: { ai: true, commands: ["compliance.attach"] },
-  triggers: [{ kind: "manual" }, { kind: "schedule", everyMinutes: 60 }],
+  triggers: [{ kind: "manual" }, { kind: "schedule", everyMinutes: 360 }],
 };
 
 const heading = (text) => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text }] });
@@ -150,7 +150,7 @@ const pkg = {
   items: [
     { id: "i1", kind: "page", title: "Compliance", icon: "🛡️", content: { type: "doc", content: [heading("Rules"), block("panel")] } },
     { id: "i2", parent: "i1", kind: "page", title: "Gather the rules from Confluence", icon: "🔎", content: { type: "doc", content: [para("The flow behind “Gather from Confluence”: the pages found, the rules written down by the AI, kept.")] }, flow: GATHER },
-    { id: "i3", parent: "i1", kind: "page", title: "Match the rules with Zeff's checks", icon: "🧩", content: { type: "doc", content: [para("The flow behind “Find what Zeff can check”: when Zeff has learned checks since the rules were gathered, the AI matches the rules Zeff can't check yet with them — every hour by itself, only when there is something new.")] }, flow: MATCH },
+    { id: "i3", parent: "i1", kind: "page", title: "Match the rules with Zeff's checks", icon: "🧩", content: { type: "doc", content: [para("The flow behind “Find what Zeff can check”: when Zeff has learned checks since the rules were gathered, the AI matches the rules Zeff can't check yet with them — every six hours by itself, only when there is something new.")] }, flow: MATCH },
   ],
   blocks: BLOCKS.map((b) => ({ def: { name: `compliance.${b.name}`, title: b.title, description: b.description, icon: b.icon, params: b.params ?? [], template: read(b.name) } })),
 };

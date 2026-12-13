@@ -1,0 +1,5 @@
+{
+  "It works: {{ hits | pluck('title') | take(3) | join(' · ') }}": "Funciona: {{ hits | pluck('title') | take(3) | join(' · ') }}",
+  "No results — the key works, the search found nothing.": "Sin resultados — la clave funciona, la búsqueda no encontró nada.",
+  "Try TMDB": "Probar TMDB"
+}

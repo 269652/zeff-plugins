@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "compliance",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "name": "Compliance",
   "description": "The rules your organization asks you to follow — gathered from Confluence, or compliance.yaml beside Zeff —, each with its mark: the header's shield, also on this page.",
   "icon": "🛡️",
@@ -265,7 +265,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "The flow behind “Find what Zeff can check”: when Zeff has learned checks since the rules were gathered, the AI matches the rules Zeff can't check yet with them — every hour by itself, only when there is something new."
+                "text": "The flow behind “Find what Zeff can check”: when Zeff has learned checks since the rules were gathered, the AI matches the rules Zeff can't check yet with them — every six hours by itself, only when there is something new."
               }
             ]
           }
@@ -274,7 +274,7 @@
       "flow": {
         "name": "compliance.match",
         "title": "Match the rules with Zeff's checks",
-        "description": "When Zeff has learned checks since the rules were gathered: the AI matches the rules Zeff can't check yet with them (Settings → AI: Compliance — match) — no new gathering, your ticks stay. Runs by itself every hour, and only when there is something new to match.",
+        "description": "When Zeff has learned checks since the rules were gathered: the AI matches the rules Zeff can't check yet with them (Settings → AI: Compliance — match) — no new gathering, your ticks stay. Runs by itself every six hours, and only when there is something new to match.",
         "inputs": [],
         "nodes": [
           {
@@ -391,7 +391,7 @@
           },
           {
             "kind": "schedule",
-            "everyMinutes": 60
+            "everyMinutes": 360
           }
         ]
       }

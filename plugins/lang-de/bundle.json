@@ -9674,5 +9674,10 @@
   "{n} stored credentials searched for in flows, lambdas, blocks, views, routines and plugin files: none written out": "{n} gespeicherte Zugangsdaten in Flows, Lambdas, Blöcken, Ansichten, Routinen und Plugin-Dateien gesucht: keins steht ausgeschrieben",
   "{n} stored passwords, tokens and keys are cut out of every prompt (every AI task, the agents)": "{n} gespeicherte Passwörter, Tokens und Schlüssel werden aus jedem Prompt entfernt (jede KI-Aufgabe, die Agenten)",
   "Zeff checks {n} more rules itself.": "Zeff prüft jetzt {n} weitere Regeln selbst.",
-  "Zeff can't check any more of the rules itself.": "Zeff kann keine weiteren Regeln selbst prüfen."
+  "Zeff can't check any more of the rules itself.": "Zeff kann keine weiteren Regeln selbst prüfen.",
+  "There is nothing to try here.": "Hier gibt es nichts auszuprobieren.",
+  "It works.": "Es funktioniert.",
+  "It answered, but not as it should.": "Es hat geantwortet, aber nicht wie erwartet.",
+  "The keys of the films, books and Google sources are the Lookups plugin's settings:": "Die Schlüssel der Film-, Buch- und Google-Quellen sind Einstellungen des Lookups-Plugins:",
+  "None yet — the Lookups plugin brings films, series, books and Wikipedia (Plugins).": "Noch keine — das Lookups-Plugin bringt Filme, Serien, Bücher und Wikipedia (Plugins)."
 }
