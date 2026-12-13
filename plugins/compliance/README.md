@@ -9,7 +9,8 @@ The rules your organization asks you to follow, behind a 🛡️ in Zeff's heade
 | ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |
 | ☑ | You ticked it — the tick stays (*Undo* takes it back) |
 
-Where Zeff can put a rule that isn't kept right itself, a button beside it does (*Everything on GitHub Copilot CLI* moves every AI
+Under a rule Zeff checks stands what it verified, each line with its own ✓ or ✗ (*All 55 AI tasks run on GitHub Copilot CLI*,
+*AGENTS.md in my-repo: says it*). Where Zeff can put a rule that isn't kept right itself, a button beside it does (*Everything on GitHub Copilot CLI* moves every AI
 task onto the approved AI) and checks it again.
 
 A red dot on the shield while a rule isn't kept or waits for your tick; a probe checks the rules Zeff can check every six hours
@@ -56,7 +57,8 @@ rules:
 
 A rule's `check` is what a plugin's probe is: an action a view may do by itself (`do`, `with`) and where its answer holds (`is`) —
 so a rules file can read, never change anything. A check's answer may say how to put it right (`fix: { do, with, label }` — an
-action a click may do); `compliance.fix` does it on your click. The kernel's checks for it:
+action a click may do) and what it looked at (`verified: [{ ok, text }]`); `compliance.fix` does it on your click. The kernel's
+checks for it:
 
 - `ai.providers` — which AI each of Zeff's AI tasks runs on (Settings → AI), the plugins' tasks too; `with: { only: copilot }` → `ok`
   only when all of them run there.
@@ -69,6 +71,9 @@ action a click may do); `compliance.fix` does it on your click. The kernel's che
   own and its work waits for you (push, merge request, merge are a click) — unless a flow pushes or merges by itself, or an AI
   worker may push by itself (Claude's bypass mode; Copilot's workers never may). Agents that start by themselves are listed
   (`starts`), not counted against it.
+- `ai.instructions` — whether every AI agent is told a rule it has to keep while it works: Zeff's house rules for its workers (Work)
+  and the AGENTS.md of each repository Zeff knows (what the agents read there, in your editor too); `with: { says: "Never hardcode or
+  commit secrets …" }`. Not told: *Tell every AI agent* adds it where it's missing (AGENTS.md left for you to commit).
 - `secrets.written` — whether a stored password, token or key is written out in Zeff's own code (flows, lambdas, blocks, views,
   plugins) — where, never which.
 
