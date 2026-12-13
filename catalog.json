@@ -363,7 +363,7 @@
     {
       "id": "compliance",
       "name": "Compliance",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "The rules your organization asks you to follow behind a shield in the header, each with its mark. Gathered from your Confluence with one click (the AI writes the general rules down from the compliance pages) — or read from compliance.yaml beside Zeff. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗, and keeps checking in the background; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn’t kept or waits for your tick.",
       "keywords": [
         "compliance",
@@ -386,7 +386,7 @@
           {
             "name": "Compliance",
             "icon": "🛡️",
-            "version": "1.2.0",
+            "version": "1.2.1",
             "pages": 1
           }
         ],
@@ -402,8 +402,8 @@
         ]
       },
       "files": 7,
-      "size": 35450,
-      "hash": "bc9110f6975c76de79dcd2e0e09edd08f49baccc0db37cccd5a797c93d34714e",
+      "size": 35686,
+      "hash": "4bbc23ffc02777e0244d007cab3f39f8c34196f8178cb1a2ee0f267542f36e32",
       "readme": "The rules your organization asks you to follow, behind a 🛡️ in Zeff's header — each with its mark:\n\n| Mark | Means |\n| --- | --- |\n| ✓ | Zeff checked it: kept |\n| ✗ | Zeff checked it: not kept — what it saw stands under the rule |\n| ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |\n| ☑ | You ticked it — the tick stays (*Undo* takes it back) |\n\nWhere Zeff can put a rule that isn't kept right itself, a button beside it does (*Everything on GitHub Copilot CLI* moves every AI\ntask onto the approved AI) and checks it again."
     },
     {

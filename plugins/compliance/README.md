@@ -65,8 +65,10 @@ action a click may do); `compliance.fix` does it on your click. The kernel's che
   characters: too short to tell from ordinary words).
 - `ai.reach` — whether an AI agent reaches GitLab, Jira or Confluence through Zeff (only those connected): agent routines, a board's
   agents, the AI workers that ran, an AI connected to Zeff's MCP that read them; `with: { systems: "gitlab, jira" }`.
-- `ai.unattended` — whether an AI agent changes code by itself (a board taking cards alone, a scheduled agent, a flow starting AI work
-  sessions) or without asking (bypass, autopilot).
+- `ai.unattended` — whether code gets into a repository or a deployment without your click. An AI agent works in a worktree of its
+  own and its work waits for you (push, merge request, merge are a click) — unless a flow pushes or merges by itself, or an AI
+  worker may push by itself (Claude's bypass mode; Copilot's workers never may). Agents that start by themselves are listed
+  (`starts`), not counted against it.
 - `secrets.written` — whether a stored password, token or key is written out in Zeff's own code (flows, lambdas, blocks, views,
   plugins) — where, never which.
 
