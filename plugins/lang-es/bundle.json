@@ -9629,5 +9629,6 @@
   "Its database in the Workspace couldn't be made yet: {error}": "Su base de datos en el Workspace aún no se pudo crear: {error}",
   "Open in browser": "Abrir en el navegador",
   "Open link": "Abrir enlace",
-  "Open {link}": "Abrir {link}"
+  "Open {link}": "Abrir {link}",
+  "What needs you: sign-ins, questions, flows waiting for permissions, problems, repairs on trial, plugin updates": "Lo que te necesita: inicios de sesión, preguntas, flujos que esperan permisos, problemas, reparaciones a prueba, actualizaciones de plugins"
 }
