@@ -1290,7 +1290,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1312,13 +1312,13 @@
         ]
       },
       "files": 2,
-      "size": 857117,
-      "hash": "9bbb7a13d66e7c492bbef0f07be6db937511304f72e3ad5cf79338b8a4c586ba"
+      "size": 863478,
+      "hash": "5639dd3a2eb93cbfc3a5d4df3652786624cd6ac89b6d36e6cc575dc24e2542f0"
     },
     {
       "id": "lang-es",
       "name": "Español",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
       "keywords": [
         "spanish",
@@ -1340,8 +1340,8 @@
         ]
       },
       "files": 2,
-      "size": 853289,
-      "hash": "5c9196635484a03a6e992592c0ac787dda4e72ce5741ec39ba814d89f9bafca1"
+      "size": 859412,
+      "hash": "57464da6c8b9195dcc693e189bd42dbd2f4a79d0b5c3037b395093c927aa97c9"
     },
     {
       "id": "learn-ext",
@@ -2088,8 +2088,8 @@
     {
       "id": "team-setup",
       "name": "Team setup",
-      "version": "1.0.0",
-      "description": "A team's guided setup in the setup assistant: Jira and Confluence (their addresses, then signed in in the browser — Zeff watches for the sign-in and makes its own tokens there, for itself and the agents' Jira MCP), the team's Jira boards, its GitLab (the address from .env, the sign-in checked by itself) and projects cloned next to Zeff, in Repos with their board, and the agents board — with a card in Today on how a ticket gets to the agents. Each step is a block of the view language, changeable like any page.",
+      "version": "1.0.1",
+      "description": "A team’s guided setup in the setup assistant: Jira and Confluence (signed in in the browser — Zeff makes its own tokens there), the team’s Jira boards, GitLab and its projects cloned next to Zeff, the agents’ MCP servers (Figma, Jira) and the agents board, with a card in Today. Each step is a block of the view language. Its probes keep an eye on what it set up (Jira, its boards, GitLab, the projects, the agents board, Jira’s sync): one that stops holding is a problem Zeff repairs or tells you about.",
       "keywords": [
         "setup",
         "onboarding",
@@ -2098,7 +2098,9 @@
         "confluence",
         "gitlab",
         "agents",
-        "boards"
+        "boards",
+        "mcp",
+        "figma"
       ],
       "category": "developer",
       "icon": "🧭",
@@ -2112,16 +2114,16 @@
           {
             "name": "Team setup",
             "icon": "🧭",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "pages": 1
           }
         ],
         "pages": 1
       },
-      "files": 12,
-      "size": 65538,
-      "hash": "4da7b4751a9a54469b1a3524b9fd6464c1cd771c8d4fe6d137d7d87e2ed7e017",
-      "readme": "A team's guided setup, in Zeff's setup assistant: what a new colleague does once so the team works with the agents. A setup\ntemplate names the steps it wants in its `guide` (the Digitas template names all four); the card in Today explains the agents\nboard until *Got it*."
+      "files": 13,
+      "size": 89186,
+      "hash": "b5f211fa2cb7ab74ae82fd67757e4f22904a92b3ae5f6c4c81dce3c4cef04023",
+      "readme": "A team's guided setup, in Zeff's setup assistant: what a new colleague does once so the team works with the agents. A setup\ntemplate names the steps it wants in its `guide` (a team's template can name all five); the card in Today explains the agents\nboard until *Got it*. Afterwards its probes keep checking that what the setup made still works (see below)."
     },
     {
       "id": "teams-ext",

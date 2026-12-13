@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "team-setup",
   "name": "Team setup",
-  "version": "1.0.0",
-  "description": "A team's guided setup in the setup assistant: Jira and Confluence (their addresses, then signed in in the browser — Zeff watches for the sign-in and makes its own tokens there, for itself and the agents' Jira MCP), the team's Jira boards, its GitLab (the address from .env, the sign-in checked by itself) and projects cloned next to Zeff, in Repos with their board, and the agents board — with a card in Today on how a ticket gets to the agents. Each step is a block of the view language, changeable like any page.",
+  "version": "1.0.1",
+  "description": "A team’s guided setup in the setup assistant: Jira and Confluence (signed in in the browser — Zeff makes its own tokens there), the team’s Jira boards, GitLab and its projects cloned next to Zeff, the agents’ MCP servers (Figma, Jira) and the agents board, with a card in Today. Each step is a block of the view language. Its probes keep an eye on what it set up (Jira, its boards, GitLab, the projects, the agents board, Jira’s sync): one that stops holding is a problem Zeff repairs or tells you about.",
   "author": "Zeff",
   "keywords": [
     "setup",
@@ -13,7 +13,9 @@
     "confluence",
     "gitlab",
     "agents",
-    "boards"
+    "boards",
+    "mcp",
+    "figma"
   ],
   "category": "developer",
   "icon": "🧭",
@@ -66,6 +68,19 @@
         }
       },
       {
+        "id": "mcp-connect",
+        "label": "Agents' MCP",
+        "intro": "What the agents read besides the ticket: Figma for the designs (added and signed in here) and Jira (Zeff gives it to them with its token).",
+        "block": "team-setup.mcp-connect",
+        "done": {
+          "do": "mcp.servers",
+          "with": {
+            "names": "figma,zeff-jira"
+          },
+          "is": "byName.figma.connected && byName.zeff_jira.connected"
+        }
+      },
+      {
         "id": "agents-board",
         "label": "Agents board",
         "intro": "Where your team's daily work with the agents happens: a ticket is sent there from Jira, an agent does it, you check it.",
@@ -94,6 +109,88 @@
           "do": "workspace.agents-board",
           "is": "team && !seen"
         }
+      }
+    ],
+    "probes": [
+      {
+        "id": "jira-connected",
+        "label": "Jira answers with Zeff's token",
+        "check": {
+          "do": "jira.health",
+          "is": "ok || !configured"
+        },
+        "every": 60,
+        "fix": "Sign in to Jira in the automation Chrome and make the tokens again (the setup's Jira & Confluence step).",
+        "href": "/setup"
+      },
+      {
+        "id": "jira-boards",
+        "label": "The followed Jira boards are still in Jira",
+        "check": {
+          "do": "jira.health",
+          "is": "boardsOk"
+        },
+        "every": 120,
+        "fix": "A board was renamed or removed in Jira: follow it again under its new name (the setup's Jira boards step).",
+        "href": "/setup"
+      },
+      {
+        "id": "board-databases",
+        "label": "Each followed Jira board has its database",
+        "check": {
+          "do": "jira.health",
+          "is": "databasesOk"
+        },
+        "every": 60,
+        "fix": "Run Jira's sync from the Sync menu — it makes the boards' databases; the Problems page says what failed.",
+        "href": "/jira"
+      },
+      {
+        "id": "gitlab-signed-in",
+        "label": "Zeff reaches GitLab",
+        "check": {
+          "do": "gitlab.health",
+          "is": "signedInOk || !configured"
+        },
+        "every": 60,
+        "fix": "Sign in to GitLab in the automation Chrome (the setup's GitLab projects step).",
+        "href": "/setup"
+      },
+      {
+        "id": "repos-there",
+        "label": "The cloned projects are where Repos says",
+        "check": {
+          "do": "gitlab.health",
+          "is": "reposOk"
+        },
+        "every": 60,
+        "fix": "A project's folder moved or was deleted: clone it again (the setup's GitLab projects step) or correct its folder under Repos.",
+        "href": "/repos"
+      },
+      {
+        "id": "agents-board",
+        "label": "The agents board is there",
+        "check": {
+          "do": "workspace.agents-board",
+          "is": "!gone"
+        },
+        "every": 60,
+        "fix": "Make it again (the setup's Agents board step) — or bring it back from the Workspace's trash.",
+        "href": "/setup"
+      },
+      {
+        "id": "jira-sync",
+        "label": "Jira's sync keeps up",
+        "check": {
+          "do": "sync.step",
+          "with": {
+            "key": "jira"
+          },
+          "is": "!late"
+        },
+        "every": 30,
+        "fix": "Open the Sync menu, run Jira's sync and read what it says.",
+        "href": "/settings/connections#jira"
       }
     ]
   }

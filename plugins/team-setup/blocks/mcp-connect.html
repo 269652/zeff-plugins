@@ -1,0 +1,68 @@
+<data name="m" do="mcp.servers" with='{"names": "figma,zeff-jira"}'/>
+<data name="c" do="jira.connection"/>
+
+{{#if not data.m}}
+<spinner/>
+{{#else}}
+<col gap=4>
+  {{#if not data.m.programs}}
+  <box tone=warn>
+    <b>No agent program here yet.</b>
+    <text>The agents work in a program on this computer — Copilot or Claude. Switch one on under Plugins (it installs and signs in there), then come back.</text>
+    <row><a href="/plugins">Plugins →</a></row>
+  </box>
+  {{/if}}
+
+  <section title="1. Figma — the designs" card=true>
+    <col gap=3>
+      <text tone=muted>A Figma link on a ticket is its design. With Figma's MCP server the agents read the linked frames and look at a screenshot before they build it.</text>
+      {{#if data.m.byName.figma.connected}}
+      <text tone=good>✓ Figma is connected.</text>
+      {{#else}}
+      <row gap=2 wrap=true>
+        {{#if data.m.byName.figma.there}}
+        <button label="1. Figma added ✓" disabled=true/>
+        <button do="mcp.signin" with='{"name": "figma"}' into="signin" label="2. Sign in to Figma" variant=primary/>
+        {{#else}}
+        <button do="mcp.add" with='{"name": "figma"}' into="added" label="1. Give the agents Figma" variant=primary disabled="{{ not data.m.programs }}"/>
+        <button label="2. Sign in to Figma" disabled=true/>
+        {{/if}}
+        <button do="mcp.check" with='{"names": "figma,zeff-jira"}' label="3. Check" disabled="{{ not data.m.byName.figma.there }}"/>
+      </row>
+      <small><muted>Signing in opens Figma in your browser (Copilot opens a small window that asks for it). Confirm there with your Figma account, close it, then Check — checking takes up to a minute.</muted></small>
+      {{#if data.added}}<text>{{ data.added.what }}</text>{{/if}}
+      {{#if data.signin}}<text>{{ data.signin.what }}</text>{{/if}}
+      {{#if data.m.byName.figma.needsAuth}}<text tone=warn>Figma waits for your sign-in.</text>{{/if}}
+      {{#if data.m.byName.figma.failed}}<text tone=bad>Figma didn't answer: {{ data.m.byName.figma.note }}</text>{{/if}}
+      {{/if}}
+    </col>
+  </section>
+
+  <section title="2. Jira — the tickets" card=true>
+    <col gap=3>
+      <text tone=muted>Zeff gives the agents Jira's MCP server itself, with the token the Jira step made: they read a ticket and what it links to, and write back to Jira when you send their work. Nothing to add by hand — these three need to hold:</text>
+      <col gap=1>
+        {{#if data.c.jira.token}}
+        <text tone=good>✓ A Jira token is there.</text>
+        {{#else}}
+        <text tone=bad>✗ No Jira token yet — the Jira step before makes it.</text>
+        {{/if}}
+        {{#if data.m.uvx}}
+        <text tone=good>✓ uv is installed (it starts Jira's MCP server).</text>
+        {{#else}}
+        <text tone=bad>✗ uv isn't installed — install it under Plugins → This PC (one click), then Check.</text>
+        {{/if}}
+        {{#if data.m.byName.zeff_jira.connected}}
+        <text tone=good>✓ Zeff's Jira connection works.</text>
+        {{#else}}
+        <text tone=warn>Zeff's Jira connection: {{ data.m.byName.zeff_jira.note | default("not checked yet") }}</text>
+        {{/if}}
+      </col>
+      <row gap=2 wrap=true>
+        <button do="mcp.check" with='{"names": "figma,zeff-jira"}' label="Check"/>
+        {{#if not data.m.uvx}}<a href="/plugins">Plugins → This PC</a>{{/if}}
+      </row>
+    </col>
+  </section>
+</col>
+{{/if}}
