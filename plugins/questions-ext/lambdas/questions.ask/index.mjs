@@ -1,10 +1,9 @@
-import { ANSWER_INSTRUCTIONS, PLAN_INSTRUCTIONS } from "./lib.mjs";
-
 /**
- * Structured questions: a question about numbers and dates answered from Zeff's own data. One AI call routes and plans at once — text (the knowledge's
- * answer) or structured, with up to three queries over the named views as JSON; the kernel checks and runs them (data.query: a plan that fails goes back
- * once with what was wrong), a second AI call phrases the answer from the numbers, citing the rows behind them. The built-in's askStructured
- * (src/plugins/questions/ask.ts) over the kernel's views. event: { question, history: [{ role, text }], via: chat | mcp }.
+ * Structured questions: a question about numbers and dates answered from Zeff's own data — the kernel's service data.ask (manifest services), which the
+ * knowledge chat and the MCP tool ask_structured call. One AI call routes and plans at once — text (the knowledge's answer) or structured, with up to
+ * three queries over the named views as JSON; Zeff checks and runs them (data.query: a plan that fails goes back once with what was wrong), a second AI
+ * call phrases the answer from the numbers, citing the rows behind them. Its two prompts are this plugin's (prompts/*.md — pages of System → Prompts →
+ * Knowledge, read with prompts.fill: your page's text when you changed it). event: { question, history: [{ role, text }], via: chat | mcp }.
  * Returns { kind: "text", why } or { kind: "structured", answer: { answer, sources, queries, model, durationMs } }.
  */
 const LANGUAGE = { de: "Deutsch", en: "Englisch", es: "Spanisch" };
@@ -80,8 +79,8 @@ export async function handler(event, context) {
   const history = Array.isArray(event?.history) ? event.history : [];
   const started = Date.now();
   const info = await zeff.call("data.views", { via });
-  const planText = (await zeff.call("prompts.fill", { key: "questions-plan", template: PLAN_INSTRUCTIONS, vars: {} })).text;
-  const answerText = (await zeff.call("prompts.fill", { key: "questions-answer", template: ANSWER_INSTRUCTIONS, vars: {} })).text;
+  const planText = (await zeff.call("prompts.fill", { key: "questions-plan", vars: {} })).text;
+  const answerText = (await zeff.call("prompts.fill", { key: "questions-answer", vars: {} })).text;
   const schema = planSchema(info.aggregates);
 
   const planPrompt = (retry) =>
