@@ -1796,7 +1796,7 @@
     {
       "id": "outlook-mail-ext",
       "name": "Outlook Mail",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Reads your Outlook inbox's latest mails into Zeff — through Microsoft's API or Outlook Web in the account's automation Chrome, as the Connections page says; none marked read. Replies open as drafts in Outlook.",
       "keywords": [
         "outlook",
@@ -1840,8 +1840,8 @@
         ]
       },
       "files": 8,
-      "size": 50429,
-      "hash": "1a74f9ad7018472a0f6e293ec69b5449e05a51b29d7f3e668b9b246017a06cd5",
+      "size": 51517,
+      "hash": "fa80652d1fa6da8fb75b2f032d72c6d191ac803a69b2ad24212c3900bba4b9f5",
       "readme": "Reads your Outlook inbox's latest mails into Zeff — through Microsoft's API or Outlook Web in the account's automation Chrome, as the Connections page says; none marked read. Replies open as drafts in Outlook."
     },
     {
