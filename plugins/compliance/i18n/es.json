@@ -29,7 +29,6 @@
   "Zeff can't check it — tick it once you follow it": "Zeff no puede comprobarla — márcala cuando la cumplas",
   "Zeff checked it: kept": "Comprobada por Zeff: se cumple",
   "Zeff checked it: not kept": "Comprobada por Zeff: no se cumple",
-  "Zeff found a rule that isn't kept (✗) — what it saw is under it.": "Zeff ha encontrado una norma que no se cumple (✗) — lo que vio está debajo.",
   "Zeff has learned checks since these rules were written down.": "Zeff ha aprendido comprobaciones nuevas desde que se anotaron estas normas.",
   "Zeff matched the rules with what it can check.": "Zeff ha emparejado las normas con lo que puede comprobar.",
   "Zeff puts it right and checks it again": "Zeff lo corrige y lo vuelve a comprobar",

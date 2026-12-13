@@ -12,7 +12,6 @@
   {{#if not data.c.there}}
   <text tone=muted>No rules yet. Zeff reads your company's compliance pages in Confluence and writes down the rules everyone has to follow — the ones it can check itself, it checks from then on.</text>
   {{/if}}
-  {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}
   {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}
   {{#if data.c.there}}{{#if not data.c.matched}}
   <row gap=2 align=center wrap=true>
