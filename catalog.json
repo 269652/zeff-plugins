@@ -750,8 +750,8 @@
         ]
       },
       "files": 7,
-      "size": 50534,
-      "hash": "095b34a6a760dc43fb2bab68b287ec6e6b5ec0c6c08bd669f31b3d9cd64a5da9",
+      "size": 50536,
+      "hash": "0a50fe9c61ccf7fccbd12a3ecc5fd9ed4cf5a3f0ebc6615ade0bbca7d63c8360",
       "readme": "Reads your GitLab merge requests, their comments and your branches into Zeff — through GitLab in the account's automation Chrome. Replies, merges, opened merge requests and resolved threads go through the same scraper. Its scraper is a lambda you (or the AI) can mend when GitLab changes. (Connected through GitLab's API with a token or sign-in? That reading is still Zeff's — switch only when it is the automation Chrome.)"
     },
     {
@@ -2176,7 +2176,7 @@
       },
       "files": 13,
       "size": 89186,
-      "hash": "b5f211fa2cb7ab74ae82fd67757e4f22904a92b3ae5f6c4c81dce3c4cef04023",
+      "hash": "215d7f7b5eb19bc48a391206aac8b476c79cb5f982125ecefcd0c4e7e6d24650",
       "readme": "A team's guided setup, in Zeff's setup assistant: what a new colleague does once so the team works with the agents. A setup\ntemplate names the steps it wants in its `guide` (a team's template can name all five); the card in Today explains the agents\nboard until *Got it*. Afterwards its probes keep checking that what the setup made still works (see below)."
     },
     {
