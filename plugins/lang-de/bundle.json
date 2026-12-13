@@ -9672,5 +9672,7 @@
   "{n} of {m} AI tasks run on {provider} — {others}": "{n} von {m} KI-Aufgaben laufen auf {provider} — {others}",
   "{n} stored credentials are too short to tell from ordinary words (under {min} characters)": "{n} gespeicherte Zugangsdaten sind zu kurz, um sie von normalen Wörtern zu unterscheiden (unter {min} Zeichen)",
   "{n} stored credentials searched for in flows, lambdas, blocks, views, routines and plugin files: none written out": "{n} gespeicherte Zugangsdaten in Flows, Lambdas, Blöcken, Ansichten, Routinen und Plugin-Dateien gesucht: keins steht ausgeschrieben",
-  "{n} stored passwords, tokens and keys are cut out of every prompt (every AI task, the agents)": "{n} gespeicherte Passwörter, Tokens und Schlüssel werden aus jedem Prompt entfernt (jede KI-Aufgabe, die Agenten)"
+  "{n} stored passwords, tokens and keys are cut out of every prompt (every AI task, the agents)": "{n} gespeicherte Passwörter, Tokens und Schlüssel werden aus jedem Prompt entfernt (jede KI-Aufgabe, die Agenten)",
+  "Zeff checks {n} more rules itself.": "Zeff prüft jetzt {n} weitere Regeln selbst.",
+  "Zeff can't check any more of the rules itself.": "Zeff kann keine weiteren Regeln selbst prüfen."
 }

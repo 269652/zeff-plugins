@@ -24,6 +24,12 @@ made; *Search words* changes what it looks for), the AI writes down the general 
 the checks Zeff can make (`compliance.checks`), and `compliance.save` keeps them as this account's rules — *Update from Confluence*
 does it again, your ticks stay with the rule ids. The plugin carries no rules of its own.
 
+**Find what Zeff can check**: when Zeff has learned checks since the rules were written down (an update of Zeff), the rules it
+can't check yet need not be gathered again — the flow `compliance.match` gives them and the checks Zeff has now to the AI (Settings →
+AI: *Compliance — match*), and `compliance.attach` keeps what fits: from then on Zeff checks those rules itself. It runs every hour by
+itself and asks the AI only when there is something new to match (`compliance.rules` says `matched`); the panel shows the button
+meanwhile. A rule only you can keep stays for your tick.
+
 Without gathered rules, Zeff reads `compliance.yaml` in its folder (or the file `ZEFF_COMPLIANCE_FILE` names).
 
 ## compliance.yaml

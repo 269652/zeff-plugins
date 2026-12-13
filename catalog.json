@@ -363,7 +363,7 @@
     {
       "id": "compliance",
       "name": "Compliance",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "description": "The rules your organization asks you to follow behind a shield in the header, each with its mark. Gathered from your Confluence with one click (the AI writes the general rules down from the compliance pages) — or read from compliance.yaml beside Zeff. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗, and keeps checking in the background; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn’t kept or waits for your tick.",
       "keywords": [
         "compliance",
@@ -386,7 +386,7 @@
           {
             "name": "Compliance",
             "icon": "🛡️",
-            "version": "1.3.0",
+            "version": "1.4.0",
             "pages": 1
           }
         ],
@@ -395,15 +395,20 @@
           {
             "name": "compliance.gather",
             "title": "Gather the rules from Confluence"
+          },
+          {
+            "name": "compliance.match",
+            "title": "Match the rules with Zeff's checks"
           }
         ],
         "aiTasks": [
-          "Compliance — gather"
+          "Compliance — gather",
+          "Compliance — match"
         ]
       },
       "files": 7,
-      "size": 36650,
-      "hash": "4c660f4108f05d37b6415464a90930ea356b91696fe0d471c17b17f08c363706",
+      "size": 48351,
+      "hash": "c1688a301e1350ed6fb2af57bff189446493249f885f1d10312d878f3849caf5",
       "readme": "The rules your organization asks you to follow, behind a 🛡️ in Zeff's header — each with its mark:\n\n| Mark | Means |\n| --- | --- |\n| ✓ | Zeff checked it: kept |\n| ✗ | Zeff checked it: not kept — what it saw stands under the rule |\n| ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |\n| ☑ | You ticked it — the tick stays (*Undo* takes it back) |"
     },
     {
@@ -1336,7 +1341,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1358,13 +1363,13 @@
         ]
       },
       "files": 2,
-      "size": 868196,
-      "hash": "fd30b017ccd67f72c758d73a4cca20aba83926a03c6f63ab784db25c7e6e607b"
+      "size": 868387,
+      "hash": "0b2e6a83f79f643df9c110f3fddfb327aac510a48351a680985ef601d93ba603"
     },
     {
       "id": "lang-es",
       "name": "Español",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
       "keywords": [
         "spanish",
@@ -1386,8 +1391,8 @@
         ]
       },
       "files": 2,
-      "size": 864106,
-      "hash": "34deb7687215d1b9cb94fe3abc8c5a245ea23d08c903cd3fa4970714e4415bc4"
+      "size": 864307,
+      "hash": "05556ee84ae9ae9d5d13cf437b9866bc308949fba58207730570b96977b8a698"
     },
     {
       "id": "learn-ext",

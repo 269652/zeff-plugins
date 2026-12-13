@@ -14,6 +14,12 @@
   {{/if}}
   {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}
   {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}
+  {{#if data.c.there}}{{#if not data.c.matched}}
+  <row gap=2 align=center wrap=true>
+    <small><muted>Zeff has learned checks since these rules were written down.</muted></small>
+    <button run="compliance.match" label="Find what Zeff can check" done="Zeff matched the rules with what it can check." variant=primary tip="The AI matches the rules Zeff can't check yet with the checks it has now — no new gathering, your ticks stay"/>
+  </row>
+  {{/if}}{{/if}}
   {{#each data.c.categories}}
   <section title="{{ label }}" aside="{{ count }}" collapsible=true open="{{ failing or open ? 'true' : 'false' }}">
     <col gap=2>
