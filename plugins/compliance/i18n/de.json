@@ -26,6 +26,7 @@
   "Zeff checked it: kept": "Von Zeff geprüft: eingehalten",
   "Zeff checked it: not kept": "Von Zeff geprüft: nicht eingehalten",
   "Zeff found a rule that isn't kept (✗) — what it saw is under it.": "Zeff hat eine Regel gefunden, die nicht eingehalten wird (✗) — was es gesehen hat, steht darunter.",
+  "Zeff puts it right and checks it again": "Zeff bringt es in Ordnung und prüft es erneut",
   "○ Zeff can't check these: tick each once you follow it — the tick stays.": "○ Diese kann Zeff nicht prüfen: Hak jede ab, sobald du dich daran hältst — der Haken bleibt.",
   "🛡️ Compliance": "🛡️ Compliance"
 }

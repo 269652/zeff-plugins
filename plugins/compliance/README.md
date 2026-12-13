@@ -9,6 +9,9 @@ The rules your organization asks you to follow, behind a 🛡️ in Zeff's heade
 | ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |
 | ☑ | You ticked it — the tick stays (*Undo* takes it back) |
 
+Where Zeff can put a rule that isn't kept right itself, a button beside it does (*Everything on GitHub Copilot CLI* moves every AI
+task onto the approved AI) and checks it again.
+
 A red dot on the shield while a rule isn't kept or waits for your tick; a probe checks the rules Zeff can check every six hours
 and records a problem when one stops holding.
 
@@ -32,7 +35,7 @@ categories:
   ai: AI use
   training: Courses
 checks:                                   # anchors, used by the rules below
-  one-ai: &one-ai { do: ai.providers, with: { only: copilot }, is: ok }
+  one-ai: &one-ai { do: ai.providers, with: { only: copilot }, is: ok }   # not kept: a button puts every AI task on Copilot
   no-credentials: &no-credentials { do: ai.guard, is: ok }
 rules:
   - id: approved-ai-only
@@ -52,13 +55,20 @@ rules:
 ```
 
 A rule's `check` is what a plugin's probe is: an action a view may do by itself (`do`, `with`) and where its answer holds (`is`) —
-so a rules file can read, never change anything. Two the kernel has for it:
+so a rules file can read, never change anything. A check's answer may say how to put it right (`fix: { do, with, label }` — an
+action a click may do); `compliance.fix` does it on your click. The kernel's checks for it:
 
 - `ai.providers` — which AI each of Zeff's AI tasks runs on (Settings → AI), the plugins' tasks too; `with: { only: copilot }` → `ok`
   only when all of them run there.
 - `ai.guard` — whether every password, token and key Zeff keeps (Settings → Secrets, `.env`, the flows' secrets, the plugins' secret
   settings) is cut out of a prompt before it goes to an AI: `ok`, `credentials` (how many — never one of them), `tooShort` (under 6
   characters: too short to tell from ordinary words).
+- `ai.reach` — whether an AI agent reaches GitLab, Jira or Confluence through Zeff (only those connected): agent routines, a board's
+  agents, the AI workers that ran, an AI connected to Zeff's MCP that read them; `with: { systems: "gitlab, jira" }`.
+- `ai.unattended` — whether an AI agent changes code by itself (a board taking cards alone, a scheduled agent, a flow starting AI work
+  sessions) or without asking (bypass, autopilot).
+- `secrets.written` — whether a stored password, token or key is written out in Zeff's own code (flows, lambdas, blocks, views,
+  plugins) — where, never which.
 
 `compliance.rules` reads the rules and their marks (the block draws it), `compliance.tick` ticks a rule without a check,
 `compliance.save` keeps rules written down (a check that isn't a view's read is left out), `compliance.checks` lists the checks.

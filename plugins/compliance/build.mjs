@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (name) => fs.readFileSync(path.join(dir, "blocks", `${name}.html`), "utf8").replace(/\r\n/g, "\n").trimEnd() + "\n";
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 
 const BLOCKS = [
   {
@@ -30,7 +30,7 @@ For each rule give:
 - title: a few words. rule: what it asks, in one or two plain sentences. quote: the page's own words, shortened with … — never invented.
 - sources: the pages it comes from (title, url, updated — exactly as the pages below give them).
 - link: where a rule asks to do something at an address (a course, a form), that address.
-- check: only where one of these checks shows in Zeff itself that the rule is kept — copied exactly (for ai.providers, \`only\` is the AI tool the rules approve). Otherwise no check: the user ticks it.
+- check: every one of these checks that shows in Zeff itself that (a part of) the rule is kept — copied exactly, a list where several fit (each must hold): for ai.providers, \`only\` is the AI tool the rules approve; for ai.reach, \`systems\` the internal systems the rule names (gitlab, jira, confluence). Check whatever Zeff can check — a rule only the person can keep (a course, reporting an incident) has no check: the user ticks it.
 
 Checks Zeff has:
 {{ steps.checks.list | json }}

@@ -20,9 +20,9 @@
       {{#each rules}}
       <row gap=2 align=start>
         <col width=22>
-          {{#if state == 'fail'}}<ink tone=bad strong tip="Zeff checked it: not kept">✗</ink>{{/if}}
-          {{#if state == 'ok'}}{{#if checked}}<ink tone=good strong tip="Zeff checked it: kept">✓</ink>{{#else}}<ink tone=good strong tip="Ticked by you">☑</ink>{{/if}}{{/if}}
-          {{#if state == 'open'}}<ink tone=faint strong tip="Zeff can't check it — tick it once you follow it">○</ink>{{/if}}
+          {{#if mark == 'fail'}}<ink tone="bad strong" tip="Zeff checked it: not kept">✗</ink>{{/if}}
+          {{#if mark == 'ok'}}{{#if checked}}<ink tone="good strong" tip="Zeff checked it: kept">✓</ink>{{#else}}<ink tone="good strong" tip="Ticked by you">☑</ink>{{/if}}{{/if}}
+          {{#if mark == 'open'}}<ink tone="faint strong" tip="Zeff can't check it — tick it once you follow it">○</ink>{{/if}}
         </col>
         <col fill=true gap=1>
           <b>{{ title }}</b>
@@ -33,9 +33,10 @@
             {{#each sources}}<small><a href="{{ url }}">{{ title }}</a></small>{{/each}}
           </row>
         </col>
+        {{#if fix}}<button do="compliance.fix" with="id={{ id }}" label="{{ fix }}" variant=primary tip="Zeff puts it right and checks it again"/>{{/if}}
         {{#if not checked}}
-        {{#if state == 'open'}}<button do="compliance.tick" with="id={{ id }}" label="Done" variant=quiet tip="I follow it"/>{{/if}}
-        {{#if state == 'ok'}}<button do="compliance.tick" with="id={{ id }}, on=false" label="Undo" variant=quiet tip="Take the tick back"/>{{/if}}
+        {{#if mark == 'open'}}<button do="compliance.tick" with="id={{ id }}" label="Done" variant=quiet tip="I follow it"/>{{/if}}
+        {{#if mark == 'ok'}}<button do="compliance.tick" with="id={{ id }}, on=false" label="Undo" variant=quiet tip="Take the tick back"/>{{/if}}
         {{/if}}
       </row>
       {{/each}}

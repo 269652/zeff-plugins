@@ -363,7 +363,7 @@
     {
       "id": "compliance",
       "name": "Compliance",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "description": "The rules your organization asks you to follow behind a shield in the header, each with its mark. Gathered from your Confluence with one click (the AI writes the general rules down from the compliance pages) — or read from compliance.yaml beside Zeff. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗, and keeps checking in the background; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn’t kept or waits for your tick.",
       "keywords": [
         "compliance",
@@ -386,7 +386,7 @@
           {
             "name": "Compliance",
             "icon": "🛡️",
-            "version": "1.1.1",
+            "version": "1.2.0",
             "pages": 1
           }
         ],
@@ -402,9 +402,9 @@
         ]
       },
       "files": 7,
-      "size": 33480,
-      "hash": "fae93b733c1283bcffe5f1559e92aaa93742ba6257a01b960546532ad4087bb4",
-      "readme": "The rules your organization asks you to follow, behind a 🛡️ in Zeff's header — each with its mark:\n\n| Mark | Means |\n| --- | --- |\n| ✓ | Zeff checked it: kept |\n| ✗ | Zeff checked it: not kept — what it saw stands under the rule |\n| ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |\n| ☑ | You ticked it — the tick stays (*Undo* takes it back) |\n\nA red dot on the shield while a rule isn't kept or waits for your tick; a probe checks the rules Zeff can check every six hours\nand records a problem when one stops holding."
+      "size": 35450,
+      "hash": "bc9110f6975c76de79dcd2e0e09edd08f49baccc0db37cccd5a797c93d34714e",
+      "readme": "The rules your organization asks you to follow, behind a 🛡️ in Zeff's header — each with its mark:\n\n| Mark | Means |\n| --- | --- |\n| ✓ | Zeff checked it: kept |\n| ✗ | Zeff checked it: not kept — what it saw stands under the rule |\n| ○ | Zeff can't check it: press *Done* once you follow it (a course done, a policy read) |\n| ☑ | You ticked it — the tick stays (*Undo* takes it back) |\n\nWhere Zeff can put a rule that isn't kept right itself, a button beside it does (*Everything on GitHub Copilot CLI* moves every AI\ntask onto the approved AI) and checks it again."
     },
     {
       "id": "correlations-ext",
@@ -1336,7 +1336,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1358,13 +1358,13 @@
         ]
       },
       "files": 2,
-      "size": 863964,
-      "hash": "f1cf0ae633abbfc7bfb1aee191eb473e3458f0ff4df2649ec5a1ac7fccb723b5"
+      "size": 864374,
+      "hash": "bb068047bd6ec4e18c32795739fa3af9c94b2ac6e975efe44886c0998ce905f4"
     },
     {
       "id": "lang-es",
       "name": "Español",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
       "keywords": [
         "spanish",
@@ -1386,8 +1386,8 @@
         ]
       },
       "files": 2,
-      "size": 859905,
-      "hash": "a4cbfbb4eddaa49f19b95f449ff846887c97ae926e413e23c049f2c3427e5931"
+      "size": 860289,
+      "hash": "6200abc6fc9bda1b9a252b82913ee322b393d106ed2fc706c818aff117f11eb7"
     },
     {
       "id": "learn-ext",
