@@ -1,0 +1,47 @@
+<data name="c" do="compliance.rules"/>
+
+{{#if not data.c}}
+<loading/>
+{{#else}}
+{{#if not data.c.there}}
+<text tone=muted>No rules here: Zeff reads them from compliance.yaml in its folder.</text>
+{{#else}}
+<col gap=3>
+  <row justify=between align=center gap=2>
+    <b>🛡️ Compliance{{#if data.c.company}} · {{ data.c.company }}{{/if}}</b>
+    <small><muted>{{ data.c.ok }} / {{ data.c.count }} ✓</muted></small>
+  </row>
+  {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}
+  {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}
+  {{#each data.c.categories}}
+  <section title="{{ label }}" aside="{{ count }}" collapsible=true open="{{ failing or open ? 'true' : 'false' }}">
+    <col gap=2>
+      {{#each rules}}
+      <row gap=2 align=start>
+        <col width=22>
+          {{#if state == 'fail'}}<ink tone=bad strong tip="Zeff checked it: not kept">✗</ink>{{/if}}
+          {{#if state == 'ok'}}{{#if checked}}<ink tone=good strong tip="Zeff checked it: kept">✓</ink>{{#else}}<ink tone=good strong tip="Ticked by you">☑</ink>{{/if}}{{/if}}
+          {{#if state == 'open'}}<ink tone=faint strong tip="Zeff can't check it — tick it once you follow it">○</ink>{{/if}}
+        </col>
+        <col fill=true gap=1>
+          <b>{{ title }}</b>
+          {{#if rule}}<clamp lines=3><small><muted>{{ rule }}</muted></small></clamp>{{/if}}
+          {{#if why}}<small><ink tone=bad>{{ why }}</ink></small>{{/if}}
+          <row gap=2 wrap=true>
+            {{#if link}}<small><a href="{{ link }}">Open</a></small>{{/if}}
+            {{#each sources}}<small><a href="{{ url }}">{{ title }}</a></small>{{/each}}
+          </row>
+        </col>
+        {{#if not checked}}
+        {{#if state == 'open'}}<button do="compliance.tick" with="id={{ id }}" label="Done" variant=quiet tip="I follow it"/>{{/if}}
+        {{#if state == 'ok'}}<button do="compliance.tick" with="id={{ id }}, on=false" label="Undo" variant=quiet tip="Take the tick back"/>{{/if}}
+        {{/if}}
+      </row>
+      {{/each}}
+    </col>
+  </section>
+  {{/each}}
+  {{#if data.c.updated}}<small><muted>Rules as of {{ data.c.updated }}</muted></small>{{/if}}
+</col>
+{{/if}}
+{{/if}}

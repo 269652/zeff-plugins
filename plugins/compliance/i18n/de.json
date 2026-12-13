@@ -1,0 +1,19 @@
+{
+  "Compliance": "Compliance",
+  "Compliance rules": "Compliance-Regeln",
+  "Done": "Erledigt",
+  "I follow it": "Ich halte mich daran",
+  "No rules here: Zeff reads them from compliance.yaml in its folder.": "Hier gibt es keine Regeln: Zeff liest sie aus der compliance.yaml in seinem Ordner.",
+  "Open": "Öffnen",
+  "Rules": "Regeln",
+  "Rules as of {0}": "Regeln mit Stand {0}",
+  "Take the tick back": "Haken zurücknehmen",
+  "Ticked by you": "Von dir abgehakt",
+  "Undo": "Zurücknehmen",
+  "Zeff can't check it — tick it once you follow it": "Zeff kann das nicht prüfen — hak es ab, sobald du dich daran hältst",
+  "Zeff checked it: kept": "Von Zeff geprüft: eingehalten",
+  "Zeff checked it: not kept": "Von Zeff geprüft: nicht eingehalten",
+  "Zeff found a rule that isn't kept (✗) — what it saw is under it.": "Zeff hat eine Regel gefunden, die nicht eingehalten wird (✗) — was es gesehen hat, steht darunter.",
+  "○ Zeff can't check these: tick each once you follow it — the tick stays.": "○ Diese kann Zeff nicht prüfen: Hak jede ab, sobald du dich daran hältst — der Haken bleibt.",
+  "🛡️ Compliance": "🛡️ Compliance"
+}

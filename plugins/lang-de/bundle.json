@@ -9630,5 +9630,6 @@
   "Open in browser": "Im Browser öffnen",
   "Open link": "Link öffnen",
   "Open {link}": "{link} öffnen",
-  "What needs you: sign-ins, questions, flows waiting for permissions, problems, repairs on trial, plugin updates": "Was dich braucht: Anmeldungen, Fragen, Flows, die auf Berechtigungen warten, Probleme, Reparaturen auf Probe, Plugin-Updates"
+  "What needs you: sign-ins, questions, flows waiting for permissions, problems, repairs on trial, plugin updates": "Was dich braucht: Anmeldungen, Fragen, Flows, die auf Berechtigungen warten, Probleme, Reparaturen auf Probe, Plugin-Updates",
+  "{label}: needs you": "{label}: braucht dich"
 }

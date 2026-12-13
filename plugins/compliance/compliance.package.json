@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "compliance",
+  "version": "1.0.0",
+  "name": "Compliance",
+  "description": "The rules your organization asks you to follow (compliance.yaml beside Zeff), each with its mark — the header's shield, also on this page.",
+  "icon": "🛡️",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Compliance",
+      "icon": "🛡️",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Rules"
+              }
+            ]
+          },
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "compliance.panel",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "compliance.panel",
+        "title": "Compliance rules",
+        "description": "The rules of compliance.yaml by category, each with its mark: ✓ kept (Zeff checked it), ✗ not kept (and what Zeff saw), ○ for you to tick once you follow it, ☑ ticked.",
+        "icon": "🛡️",
+        "params": [],
+        "template": "<data name=\"c\" do=\"compliance.rules\"/>\n\n{{#if not data.c}}\n<loading/>\n{{#else}}\n{{#if not data.c.there}}\n<text tone=muted>No rules here: Zeff reads them from compliance.yaml in its folder.</text>\n{{#else}}\n<col gap=3>\n  <row justify=between align=center gap=2>\n    <b>🛡️ Compliance{{#if data.c.company}} · {{ data.c.company }}{{/if}}</b>\n    <small><muted>{{ data.c.ok }} / {{ data.c.count }} ✓</muted></small>\n  </row>\n  {{#if data.c.failing}}<callout tone=bad>Zeff found a rule that isn't kept (✗) — what it saw is under it.</callout>{{/if}}\n  {{#if data.c.open}}<small><muted>○ Zeff can't check these: tick each once you follow it — the tick stays.</muted></small>{{/if}}\n  {{#each data.c.categories}}\n  <section title=\"{{ label }}\" aside=\"{{ count }}\" collapsible=true open=\"{{ failing or open ? 'true' : 'false' }}\">\n    <col gap=2>\n      {{#each rules}}\n      <row gap=2 align=start>\n        <col width=22>\n          {{#if state == 'fail'}}<ink tone=bad strong tip=\"Zeff checked it: not kept\">✗</ink>{{/if}}\n          {{#if state == 'ok'}}{{#if checked}}<ink tone=good strong tip=\"Zeff checked it: kept\">✓</ink>{{#else}}<ink tone=good strong tip=\"Ticked by you\">☑</ink>{{/if}}{{/if}}\n          {{#if state == 'open'}}<ink tone=faint strong tip=\"Zeff can't check it — tick it once you follow it\">○</ink>{{/if}}\n        </col>\n        <col fill=true gap=1>\n          <b>{{ title }}</b>\n          {{#if rule}}<clamp lines=3><small><muted>{{ rule }}</muted></small></clamp>{{/if}}\n          {{#if why}}<small><ink tone=bad>{{ why }}</ink></small>{{/if}}\n          <row gap=2 wrap=true>\n            {{#if link}}<small><a href=\"{{ link }}\">Open</a></small>{{/if}}\n            {{#each sources}}<small><a href=\"{{ url }}\">{{ title }}</a></small>{{/each}}\n          </row>\n        </col>\n        {{#if not checked}}\n        {{#if state == 'open'}}<button do=\"compliance.tick\" with=\"id={{ id }}\" label=\"Done\" variant=quiet tip=\"I follow it\"/>{{/if}}\n        {{#if state == 'ok'}}<button do=\"compliance.tick\" with=\"id={{ id }}, on=false\" label=\"Undo\" variant=quiet tip=\"Take the tick back\"/>{{/if}}\n        {{/if}}\n      </row>\n      {{/each}}\n    </col>\n  </section>\n  {{/each}}\n  {{#if data.c.updated}}<small><muted>Rules as of {{ data.c.updated }}</muted></small>{{/if}}\n</col>\n{{/if}}\n{{/if}}\n"
+      }
+    }
+  ]
+}

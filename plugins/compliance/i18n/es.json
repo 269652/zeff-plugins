@@ -1,0 +1,19 @@
+{
+  "Compliance": "Cumplimiento",
+  "Compliance rules": "Normas de cumplimiento",
+  "Done": "Hecho",
+  "I follow it": "La cumplo",
+  "No rules here: Zeff reads them from compliance.yaml in its folder.": "Aquí no hay normas: Zeff las lee de compliance.yaml en su carpeta.",
+  "Open": "Abrir",
+  "Rules": "Normas",
+  "Rules as of {0}": "Normas a fecha de {0}",
+  "Take the tick back": "Quitar la marca",
+  "Ticked by you": "Marcada por ti",
+  "Undo": "Deshacer",
+  "Zeff can't check it — tick it once you follow it": "Zeff no puede comprobarla — márcala cuando la cumplas",
+  "Zeff checked it: kept": "Comprobada por Zeff: se cumple",
+  "Zeff checked it: not kept": "Comprobada por Zeff: no se cumple",
+  "Zeff found a rule that isn't kept (✗) — what it saw is under it.": "Zeff ha encontrado una norma que no se cumple (✗) — lo que vio está debajo.",
+  "○ Zeff can't check these: tick each once you follow it — the tick stays.": "○ Zeff no puede comprobar estas: marca cada una cuando la cumplas — la marca se queda.",
+  "🛡️ Compliance": "🛡️ Cumplimiento"
+}
