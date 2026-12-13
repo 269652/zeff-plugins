@@ -1,0 +1,62 @@
+<data name="c" do="jira.connection"/>
+<data name="followed" do="jira.boards" with='{"followed": true}'/>
+<state name="q" value=""/>
+<state name="asked" value=""/>
+<data name="hits" do="jira.boards" with='{"q": {{ state.asked | tojson }}}' when="{{ data.c.rest ? 'yes' : '' }}" hold="q"/>
+<state name="picked" value="{{ data.followed.boards | pluck('id') | tojson }}"/>
+<let name="ticked" value="state.picked | fromjson | len"/>
+<let name="pickedNow" value="state.picked | fromjson | sort | join(',')"/>
+<let name="followedNow" value="data.followed.boards | pluck('id') | sort | join(',')"/>
+<on event="search" action="state" state="asked" value="{{ state.q }}"/>
+
+{{#if not data.c}}
+<spinner/>
+{{#else}}
+{{#if not data.c.rest}}
+<box><text>Connect Jira first (the step before) — then your boards are listed here.</text></box>
+{{#else}}
+<col gap=4>
+  <row gap=2>
+    <input bind="q" placeholder="Your team's board — a part of its name" enter="search"/>
+    <button emit="search" label="Search"/>
+  </row>
+  {{#if data.hits}}
+  <box scroll=45>
+    {{#if data.hits.boards | len}}
+    <col gap=1>
+      {{#each data.hits.boards}}
+      <row gap=3 align=center>
+        <check bind="picked" value="{{ id }}" label="{{ name }}"/>
+        <small><muted>{{ type }} · #{{ id }}</muted></small>
+      </row>
+      {{/each}}
+    </col>
+    {{#else}}
+    <muted>No board with that name.</muted>
+    {{/if}}
+  </box>
+  {{#else}}
+  {{#if data.hits_loading}}<spinner/>{{/if}}
+  {{/if}}
+  <row gap=2 align=center wrap=true>
+    <button do="jira.follow-boards" with='{"boards": {{ state.picked }}}' label="Follow the ticked boards" variant=primary disabled="{{ pickedNow == followedNow }}"/>
+    <small><muted>{{#if ticked == 1}}1 board ticked{{#else}}{{ ticked }} boards ticked{{/if}}</muted></small>
+  </row>
+  {{#if data.followed.boards | len}}
+  <col gap=1>
+    <text tone=muted>Followed now — each a board in the Workspace, named after it:</text>
+    {{#each data.followed.boards}}
+    <row gap=2 align=center>
+      {{#if href}}
+      <a href="{{ href }}">{{ name }}</a>
+      {{#else}}
+      <text>{{ name }}</text>
+      <small><muted>not in the Workspace yet — the next Jira sync makes it (what went wrong: Problems)</muted></small>
+      {{/if}}
+    </row>
+    {{/each}}
+  </col>
+  {{/if}}
+</col>
+{{/if}}
+{{/if}}

@@ -1,0 +1,12 @@
+<data name="b" do="workspace.agents-board"/>
+
+{{#if data.b.board}}
+<box tone=accent>
+  <col gap=2>
+    <a href="{{ data.b.board.href }}"><b>🤖 Your agents board →</b></a>
+    <text tone=muted>Agents work on a ticket once you send it to them from Jira:</text>
+    <use block="team-setup.how-it-works" compact="true"/>
+    <row justify=end><button do="workspace.agents-board-seen" label="Got it" variant=quiet/></row>
+  </col>
+</box>
+{{/if}}

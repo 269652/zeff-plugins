@@ -1,0 +1,167 @@
+{
+  "format": 1,
+  "id": "team-setup",
+  "version": "1.0.0",
+  "name": "Team setup",
+  "description": "A team's guided setup: Jira and Confluence, the team's boards, GitLab and its projects, the agents board — the setup assistant's steps, also on this page.",
+  "icon": "🧭",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Team setup",
+      "icon": "🧭",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Jira & Confluence"
+              }
+            ]
+          },
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "team-setup.jira-connect",
+              "params": "{}"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Jira boards"
+              }
+            ]
+          },
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "team-setup.jira-boards",
+              "params": "{}"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "GitLab projects"
+              }
+            ]
+          },
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "team-setup.gitlab-projects",
+              "params": "{}"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Agents board"
+              }
+            ]
+          },
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "team-setup.agents-board",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "team-setup.jira-connect",
+        "title": "Jira & Confluence",
+        "description": "The setup step for Jira and Confluence: their addresses, then signed in in the automation Chrome (watched for a while after a sign-in page is opened) and the tokens Zeff makes there.",
+        "icon": "🔑",
+        "params": [],
+        "template": "<data name=\"c\" do=\"jira.connection\"/>\n<state name=\"watch\" value=\"\"/>\n<data name=\"si\" do=\"jira.signin\" every=\"{{ state.watch ? 4 : 0 }}\" for=180 until=\"{{ data.si.signedIn ? 'yes' : '' }}\"/>\n<state name=\"jira\" value=\"{{ data.c.jira.url }}\"/>\n<state name=\"confluence\" value=\"{{ data.c.confluence.url }}\"/>\n<let name=\"unchanged\" value=\"data.c.saved and state.jira == data.c.jira.url and state.confluence == data.c.confluence.url\"/>\n<on event=\"save\" do=\"jira.save-addresses\" with='{\"jira\": {{ state.jira | tojson }}, \"confluence\": {{ state.confluence | tojson }}}'/>\n\n{{#if not data.c}}\n<spinner/>\n{{#else}}\n<col gap=4>\n  <section title=\"1. The addresses\" card=true>\n    <col gap=3>\n      <col gap=1>\n        <input bind=\"jira\" label=\"Jira\" placeholder=\"https://jira.example.com\" stack=true/>\n        <small><muted>{{#if data.c.jira.from == 'account'}}this account's{{/if}}{{#if data.c.jira.from == 'env-file'}}from .env{{/if}}{{#if data.c.jira.from == 'env'}}from Zeff's environment{{/if}}{{#if data.c.jira.from == 'example'}}an example from .env.example — put in yours{{/if}}{{#if data.c.jira.from}} · {{/if}}{{#if data.c.jira.token == 'account'}}its token: this account's own ✓{{/if}}{{#if data.c.jira.token == 'env'}}its token: the one in .env — the same for every account{{/if}}{{#if not data.c.jira.token}}no token yet{{/if}}</muted></small>\n      </col>\n      <col gap=1>\n        <input bind=\"confluence\" label=\"Confluence (optional)\" placeholder=\"https://confluence.example.com\" stack=true/>\n        <small><muted>{{#if data.c.confluence.from == 'account'}}this account's{{/if}}{{#if data.c.confluence.from == 'env-file'}}from .env{{/if}}{{#if data.c.confluence.from == 'env'}}from Zeff's environment{{/if}}{{#if data.c.confluence.from == 'example'}}an example from .env.example — put in yours{{/if}}{{#if data.c.confluence.url}} · {{#if data.c.confluence.token == 'account'}}its token: this account's own ✓{{/if}}{{#if data.c.confluence.token == 'env'}}its token: the one in .env — the same for every account{{/if}}{{#if not data.c.confluence.token}}no token yet{{/if}}{{/if}}</muted></small>\n      </col>\n      <row>\n        {{#if unchanged}}\n        <button emit=\"save\" label=\"Saved ✓\" disabled=\"{{ not state.jira }}\"/>\n        {{#else}}\n        <button emit=\"save\" label=\"Save the addresses\" variant=primary disabled=\"{{ not state.jira }}\"/>\n        {{/if}}\n      </row>\n      {{#if not data.c.envFile}}\n      <box tone=warn>\n        <b>There's no .env yet.</b>\n        <text>Make one from .env.example with these addresses — the next account (and the next colleague on this PC) starts from them. No token goes into it.</text>\n        <row><button do=\"env.create\" with='{\"JIRA_URL\": {{ state.jira | tojson }}, \"CONFLUENCE_URL\": {{ state.confluence | tojson }}}' emit=\"save\" label=\"Make .env\" disabled=\"{{ not state.jira }}\"/></row>\n      </box>\n      {{/if}}\n    </col>\n  </section>\n\n  <section title=\"2. Sign in — in the browser\" card=true>\n    <col gap=3>\n      <col gap=1>\n        <text tone=muted>1. Open Jira in the automation Chrome (the browser Zeff works in).</text>\n        <text tone=muted>2. Sign in there as always — single sign-on, your authenticator, whatever your company uses.</text>\n        <text tone=muted>3. Back here: Zeff makes a personal access token there and keeps it in this account's Secrets — for Zeff and for the agents' Jira MCP. You never copy a token.</text>\n      </col>\n      <row gap=2 wrap=true>\n        <button do=\"chrome.open\" with='{\"url\": {{ data.c.jira.url | tojson }}, \"label\": \"Jira\"}' then=\"watch=1\" label=\"Open Jira\" disabled=\"{{ not data.c.saved }}\"/>\n        {{#if data.c.confluence.url and data.c.confluence.from == 'account'}}\n        <button do=\"chrome.open\" with='{\"url\": {{ data.c.confluence.url | tojson }}, \"label\": \"Confluence\"}' then=\"watch=1\" label=\"Open Confluence\"/>\n        {{/if}}\n        <button do=\"jira.make-tokens\" into=\"made\" label=\"I'm signed in — make the tokens\" variant=primary disabled=\"{{ not data.c.saved }}\"/>\n      </row>\n      {{#if not data.c.saved}}<small><muted>Save the addresses first.</muted></small>{{/if}}\n      {{#if data.si.signedIn}}\n      <text tone=good>✓ Signed in to Jira as {{ data.si.user }}.</text>\n      {{#else}}\n      {{#if state.watch}}<row gap=2 align=center><spinner/><small><muted>Waiting for your sign-in in the automation Chrome …</muted></small></row>{{/if}}\n      {{/if}}\n      {{#if data.si.confluence.user}}<text tone=good>✓ Signed in to Confluence as {{ data.si.confluence.user }}.</text>{{/if}}\n      {{#if data.made}}\n      <col gap=1>\n        <text>✓ Jira: token made — signed in as {{ data.made.user }}</text>\n        {{#if data.made.confluence}}\n        {{#if data.made.confluence.ok}}<text>✓ Confluence: token made</text>{{#else}}{{#if data.made.confluence.signin}}<text>✗ Confluence: not signed in there yet</text>{{#else}}<text>✗ Confluence: {{ data.made.confluence.error }}</text>{{/if}}{{/if}}\n        {{/if}}\n      </col>\n      {{/if}}\n      {{#if data.c.connected and not data.made}}<text tone=good>✓ Connected as {{ data.c.connected.user }} ({{ data.c.connected.at | slice(0, 10) }}).</text>{{/if}}\n    </col>\n  </section>\n</col>\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "team-setup.jira-boards",
+        "title": "Jira boards",
+        "description": "The setup step for the team's Jira boards: found by name, ticked, followed.",
+        "icon": "📋",
+        "params": [],
+        "template": "<data name=\"c\" do=\"jira.connection\"/>\n<data name=\"followed\" do=\"jira.boards\" with='{\"followed\": true}'/>\n<state name=\"q\" value=\"\"/>\n<state name=\"asked\" value=\"\"/>\n<data name=\"hits\" do=\"jira.boards\" with='{\"q\": {{ state.asked | tojson }}}' when=\"{{ data.c.rest ? 'yes' : '' }}\" hold=\"q\"/>\n<state name=\"picked\" value=\"{{ data.followed.boards | pluck('id') | tojson }}\"/>\n<let name=\"ticked\" value=\"state.picked | fromjson | len\"/>\n<let name=\"pickedNow\" value=\"state.picked | fromjson | sort | join(',')\"/>\n<let name=\"followedNow\" value=\"data.followed.boards | pluck('id') | sort | join(',')\"/>\n<on event=\"search\" action=\"state\" state=\"asked\" value=\"{{ state.q }}\"/>\n\n{{#if not data.c}}\n<spinner/>\n{{#else}}\n{{#if not data.c.rest}}\n<box><text>Connect Jira first (the step before) — then your boards are listed here.</text></box>\n{{#else}}\n<col gap=4>\n  <row gap=2>\n    <input bind=\"q\" placeholder=\"Your team's board — a part of its name\" enter=\"search\"/>\n    <button emit=\"search\" label=\"Search\"/>\n  </row>\n  {{#if data.hits}}\n  <box scroll=45>\n    {{#if data.hits.boards | len}}\n    <col gap=1>\n      {{#each data.hits.boards}}\n      <row gap=3 align=center>\n        <check bind=\"picked\" value=\"{{ id }}\" label=\"{{ name }}\"/>\n        <small><muted>{{ type }} · #{{ id }}</muted></small>\n      </row>\n      {{/each}}\n    </col>\n    {{#else}}\n    <muted>No board with that name.</muted>\n    {{/if}}\n  </box>\n  {{#else}}\n  {{#if data.hits_loading}}<spinner/>{{/if}}\n  {{/if}}\n  <row gap=2 align=center wrap=true>\n    <button do=\"jira.follow-boards\" with='{\"boards\": {{ state.picked }}}' label=\"Follow the ticked boards\" variant=primary disabled=\"{{ pickedNow == followedNow }}\"/>\n    <small><muted>{{#if ticked == 1}}1 board ticked{{#else}}{{ ticked }} boards ticked{{/if}}</muted></small>\n  </row>\n  {{#if data.followed.boards | len}}\n  <col gap=1>\n    <text tone=muted>Followed now — each a board in the Workspace, named after it:</text>\n    {{#each data.followed.boards}}\n    <row gap=2 align=center>\n      {{#if href}}\n      <a href=\"{{ href }}\">{{ name }}</a>\n      {{#else}}\n      <text>{{ name }}</text>\n      <small><muted>not in the Workspace yet — the next Jira sync makes it (what went wrong: Problems)</muted></small>\n      {{/if}}\n    </row>\n    {{/each}}\n  </col>\n  {{/if}}\n</col>\n{{/if}}\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "team-setup.gitlab-projects",
+        "title": "GitLab projects",
+        "description": "The setup step for GitLab: its address (from .env), the sign-in checked by itself, the team's projects cloned next to Zeff with their Jira board.",
+        "icon": "🦊",
+        "params": [],
+        "template": "<data name=\"g\" do=\"gitlab.setup\"/>\n<state name=\"watch\" value=\"\"/>\n<data name=\"si\" do=\"gitlab.signin\" with=\"open={{ state.watch ? 'false' : 'true' }}\" when=\"{{ data.g.saved ? 'yes' : '' }}\" every=\"{{ state.watch ? 4 : 0 }}\" for=180 until=\"{{ data.si.signedIn ? 'yes' : '' }}\"/>\n<state name=\"base\" value=\"{{ data.g.base }}\"/>\n<state name=\"q\" value=\"\"/>\n<state name=\"asked\" value=\"\"/>\n<state name=\"listed\" value=\"\"/>\n<state name=\"picked\" value=\"[]\"/>\n<state name=\"folder\" value=\"{{ data.g.folder }}\"/>\n<state name=\"cloning\" value=\"\"/>\n<data name=\"p\" do=\"gitlab.projects\" with='{\"q\": {{ state.asked | tojson }}}' when=\"{{ state.listed }}\" hold=\"q\"/>\n<data name=\"cl\" do=\"gitlab.cloning\" when=\"{{ state.cloning }}\" every=2 until=\"{{ data.cl.running ? '' : 'done' }}\"/>\n<let name=\"pickedList\" value=\"state.picked | fromjson\"/>\n<let name=\"ticked\" value=\"pickedList | len\"/>\n<let name=\"hasBoards\" value=\"data.g.boards | len\"/>\n<let name=\"chosenBoards\" value=\"state | entries | where('key', 'contains', 'board:') | fromEntries\"/>\n<let name=\"signedIn\" value=\"data.si.signedIn or data.g.signedIn\"/>\n<on event=\"list\" action=\"state\" state=\"asked\" value=\"{{ state.q }}\" then=\"listed=1\"/>\n<on when=\"{{ data.cl and not data.cl.running }}\" action=\"reload\"/>\n\n{{#if not data.g}}\n<spinner/>\n{{#else}}\n<col gap=4>\n  <section title=\"Your GitLab\" card=true>\n    <col gap=2>\n      <row gap=2>\n        <input bind=\"base\" placeholder=\"https://git.example.com\"/>\n        <button do=\"gitlab.save-address\" with='{\"base\": {{ state.base | tojson }}}' label=\"Save the address\"/>\n      </row>\n      <small><muted>{{#if data.g.from == 'account'}}This account's.{{/if}}{{#if data.g.from == 'env-file'}}From Zeff's .env file (GITLAB_URL) — used as it is; save another to change it.{{/if}}{{#if data.g.from == 'env'}}From Zeff's environment (GITLAB_URL) — used as it is; save another to change it.{{/if}}{{#if data.g.from == 'example'}}The example from .env.example — change it to yours, then save it.{{/if}}{{#if data.g.from == 'default'}}GitLab.com — change it if your company has its own GitLab.{{/if}}</muted></small>\n      {{#if data.g.api}}\n      <text tone=muted>Zeff reaches GitLab with a token (GitLab page) — no sign-in needed here.</text>\n      {{#else}}\n      <row gap=2 align=center wrap=true>\n        <text tone=muted>Zeff reads GitLab in its own browser window: sign in there once, with your company login.</text>\n        <button do=\"chrome.open\" with='{\"url\": {{ data.g.base | tojson }}, \"label\": \"GitLab\"}' then=\"watch=1\" label=\"Open GitLab to sign in\" disabled=\"{{ not data.g.saved }}\"/>\n      </row>\n      {{/if}}\n      {{#if signedIn}}\n      <text tone=good>✓ Signed in to GitLab as {{ data.si.signedIn.user ? data.si.signedIn.user : data.g.signedIn.user }}.</text>\n      {{#else}}\n      {{#if data.si_loading}}<row gap=2 align=center><spinner/><small><muted>Checking the sign-in at GitLab …</muted></small></row>{{/if}}\n      {{#if state.watch and not data.si_loading}}<row gap=2 align=center><spinner/><small><muted>Waiting for your sign-in in the automation Chrome …</muted></small></row>{{/if}}\n      {{#if data.si.state == 'signin' and not state.watch}}<small><muted>Not signed in to GitLab yet.</muted></small>{{/if}}\n      {{/if}}\n      {{#if data.g.saved}}<row><button action=\"reload\" label=\"Check again\" variant=quiet/></row>{{/if}}\n    </col>\n  </section>\n\n  <section title=\"Your projects\" card=true>\n    {{#if not data.g.saved}}\n    <text tone=muted>Save GitLab's address first — then your projects are listed here.</text>\n    {{#else}}\n    <col gap=3>\n      <row gap=2>\n        <input bind=\"q\" placeholder=\"A part of the project's name — empty: the ones you worked on last\" enter=\"list\"/>\n        {{#if state.listed}}<button emit=\"list\" label=\"Search\"/>{{#else}}<button emit=\"list\" label=\"List my projects\"/>{{/if}}\n      </row>\n      {{#if data.p_loading}}<spinner/>{{/if}}\n      {{#if data.p}}\n      <box scroll=45>\n        {{#if data.p.projects | len}}\n        <col gap=2>\n          {{#each data.p.projects}}\n          <row gap=3 align=center wrap=true>\n            {{#if inRepos}}\n            <text tone=good>✓</text>\n            {{#else}}\n            <check bind=\"picked\" value=\"{{ path }}\"/>\n            {{/if}}\n            <col fill=true>\n              <text>{{ name }}</text>\n              <small><muted>{{ path }}</muted></small>\n            </col>\n            {{#if inRepos}}<small><text tone=good>✓ in Repos</text></small>{{/if}}\n            {{#if hasBoards and contains(pickedList, path)}}\n            <select bind=\"board:{{ path }}\" options=\"{{ data.g.boardOptions | tojson }}\" value=\"{{ data.g.board }}\" look=quiet/>\n            {{/if}}\n          </row>\n          {{/each}}\n        </col>\n        {{#else}}\n        <muted>No project with that name.</muted>\n        {{/if}}\n      </box>\n      {{/if}}\n      {{#if ticked}}\n      <col gap=2>\n        <input bind=\"folder\" label=\"Cloned into (each project in a folder of its name; one there already is used as it is)\" stack=true/>\n        {{#if not hasBoards}}<text tone=warn>No Jira board followed yet — the agents then find a ticket's repo only by its merge requests. Follow your boards in the step before.</text>{{/if}}\n        <row>\n          {{#if ticked == 1}}\n          <button do=\"gitlab.clone\" with='{\"projects\": {{ state.picked }}, \"board\": {{ data.g.board | tojson }}, \"boards\": {{ chosenBoards | tojson }}, \"folder\": {{ state.folder | tojson }}}' then=\"cloning=1; picked=[]\" variant=primary disabled=\"{{ not state.folder }}\" label=\"Clone 1 project\"/>\n          {{#else}}\n          <button do=\"gitlab.clone\" with='{\"projects\": {{ state.picked }}, \"board\": {{ data.g.board | tojson }}, \"boards\": {{ chosenBoards | tojson }}, \"folder\": {{ state.folder | tojson }}}' then=\"cloning=1; picked=[]\" variant=primary disabled=\"{{ not state.folder }}\" label=\"Clone {{ ticked }} projects\"/>\n          {{/if}}\n        </row>\n      </col>\n      {{/if}}\n      {{#if data.cl.items | len}}\n      <col gap=1>\n        {{#each data.cl.items}}\n        {{#if status == 'ok'}}<small><text tone=good>✓ {{ text }}</text></small>{{/if}}\n        {{#if status == 'failed'}}<small><text tone=bad>✗ {{ project }}: {{ text }}</text></small>{{/if}}\n        {{#if status == 'cloning' or status == 'queued'}}<small><muted>{{ project }}: {{ text }}</muted></small>{{/if}}\n        {{/each}}\n      </col>\n      {{/if}}\n    </col>\n    {{/if}}\n  </section>\n\n  {{#if data.g.repos | len}}\n  <row gap=2 wrap=true align=baseline>\n    <text tone=muted>In Repos now:</text>\n    {{#each data.g.repos}}\n    <small>{{ name }}{{#if boardNames}} <muted>({{ boardNames }})</muted>{{/if}}{{#if not ok}} <text tone=bad>(folder missing)</text>{{/if}}</small>\n    {{/each}}\n  </row>\n  {{/if}}\n</col>\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "team-setup.agents-board",
+        "title": "Agents board",
+        "description": "The setup step for the agents board: the board, and how a ticket gets to the agents.",
+        "icon": "🤖",
+        "params": [],
+        "template": "<data name=\"b\" do=\"workspace.agents-board\"/>\n\n{{#if not data.b}}\n<spinner/>\n{{#else}}\n<section card=true>\n  <col gap=3>\n    {{#if data.b.board}}\n    <text>Your agents board: <a href=\"{{ data.b.board.href }}\">🤖 {{ data.b.board.title }}</a></text>\n    {{#else}}\n    <row><button do=\"workspace.make-agents-board\" label=\"🤖 Make the agents board\" variant=primary/></row>\n    {{/if}}\n    <b>An agent starts on a ticket only when you send it:</b>\n    <use block=\"team-setup.how-it-works\"/>\n  </col>\n</section>\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "team-setup.agents-board-card",
+        "title": "Agents board card",
+        "description": "Today's card for someone new: the agents board and how a ticket gets there, until “Got it”.",
+        "icon": "🤖",
+        "params": [],
+        "template": "<data name=\"b\" do=\"workspace.agents-board\"/>\n\n{{#if data.b.board}}\n<box tone=accent>\n  <col gap=2>\n    <a href=\"{{ data.b.board.href }}\"><b>🤖 Your agents board →</b></a>\n    <text tone=muted>Agents work on a ticket once you send it to them from Jira:</text>\n    <use block=\"team-setup.how-it-works\" compact=\"true\"/>\n    <row justify=end><button do=\"workspace.agents-board-seen\" label=\"Got it\" variant=quiet/></row>\n  </col>\n</box>\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "team-setup.how-it-works",
+        "title": "How a ticket gets to the agents",
+        "description": "The four steps from a Jira ticket to the agents' work, checked by you.",
+        "icon": "🤖",
+        "params": [
+          {
+            "name": "compact",
+            "type": "boolean",
+            "default": "false",
+            "help": "Smaller (a card)"
+          }
+        ],
+        "template": "{{#if props.compact}}\n<col gap=1 size=xs>\n  <text tone=muted>1. Open a ticket on your team's Jira board in Zeff — in the Workspace, named after the board.</text>\n  <text tone=muted>2. Press “🤖 Send to the agents”: it lands on the agents board, in “Eingang”.</text>\n  <text tone=muted>3. Press “▶ Hand it to the agents”: an agent takes it and works on it in its GitLab project.</text>\n  <text tone=muted>4. In “Zur Prüfung” it waits for you: look at what it did — accept it, or say what to change. A question it has waits in “Rückfrage”.</text>\n</col>\n{{#else}}\n<col gap=1>\n  <text tone=muted>1. Open a ticket on your team's Jira board in Zeff — in the Workspace, named after the board.</text>\n  <text tone=muted>2. Press “🤖 Send to the agents”: it lands on the agents board, in “Eingang”.</text>\n  <text tone=muted>3. Press “▶ Hand it to the agents”: an agent takes it and works on it in its GitLab project.</text>\n  <text tone=muted>4. In “Zur Prüfung” it waits for you: look at what it did — accept it, or say what to change. A question it has waits in “Rückfrage”.</text>\n</col>\n{{/if}}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<data name="c" do="jira.connection"/>
+<state name="watch" value=""/>
+<data name="si" do="jira.signin" every="{{ state.watch ? 4 : 0 }}" for=180 until="{{ data.si.signedIn ? 'yes' : '' }}"/>
+<state name="jira" value="{{ data.c.jira.url }}"/>
+<state name="confluence" value="{{ data.c.confluence.url }}"/>
+<let name="unchanged" value="data.c.saved and state.jira == data.c.jira.url and state.confluence == data.c.confluence.url"/>
+<on event="save" do="jira.save-addresses" with='{"jira": {{ state.jira | tojson }}, "confluence": {{ state.confluence | tojson }}}'/>
+
+{{#if not data.c}}
+<spinner/>
+{{#else}}
+<col gap=4>
+  <section title="1. The addresses" card=true>
+    <col gap=3>
+      <col gap=1>
+        <input bind="jira" label="Jira" placeholder="https://jira.example.com" stack=true/>
+        <small><muted>{{#if data.c.jira.from == 'account'}}this account's{{/if}}{{#if data.c.jira.from == 'env-file'}}from .env{{/if}}{{#if data.c.jira.from == 'env'}}from Zeff's environment{{/if}}{{#if data.c.jira.from == 'example'}}an example from .env.example — put in yours{{/if}}{{#if data.c.jira.from}} · {{/if}}{{#if data.c.jira.token == 'account'}}its token: this account's own ✓{{/if}}{{#if data.c.jira.token == 'env'}}its token: the one in .env — the same for every account{{/if}}{{#if not data.c.jira.token}}no token yet{{/if}}</muted></small>
+      </col>
+      <col gap=1>
+        <input bind="confluence" label="Confluence (optional)" placeholder="https://confluence.example.com" stack=true/>
+        <small><muted>{{#if data.c.confluence.from == 'account'}}this account's{{/if}}{{#if data.c.confluence.from == 'env-file'}}from .env{{/if}}{{#if data.c.confluence.from == 'env'}}from Zeff's environment{{/if}}{{#if data.c.confluence.from == 'example'}}an example from .env.example — put in yours{{/if}}{{#if data.c.confluence.url}} · {{#if data.c.confluence.token == 'account'}}its token: this account's own ✓{{/if}}{{#if data.c.confluence.token == 'env'}}its token: the one in .env — the same for every account{{/if}}{{#if not data.c.confluence.token}}no token yet{{/if}}{{/if}}</muted></small>
+      </col>
+      <row>
+        {{#if unchanged}}
+        <button emit="save" label="Saved ✓" disabled="{{ not state.jira }}"/>
+        {{#else}}
+        <button emit="save" label="Save the addresses" variant=primary disabled="{{ not state.jira }}"/>
+        {{/if}}
+      </row>
+      {{#if not data.c.envFile}}
+      <box tone=warn>
+        <b>There's no .env yet.</b>
+        <text>Make one from .env.example with these addresses — the next account (and the next colleague on this PC) starts from them. No token goes into it.</text>
+        <row><button do="env.create" with='{"JIRA_URL": {{ state.jira | tojson }}, "CONFLUENCE_URL": {{ state.confluence | tojson }}}' emit="save" label="Make .env" disabled="{{ not state.jira }}"/></row>
+      </box>
+      {{/if}}
+    </col>
+  </section>
+
+  <section title="2. Sign in — in the browser" card=true>
+    <col gap=3>
+      <col gap=1>
+        <text tone=muted>1. Open Jira in the automation Chrome (the browser Zeff works in).</text>
+        <text tone=muted>2. Sign in there as always — single sign-on, your authenticator, whatever your company uses.</text>
+        <text tone=muted>3. Back here: Zeff makes a personal access token there and keeps it in this account's Secrets — for Zeff and for the agents' Jira MCP. You never copy a token.</text>
+      </col>
+      <row gap=2 wrap=true>
+        <button do="chrome.open" with='{"url": {{ data.c.jira.url | tojson }}, "label": "Jira"}' then="watch=1" label="Open Jira" disabled="{{ not data.c.saved }}"/>
+        {{#if data.c.confluence.url and data.c.confluence.from == 'account'}}
+        <button do="chrome.open" with='{"url": {{ data.c.confluence.url | tojson }}, "label": "Confluence"}' then="watch=1" label="Open Confluence"/>
+        {{/if}}
+        <button do="jira.make-tokens" into="made" label="I'm signed in — make the tokens" variant=primary disabled="{{ not data.c.saved }}"/>
+      </row>
+      {{#if not data.c.saved}}<small><muted>Save the addresses first.</muted></small>{{/if}}
+      {{#if data.si.signedIn}}
+      <text tone=good>✓ Signed in to Jira as {{ data.si.user }}.</text>
+      {{#else}}
+      {{#if state.watch}}<row gap=2 align=center><spinner/><small><muted>Waiting for your sign-in in the automation Chrome …</muted></small></row>{{/if}}
+      {{/if}}
+      {{#if data.si.confluence.user}}<text tone=good>✓ Signed in to Confluence as {{ data.si.confluence.user }}.</text>{{/if}}
+      {{#if data.made}}
+      <col gap=1>
+        <text>✓ Jira: token made — signed in as {{ data.made.user }}</text>
+        {{#if data.made.confluence}}
+        {{#if data.made.confluence.ok}}<text>✓ Confluence: token made</text>{{#else}}{{#if data.made.confluence.signin}}<text>✗ Confluence: not signed in there yet</text>{{#else}}<text>✗ Confluence: {{ data.made.confluence.error }}</text>{{/if}}{{/if}}
+        {{/if}}
+      </col>
+      {{/if}}
+      {{#if data.c.connected and not data.made}}<text tone=good>✓ Connected as {{ data.c.connected.user }} ({{ data.c.connected.at | slice(0, 10) }}).</text>{{/if}}
+    </col>
+  </section>
+</col>
+{{/if}}

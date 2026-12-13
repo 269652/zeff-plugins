@@ -9564,5 +9564,14 @@
   "Make the agents board": "Agenten-Board anlegen",
   "Got it": "Verstanden",
   "Send to the agents": "An die Agenten senden",
-  "Hand it to the agents": "An die Agenten übergeben"
+  "Hand it to the agents": "An die Agenten übergeben",
+  "Cloning 1 project …": "1 Projekt wird geklont …",
+  "Cloning {n} projects …": "{n} Projekte werden geklont …",
+  "No board followed now.": "Jetzt wird kein Board verfolgt.",
+  "Where “{project}” is cloned from isn't known — list your projects again.": "Woher „{project}“ geklont wird, ist nicht bekannt — liste deine Projekte noch einmal auf.",
+  "waiting …": "wartet …",
+  "{name} comes from its plugin now": "{name} kommt jetzt aus seinem Plugin",
+  "Its screen is the plugin's: switch to it in this account and it opens here.": "Die Ansicht gehört dem Plugin: wechsle in diesem Konto dazu, dann öffnet sie sich hier.",
+  "The followed Jira boards as databases in the Workspace": "Die verfolgten Jira-Boards als Datenbanken im Workspace",
+  "Its database in the Workspace couldn't be made yet: {error}": "Seine Datenbank im Workspace konnte noch nicht angelegt werden: {error}"
 }

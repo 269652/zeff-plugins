@@ -1,0 +1,123 @@
+<data name="g" do="gitlab.setup"/>
+<state name="watch" value=""/>
+<data name="si" do="gitlab.signin" with="open={{ state.watch ? 'false' : 'true' }}" when="{{ data.g.saved ? 'yes' : '' }}" every="{{ state.watch ? 4 : 0 }}" for=180 until="{{ data.si.signedIn ? 'yes' : '' }}"/>
+<state name="base" value="{{ data.g.base }}"/>
+<state name="q" value=""/>
+<state name="asked" value=""/>
+<state name="listed" value=""/>
+<state name="picked" value="[]"/>
+<state name="folder" value="{{ data.g.folder }}"/>
+<state name="cloning" value=""/>
+<data name="p" do="gitlab.projects" with='{"q": {{ state.asked | tojson }}}' when="{{ state.listed }}" hold="q"/>
+<data name="cl" do="gitlab.cloning" when="{{ state.cloning }}" every=2 until="{{ data.cl.running ? '' : 'done' }}"/>
+<let name="pickedList" value="state.picked | fromjson"/>
+<let name="ticked" value="pickedList | len"/>
+<let name="hasBoards" value="data.g.boards | len"/>
+<let name="chosenBoards" value="state | entries | where('key', 'contains', 'board:') | fromEntries"/>
+<let name="signedIn" value="data.si.signedIn or data.g.signedIn"/>
+<on event="list" action="state" state="asked" value="{{ state.q }}" then="listed=1"/>
+<on when="{{ data.cl and not data.cl.running }}" action="reload"/>
+
+{{#if not data.g}}
+<spinner/>
+{{#else}}
+<col gap=4>
+  <section title="Your GitLab" card=true>
+    <col gap=2>
+      <row gap=2>
+        <input bind="base" placeholder="https://git.example.com"/>
+        <button do="gitlab.save-address" with='{"base": {{ state.base | tojson }}}' label="Save the address"/>
+      </row>
+      <small><muted>{{#if data.g.from == 'account'}}This account's.{{/if}}{{#if data.g.from == 'env-file'}}From Zeff's .env file (GITLAB_URL) — used as it is; save another to change it.{{/if}}{{#if data.g.from == 'env'}}From Zeff's environment (GITLAB_URL) — used as it is; save another to change it.{{/if}}{{#if data.g.from == 'example'}}The example from .env.example — change it to yours, then save it.{{/if}}{{#if data.g.from == 'default'}}GitLab.com — change it if your company has its own GitLab.{{/if}}</muted></small>
+      {{#if data.g.api}}
+      <text tone=muted>Zeff reaches GitLab with a token (GitLab page) — no sign-in needed here.</text>
+      {{#else}}
+      <row gap=2 align=center wrap=true>
+        <text tone=muted>Zeff reads GitLab in its own browser window: sign in there once, with your company login.</text>
+        <button do="chrome.open" with='{"url": {{ data.g.base | tojson }}, "label": "GitLab"}' then="watch=1" label="Open GitLab to sign in" disabled="{{ not data.g.saved }}"/>
+      </row>
+      {{/if}}
+      {{#if signedIn}}
+      <text tone=good>✓ Signed in to GitLab as {{ data.si.signedIn.user ? data.si.signedIn.user : data.g.signedIn.user }}.</text>
+      {{#else}}
+      {{#if data.si_loading}}<row gap=2 align=center><spinner/><small><muted>Checking the sign-in at GitLab …</muted></small></row>{{/if}}
+      {{#if state.watch and not data.si_loading}}<row gap=2 align=center><spinner/><small><muted>Waiting for your sign-in in the automation Chrome …</muted></small></row>{{/if}}
+      {{#if data.si.state == 'signin' and not state.watch}}<small><muted>Not signed in to GitLab yet.</muted></small>{{/if}}
+      {{/if}}
+      {{#if data.g.saved}}<row><button action="reload" label="Check again" variant=quiet/></row>{{/if}}
+    </col>
+  </section>
+
+  <section title="Your projects" card=true>
+    {{#if not data.g.saved}}
+    <text tone=muted>Save GitLab's address first — then your projects are listed here.</text>
+    {{#else}}
+    <col gap=3>
+      <row gap=2>
+        <input bind="q" placeholder="A part of the project's name — empty: the ones you worked on last" enter="list"/>
+        {{#if state.listed}}<button emit="list" label="Search"/>{{#else}}<button emit="list" label="List my projects"/>{{/if}}
+      </row>
+      {{#if data.p_loading}}<spinner/>{{/if}}
+      {{#if data.p}}
+      <box scroll=45>
+        {{#if data.p.projects | len}}
+        <col gap=2>
+          {{#each data.p.projects}}
+          <row gap=3 align=center wrap=true>
+            {{#if inRepos}}
+            <text tone=good>✓</text>
+            {{#else}}
+            <check bind="picked" value="{{ path }}"/>
+            {{/if}}
+            <col fill=true>
+              <text>{{ name }}</text>
+              <small><muted>{{ path }}</muted></small>
+            </col>
+            {{#if inRepos}}<small><text tone=good>✓ in Repos</text></small>{{/if}}
+            {{#if hasBoards and contains(pickedList, path)}}
+            <select bind="board:{{ path }}" options="{{ data.g.boardOptions | tojson }}" value="{{ data.g.board }}" look=quiet/>
+            {{/if}}
+          </row>
+          {{/each}}
+        </col>
+        {{#else}}
+        <muted>No project with that name.</muted>
+        {{/if}}
+      </box>
+      {{/if}}
+      {{#if ticked}}
+      <col gap=2>
+        <input bind="folder" label="Cloned into (each project in a folder of its name; one there already is used as it is)" stack=true/>
+        {{#if not hasBoards}}<text tone=warn>No Jira board followed yet — the agents then find a ticket's repo only by its merge requests. Follow your boards in the step before.</text>{{/if}}
+        <row>
+          {{#if ticked == 1}}
+          <button do="gitlab.clone" with='{"projects": {{ state.picked }}, "board": {{ data.g.board | tojson }}, "boards": {{ chosenBoards | tojson }}, "folder": {{ state.folder | tojson }}}' then="cloning=1; picked=[]" variant=primary disabled="{{ not state.folder }}" label="Clone 1 project"/>
+          {{#else}}
+          <button do="gitlab.clone" with='{"projects": {{ state.picked }}, "board": {{ data.g.board | tojson }}, "boards": {{ chosenBoards | tojson }}, "folder": {{ state.folder | tojson }}}' then="cloning=1; picked=[]" variant=primary disabled="{{ not state.folder }}" label="Clone {{ ticked }} projects"/>
+          {{/if}}
+        </row>
+      </col>
+      {{/if}}
+      {{#if data.cl.items | len}}
+      <col gap=1>
+        {{#each data.cl.items}}
+        {{#if status == 'ok'}}<small><text tone=good>✓ {{ text }}</text></small>{{/if}}
+        {{#if status == 'failed'}}<small><text tone=bad>✗ {{ project }}: {{ text }}</text></small>{{/if}}
+        {{#if status == 'cloning' or status == 'queued'}}<small><muted>{{ project }}: {{ text }}</muted></small>{{/if}}
+        {{/each}}
+      </col>
+      {{/if}}
+    </col>
+    {{/if}}
+  </section>
+
+  {{#if data.g.repos | len}}
+  <row gap=2 wrap=true align=baseline>
+    <text tone=muted>In Repos now:</text>
+    {{#each data.g.repos}}
+    <small>{{ name }}{{#if boardNames}} <muted>({{ boardNames }})</muted>{{/if}}{{#if not ok}} <text tone=bad>(folder missing)</text>{{/if}}</small>
+    {{/each}}
+  </row>
+  {{/if}}
+</col>
+{{/if}}

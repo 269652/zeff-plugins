@@ -1,0 +1,17 @@
+<data name="b" do="workspace.agents-board"/>
+
+{{#if not data.b}}
+<spinner/>
+{{#else}}
+<section card=true>
+  <col gap=3>
+    {{#if data.b.board}}
+    <text>Your agents board: <a href="{{ data.b.board.href }}">🤖 {{ data.b.board.title }}</a></text>
+    {{#else}}
+    <row><button do="workspace.make-agents-board" label="🤖 Make the agents board" variant=primary/></row>
+    {{/if}}
+    <b>An agent starts on a ticket only when you send it:</b>
+    <use block="team-setup.how-it-works"/>
+  </col>
+</section>
+{{/if}}

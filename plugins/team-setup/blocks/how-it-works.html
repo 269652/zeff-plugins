@@ -1,0 +1,15 @@
+{{#if props.compact}}
+<col gap=1 size=xs>
+  <text tone=muted>1. Open a ticket on your team's Jira board in Zeff — in the Workspace, named after the board.</text>
+  <text tone=muted>2. Press “🤖 Send to the agents”: it lands on the agents board, in “Eingang”.</text>
+  <text tone=muted>3. Press “▶ Hand it to the agents”: an agent takes it and works on it in its GitLab project.</text>
+  <text tone=muted>4. In “Zur Prüfung” it waits for you: look at what it did — accept it, or say what to change. A question it has waits in “Rückfrage”.</text>
+</col>
+{{#else}}
+<col gap=1>
+  <text tone=muted>1. Open a ticket on your team's Jira board in Zeff — in the Workspace, named after the board.</text>
+  <text tone=muted>2. Press “🤖 Send to the agents”: it lands on the agents board, in “Eingang”.</text>
+  <text tone=muted>3. Press “▶ Hand it to the agents”: an agent takes it and works on it in its GitLab project.</text>
+  <text tone=muted>4. In “Zur Prüfung” it waits for you: look at what it did — accept it, or say what to change. A question it has waits in “Rückfrage”.</text>
+</col>
+{{/if}}
