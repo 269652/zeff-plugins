@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "compliance",
   "name": "Compliance",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "The rules your organization asks you to follow behind a shield in the header, each with its mark. Gathered from your Confluence with one click (the AI writes the general rules down from the compliance pages) — or read from compliance.yaml beside Zeff. Zeff checks what it can itself (which AI does its work, that no stored password, token or key reaches an AI) and shows ✓ or ✗, and keeps checking in the background; the rest you tick once you follow it (a course done, a policy read), and the tick stays. A red dot on the shield while a rule isn’t kept or waits for your tick.",
   "author": "Zeff",
   "keywords": [

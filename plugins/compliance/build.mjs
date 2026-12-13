@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (name) => fs.readFileSync(path.join(dir, "blocks", `${name}.html`), "utf8").replace(/\r\n/g, "\n").trimEnd() + "\n";
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 
 const BLOCKS = [
   {
