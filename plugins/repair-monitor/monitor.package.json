@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "repair-monitor",
+  "version": "1.0.0",
+  "name": "Repair monitor",
+  "icon": "🩺",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1", "kind": "page", "title": "Repair monitor", "icon": "🩺",
+      "content": { "type": "doc", "content": [
+        { "type": "databaseView", "attrs": { "dbId": "i2", "viewId": "summary", "title": "" } }
+      ] }
+    },
+    {
+      "id": "i2", "parent": "i1", "kind": "database", "title": "Repairs",
+      "schema": {
+        "titleName": "Name", "properties": [],
+        "views": [{
+          "id": "summary", "name": "Repairs", "type": "app", "app": "template",
+          "filter": { "op": "and", "rules": [] }, "sorts": [], "hidden": [],
+          "template": "<data name=\"m\" flow=\"repair-monitor.summary\"/>\n<header title=\"Repair monitor\"><button action=\"reload\" label=\"Refresh\"/></header>\n{{#if data.m_loading}}<loading/>{{#else}}{{#if data.m.repairs}}\n<grid cols=2 min=160>\n<tile label=\"Successful repairs / retained problems\" value=\"{{ data.m.repairs.verified }} / {{ data.m.repairs.problems }}\"/>\n<tile label=\"Recurrences / changes\" value=\"{{ data.m.repairs.regressed }} / {{ data.m.repairs.changes }}\"/>\n{{#if data.m.repairs.verified}}<tile label=\"Median time to success (ms)\" value=\"{{ data.m.repairs.medianToSuccessMs }}\"/>{{#else}}<tile label=\"Median time to success (ms)\" value=\"—\"/>{{/if}}\n<tile label=\"Open kit gaps\" value=\"{{ data.m.repairs.openKitGaps }}\"/>\n</grid>\n<muted>Only the latest repair per problem counts. A successful run is not proof of a permanent fix.</muted>\n{{#else}}<box tone=warn>Repair measurements unavailable</box>{{/if}}{{/if}}"
+        }]
+      }
+    },
+    {
+      "id": "i3", "parent": "i1", "kind": "page", "title": "Repairs",
+      "flow": {
+        "name": "repair-monitor.summary", "title": "Repairs", "inputs": [],
+        "nodes": [
+          { "id": "health", "kind": "action", "action": "kit.health", "input": {} },
+          { "id": "done", "kind": "return", "value": { "repairs": "{{ steps.health.repairs }}" } }
+        ],
+        "triggers": [{ "kind": "manual" }]
+      }
+    }
+  ]
+}

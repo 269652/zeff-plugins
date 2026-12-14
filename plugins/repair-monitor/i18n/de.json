@@ -1,0 +1,11 @@
+{
+  "Repair monitor": "Reparaturübersicht",
+  "Repairs": "Reparaturen",
+  "Refresh": "Aktualisieren",
+  "Successful repairs / retained problems": "Erfolgreiche Reparaturen / gespeicherte Probleme",
+  "Recurrences / changes": "Rückfälle / Änderungen",
+  "Median time to success (ms)": "Zeit bis zum Erfolg (Median in ms)",
+  "Open kit gaps": "Offene Lücken im Baukasten",
+  "Only the latest repair per problem counts. A successful run is not proof of a permanent fix.": "Nur die letzte Reparatur pro Problem zählt. Ein erfolgreicher Lauf belegt noch keine dauerhafte Lösung.",
+  "Repair measurements unavailable": "Keine Reparaturmesswerte verfügbar"
+}
