@@ -40,6 +40,13 @@ const envOf = (raw) => {
   return out;
 };
 
+/** The key a create's line names ("Ticket PROJ-12 created … linked to PROJ-3"): the first of its project's, else the first. */
+function keyInLine(line, project) {
+  const keys = String(line ?? "").match(/\b[A-Z][A-Z0-9]+-\d+\b/g) ?? [];
+  const p = String(project ?? "").split("-")[0].trim().toUpperCase();
+  return (p && keys.find((k) => k.startsWith(`${p}-`))) || keys[0] || null;
+}
+
 /** The key of a ticket jira_create_issue made ({ issue: { key } }, { key }, or in its words). */
 function createdKey(payload) {
   const o = payload ?? {};
@@ -275,9 +282,12 @@ export async function handler(event, context) {
     return withJira("Jira",
       async (call) => {
         let error = null;
+        const created = [];
         for (const op of Array.isArray(event.ops) ? event.ops : []) {
           try {
-            results.push(await change(call, op, t, event.plain === true));
+            const line = await change(call, op, t, event.plain === true);
+            results.push(line);
+            if (op.type === "create") created.push(...[keyInLine(line, op.ticket)].filter(Boolean));
           } catch (e) {
             error = String(e?.message ?? e);
             break;
@@ -285,11 +295,14 @@ export async function handler(event, context) {
         }
         let fresh = [];
         if (event.reread !== false && results.length) {
-          const keys = [...new Set((event.ops ?? []).map((o) => String(o.ticket).toUpperCase()))];
-          try {
-            fresh = normalize(extractIssues(payloadOf(await call(tool, { jql: `key in (${keys.join(",")})`, limit: keys.length, fields }))));
-          } catch {
-            // (the next sync gets it)
+          // The tickets changed and those just made (a create's "ticket" is its project — not a key).
+          const keys = [...new Set([...(event.ops ?? []).map((o) => String(o.ticket).trim().toUpperCase()), ...created])].filter((k) => /^[A-Z][A-Z0-9]+-\d+$/.test(k));
+          if (keys.length) {
+            try {
+              fresh = normalize(extractIssues(payloadOf(await call(tool, { jql: `key in (${keys.join(",")})`, limit: keys.length, fields }))));
+            } catch {
+              // (the next sync gets it)
+            }
           }
         }
         return { results, done: results.length, error, fresh };
