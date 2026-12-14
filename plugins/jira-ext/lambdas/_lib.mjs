@@ -360,6 +360,7 @@ function jiraRest(auth, opts = {}) {
       else if (k === "description" && typeof v === "string") out.description = markdownToJira(v);
       else if (k === "components" && typeof v === "string") out.components = v.split(",").map((x) => x.trim()).filter(Boolean).map((name) => ({ name }));
       else if (k === "labels" && typeof v === "string") out.labels = v.split(",").map((x) => x.trim()).filter(Boolean);
+      else if (k === "parent" && typeof v === "string") out.parent = { key: v.trim().toUpperCase() };
       else out[k] = v;
     }
     return out;
