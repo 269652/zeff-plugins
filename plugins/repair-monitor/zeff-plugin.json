@@ -1,7 +1,7 @@
 {
   "id": "repair-monitor",
   "name": "Repair monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "See how many repairs ran successfully, what came back and how long recovery took.",
   "author": "Zeff",
   "category": "ai",

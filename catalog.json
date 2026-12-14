@@ -2104,7 +2104,7 @@
     {
       "id": "repair-monitor",
       "name": "Repair monitor",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "See how many repairs ran successfully, what came back and how long recovery took.",
       "keywords": [
         "repairs",
@@ -2124,7 +2124,7 @@
           {
             "name": "Repair monitor",
             "icon": "🩺",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "pages": 1,
             "databases": 1
           }
@@ -2141,8 +2141,8 @@
         ]
       },
       "files": 5,
-      "size": 4645,
-      "hash": "b192197a6642c80889feb621551457ecedd2c0d9381c67d5b88d352844018494",
+      "size": 4618,
+      "hash": "03faa101e6134152d375305c18fc3f91a327d91311fd273b26488f5be52a5d03",
       "readme": "Enable this plugin and install its Workspace package. Open **Repair monitor** from the menu.\nRefresh to read the account's current counts. No external service or AI is involved.\n\nRequires a Zeff version with `kit.health.repairs`. The local flow reads kit health but returns only\naggregate measurements to the page. The median starts at the first failure and ends at the first\nsuccessful use after a tracked change. A dash means there is no sample. Recurrence means the same\nproblem returned, not necessarily that the change caused it. Older problems expire."
     },
     {
