@@ -970,7 +970,7 @@
     {
       "id": "introspection-ext",
       "name": "Self Improvement",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "description": "Zeff improving itself, with you — in the menu as Self Improvement. The AI pitches ideas from how you use Zeff (what you never open, what fails, what is slow, what you click again and again) and repairs for what stands in the way; you say your own. Take one on: Zeff pitches what it would build, you refine it together, and its assistant builds it on trial — try it, steer it with what should be different, then keep it or roll the whole trial back with one click. It reads only names and counts; nothing is built or changed without your click.",
       "keywords": [
         "usage",
@@ -999,7 +999,7 @@
           {
             "name": "Self Improvement",
             "icon": "🌱",
-            "version": "1.3.1",
+            "version": "1.3.2",
             "pages": 1,
             "databases": 1
           }
@@ -1057,8 +1057,8 @@
         ]
       },
       "files": 8,
-      "size": 118269,
-      "hash": "b44b3db8134b698d78e30b9e196d7df1c43c05fc2e50d469796bb48207843c7d",
+      "size": 118295,
+      "hash": "4f482c1d1bf59c9b3f88e9ddeecc07500d1678e6155aae3c25321f7a9d8cfc57",
       "readme": "Zeff improving itself, with you. It looks at how you use it and says what could be better: what you never open, what fails,\nwhat makes you wait, what you click by hand day after day. And it builds what you need: say it, or pick a suggestion — Zeff\n**pitches** what it would build, you **refine** it together, and Zeff's assistant builds it **on trial**. You try it, **steer** it\nwith what should be different, then **keep** it or **roll** the whole trial **back** with one click. Nothing in your Zeff is built\nor changed without your click."
     },
     {
@@ -2104,13 +2104,14 @@
     {
       "id": "repair-monitor",
       "name": "Repair monitor",
-      "version": "1.0.1",
-      "description": "See how many repairs ran successfully, what came back and how long recovery took.",
+      "version": "1.0.2",
+      "description": "See how many repairs ran successfully, what came back and how long recovery took — and how fast Zeff offers to fix what it notices, and what became of what you accepted.",
       "keywords": [
         "repairs",
         "metrics",
         "self improvement",
-        "kit gaps"
+        "kit gaps",
+        "offers"
       ],
       "category": "ai",
       "icon": "🩺",
@@ -2124,7 +2125,7 @@
           {
             "name": "Repair monitor",
             "icon": "🩺",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "pages": 1,
             "databases": 1
           }
@@ -2141,8 +2142,8 @@
         ]
       },
       "files": 5,
-      "size": 4618,
-      "hash": "03faa101e6134152d375305c18fc3f91a327d91311fd273b26488f5be52a5d03",
+      "size": 9180,
+      "hash": "3265e3559db9050dd7635bf822a71a2ac42637053fe0819ca9135536990b456f",
       "readme": "Enable this plugin and install its Workspace package. Open **Repair monitor** from the menu.\nRefresh to read the account's current counts. No external service or AI is involved.\n\nRequires a Zeff version with `kit.health.repairs`. The local flow reads kit health but returns only\naggregate measurements to the page. The median starts at the first failure and ends at the first\nsuccessful use after a tracked change. A dash means there is no sample. Recurrence means the same\nproblem returned, not necessarily that the change caused it. Older problems expire."
     },
     {

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "introspection-ext",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "name": "Self Improvement",
   "description": "Zeff improving itself, with you: ideas from how you use it and what stands in the way, and your own — tried out on trial, steered, then kept or rolled back.",
   "icon": "🌱",
@@ -1235,7 +1235,7 @@
           {
             "id": "items",
             "kind": "script",
-            "code": "return (steps.h.findings || []).slice(0, 40).map((f) => ({ key: f.key, title: f.title, why: f.why, detail: f.fix, kind: 'Repair', href: f.href, page: f.page, ref: f.ref, data: { effort: 'Small', href: f.href, error: f.error || '' }, accept: 'introspection.adopt' }));"
+            "code": "return (steps.h.findings || []).slice(0, 40).map((f) => ({ key: f.key, title: f.title, why: f.why, detail: f.fix, kind: 'Repair', href: f.href, page: f.page, ref: f.ref, data: { effort: 'Small', href: f.href, error: f.error || '' }, observedAt: f.observedAt, accept: 'introspection.adopt' }));"
           },
           {
             "id": "sync",

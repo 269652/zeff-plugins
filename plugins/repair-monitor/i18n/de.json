@@ -7,5 +7,15 @@
   "Median time to success (ms)": "Zeit bis zum Erfolg (Median in ms)",
   "Open kit gaps": "Offene Lücken im Baukasten",
   "Success counts the latest repair per problem. Recurrences include previous attempts.": "Für den Erfolg zählt die letzte Reparatur pro Problem. Rückfälle zählen auch bei früheren Versuchen.",
-  "Repair measurements unavailable": "Keine Reparaturmesswerte verfügbar"
+  "Repair measurements unavailable": "Keine Reparaturmesswerte verfügbar",
+  "Offers": "Vorschläge",
+  "Waiting / all offers": "Offen / alle Vorschläge",
+  "Accepted / dismissed": "Angenommen / abgelehnt",
+  "With a time noticed / all offers": "Mit Zeitpunkt der Entdeckung / alle Vorschläge",
+  "Median time from noticing to offer": "Zeit von der Entdeckung bis zum Vorschlag (Median)",
+  "Median time to your decision": "Zeit bis zu deiner Entscheidung (Median)",
+  "After accepting: gone / back / too early to tell": "Nach dem Annehmen: weg / wieder da / noch nicht zu sagen",
+  "Only offers that say when their cause was first noticed count for the first median. Gone: the next check no longer found it. Back: found again after you accepted — the change didn't help or was rolled back.": "Für den ersten Median zählen nur Vorschläge, die sagen, wann ihr Anlass zuerst bemerkt wurde. Weg: Die nächste Prüfung fand ihn nicht mehr. Wieder da: Nach dem Annehmen wieder gefunden – die Änderung half nicht oder wurde zurückgenommen.",
+  "Offer measurements unavailable": "Keine Messwerte zu Vorschlägen verfügbar",
+  "See how many repairs ran successfully, what came back and how long recovery took — and how fast Zeff offers to fix what it notices, and what became of what you accepted.": "Sieh, wie viele Reparaturen geklappt haben, was zurückkam und wie lange die Erholung dauerte – und wie schnell Zeff anbietet, zu beheben, was es bemerkt, und was aus dem wurde, was du angenommen hast."
 }

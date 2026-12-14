@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "introspection-ext",
   "name": "Self Improvement",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Zeff improving itself, with you — in the menu as Self Improvement. The AI pitches ideas from how you use Zeff (what you never open, what fails, what is slow, what you click again and again) and repairs for what stands in the way; you say your own. Take one on: Zeff pitches what it would build, you refine it together, and its assistant builds it on trial — try it, steer it with what should be different, then keep it or roll the whole trial back with one click. It reads only names and counts; nothing is built or changed without your click.",
   "author": "Zeff",
   "keywords": [

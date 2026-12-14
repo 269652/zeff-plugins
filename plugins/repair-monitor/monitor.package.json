@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "repair-monitor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Repair monitor",
   "icon": "🩺",
   "localize": true,
@@ -19,7 +19,7 @@
         "views": [{
           "id": "summary", "name": "Repairs", "type": "app", "app": "template",
           "filter": { "op": "and", "rules": [] }, "sorts": [], "hidden": [],
-          "template": "<data name=\"m\" flow=\"repair-monitor.summary\"/>\n<header title=\"Repair monitor\"><button action=\"reload\" label=\"Refresh\"/></header>\n{{#if data.m_loading}}<loading/>{{#else}}{{#if data.m.repairs}}\n<grid cols=2 min=160>\n<tile label=\"Successful repairs / retained problems\" value=\"{{ data.m.repairs.verified }} / {{ data.m.repairs.problems }}\"/>\n<tile label=\"Recurrences / changes\" value=\"{{ data.m.repairs.regressed }} / {{ data.m.repairs.changes }}\"/>\n{{#if data.m.repairs.verified}}<tile label=\"Median time to success (ms)\" value=\"{{ data.m.repairs.medianToSuccessMs }}\"/>{{#else}}<tile label=\"Median time to success (ms)\" value=\"—\"/>{{/if}}\n<tile label=\"Open kit gaps\" value=\"{{ data.m.repairs.openKitGaps }}\"/>\n</grid>\n<muted>Success counts the latest repair per problem. Recurrences include previous attempts.</muted>\n{{#else}}<box tone=warn>Repair measurements unavailable</box>{{/if}}{{/if}}"
+          "template": "<data name=\"m\" flow=\"repair-monitor.summary\"/>\n<header title=\"Repair monitor\"><button action=\"reload\" label=\"Refresh\"/></header>\n{{#if data.m_loading}}<loading/>{{#else}}{{#if data.m.repairs}}\n<grid cols=2 min=160>\n<tile label=\"Successful repairs / retained problems\" value=\"{{ data.m.repairs.verified }} / {{ data.m.repairs.problems }}\"/>\n<tile label=\"Recurrences / changes\" value=\"{{ data.m.repairs.regressed }} / {{ data.m.repairs.changes }}\"/>\n{{#if data.m.repairs.verified}}<tile label=\"Median time to success (ms)\" value=\"{{ data.m.repairs.medianToSuccessMs }}\"/>{{#else}}<tile label=\"Median time to success (ms)\" value=\"—\"/>{{/if}}\n<tile label=\"Open kit gaps\" value=\"{{ data.m.repairs.openKitGaps }}\"/>\n</grid>\n<muted>Success counts the latest repair per problem. Recurrences include previous attempts.</muted>\n{{#else}}<box tone=warn>Repair measurements unavailable</box>{{/if}}\n{{#if data.m.offers}}\n<section title=\"Offers\">\n<grid cols=2 min=160>\n<tile label=\"Waiting / all offers\" value=\"{{ data.m.offers.open }} / {{ data.m.offers.offers }}\"/>\n<tile label=\"Accepted / dismissed\" value=\"{{ data.m.offers.accepted }} / {{ data.m.offers.dismissed }}\"/>\n<tile label=\"With a time noticed / all offers\" value=\"{{ data.m.offers.observed }} / {{ data.m.offers.offers }}\"/>\n<tile label=\"Median time from noticing to offer\" value=\"{{ data.m.offers.noticeToOfferS | duration | default('—') }}\"/>\n<tile label=\"Median time to your decision\" value=\"{{ data.m.offers.offerToDecisionS | duration | default('—') }}\"/>\n<tile label=\"After accepting: gone / back / too early to tell\" value=\"{{ data.m.offers.afterAccept.resolved }} / {{ data.m.offers.afterAccept.persisting }} / {{ data.m.offers.afterAccept.unknown }}\"/>\n</grid>\n<muted>Only offers that say when their cause was first noticed count for the first median. Gone: the next check no longer found it. Back: found again after you accepted — the change didn't help or was rolled back.</muted>\n</section>\n{{#else}}<box tone=warn>Offer measurements unavailable</box>{{/if}}{{/if}}"
         }]
       }
     },
@@ -29,7 +29,8 @@
         "name": "repair-monitor.summary", "title": "Repairs", "inputs": [],
         "nodes": [
           { "id": "health", "kind": "action", "action": "kit.health", "input": {} },
-          { "id": "done", "kind": "return", "value": { "repairs": "{{ steps.health.repairs }}" } }
+          { "id": "offers", "kind": "script", "code": "const o = steps.health.offers; if (!o) return null; const s = (ms) => (ms == null ? null : Math.round(ms / 1000)); return { offers: o.offers, open: o.open, accepted: o.accepted, dismissed: o.dismissed, observed: o.observed, noticeToOfferS: s(o.medianObservedToOfferMs), offerToDecisionS: s(o.medianOfferToDecisionMs), afterAccept: o.afterAccept };" },
+          { "id": "done", "kind": "return", "value": { "repairs": "{{ steps.health.repairs }}", "offers": "{{ steps.offers }}" } }
         ],
         "triggers": [{ "kind": "manual" }]
       }
