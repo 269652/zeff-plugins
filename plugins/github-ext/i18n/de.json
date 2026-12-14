@@ -1,0 +1,18 @@
+{
+  "1 · Your token": "1 · Dein Token",
+  "2 · What is open": "2 · Was offen ist",
+  "A token is set.": "Ein Token ist eingetragen.",
+  "As the last sync saw it. It runs every 10 minutes; the todos are on your todo list.": "So, wie der letzte Sync es gesehen hat. Er läuft alle 10 Minuten; die Todos stehen in deiner Todo-Liste.",
+  "Assigned to you": "Dir zugewiesen",
+  "GitHub": "GitHub",
+  "Make a token on github.com": "Token auf github.com erstellen",
+  "Make one that may only read: on github.com, Settings → Developer settings → Personal access tokens → Fine-grained tokens. Repository access: the repositories you want. Permissions, read-only: Pull requests, Issues, Commit statuses.": "Erstelle eines, das nur lesen darf: auf github.com unter Settings → Developer settings → Personal access tokens → Fine-grained tokens. Repository access: die Repositories, die du willst. Berechtigungen, nur lesend: Pull requests, Issues, Commit statuses.",
+  "No token set yet.": "Noch kein Token eingetragen.",
+  "Paste it under Plugins → GitHub → ⚙️ Settings.": "Füge es unter Plugins → GitHub → ⚙️ Einstellungen ein.",
+  "Sync GitHub": "GitHub syncen",
+  "Sync now": "Jetzt syncen",
+  "Synced.": "Synchronisiert.",
+  "Waiting for your review": "Warten auf deine Prüfung",
+  "What needs you on GitHub comes in as todos: pull requests waiting for your review, issues and pull requests assigned to you, and your pull requests whose checks fail. Each todo shows the pull request or issue and opens it. It is ticked off by itself once that is merged, closed, reviewed or green again. Zeff only reads GitHub: it never comments, approves or merges.": "Was auf GitHub dich braucht, kommt als Todos: Pull Requests, die auf deine Prüfung warten, dir zugewiesene Issues und Pull Requests und deine Pull Requests mit fehlgeschlagenen Checks. Jedes Todo zeigt den Pull Request oder das Issue und öffnet es. Es wird von selbst abgehakt, sobald er gemergt, geschlossen, geprüft oder wieder grün ist. Zeff liest GitHub nur: Es kommentiert, genehmigt und mergt nie.",
+  "Your pull requests with failing checks": "Deine Pull Requests mit fehlgeschlagenen Checks"
+}

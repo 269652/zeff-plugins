@@ -1,0 +1,181 @@
+{
+  "format": 1,
+  "id": "github-ext",
+  "version": "0.1.0",
+  "name": "GitHub",
+  "description": "GitHub's page: your token, what is open — and its sync, as a flow.",
+  "icon": "🐙",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "GitHub",
+      "icon": "🐙",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "github.page",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Sync GitHub",
+      "icon": "🐙",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "flow": {
+        "name": "github.sync",
+        "title": "Sync GitHub",
+        "description": "Pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail — as todos that settle by themselves. Reads only.",
+        "inputs": [],
+        "nodes": [
+          {
+            "id": "pull",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "github.pull",
+              "event": {}
+            }
+          },
+          {
+            "id": "auth",
+            "kind": "if",
+            "when": "{{ steps.pull.authFailed }}",
+            "then": [
+              {
+                "id": "ask",
+                "kind": "action",
+                "action": "login.notice",
+                "input": {
+                  "service": "github",
+                  "message": "{{ steps.pull.message }}",
+                  "url": "https://github.com/settings/personal-access-tokens",
+                  "label": "GitHub"
+                }
+              }
+            ],
+            "else": [
+              {
+                "id": "fine",
+                "kind": "action",
+                "action": "login.notice",
+                "input": {
+                  "service": "github",
+                  "ok": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "add",
+            "kind": "action",
+            "action": "todos.add-by-ref",
+            "input": {
+              "items": "{{ steps.pull.open }}"
+            }
+          },
+          {
+            "id": "settle",
+            "kind": "action",
+            "action": "todos.settle-by-ref",
+            "input": {
+              "items": "{{ steps.pull.gone }}",
+              "source": "GitHub"
+            }
+          },
+          {
+            "id": "keep",
+            "kind": "action",
+            "action": "store.put",
+            "input": {
+              "store": "github-ext.seen",
+              "rows": "{{ steps.pull.keep }}"
+            }
+          },
+          {
+            "id": "drops",
+            "kind": "foreach",
+            "items": "{{ steps.pull.drop }}",
+            "as": "d",
+            "max": 100,
+            "nodes": [
+              {
+                "id": "drop",
+                "kind": "action",
+                "action": "store.delete",
+                "input": {
+                  "store": "github-ext.seen",
+                  "where": {
+                    "ref": "{{ d }}"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "output": {
+          "ok": "{{ steps.pull.ok }}",
+          "message": "{{ steps.pull.message }}",
+          "added": "{{ steps.add.added }}",
+          "done": "{{ steps.settle.done }}",
+          "dismissed": "{{ steps.settle.dismissed }}"
+        },
+        "requested": {
+          "web": [
+            "api.github.com"
+          ],
+          "store": [
+            "github-ext.seen"
+          ],
+          "commands": [
+            "login.notice",
+            "todos.add-by-ref",
+            "todos.settle-by-ref"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          },
+          {
+            "kind": "schedule",
+            "everyMinutes": 10
+          }
+        ],
+        "sync": {
+          "label": "GitHub",
+          "what": "Pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail — as todos that settle by themselves. Reads only."
+        }
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "github.page",
+        "title": "GitHub",
+        "description": "GitHub's page: your token, what is open on GitHub for you, and syncing it now.",
+        "icon": "🐙",
+        "params": [],
+        "template": "<data name=\"s\" lambda=\"github.status\"/>\n\n<text tone=muted>What needs you on GitHub comes in as todos: pull requests waiting for your review, issues and pull requests assigned to you, and your pull requests whose checks fail. Each todo shows the pull request or issue and opens it. It is ticked off by itself once that is merged, closed, reviewed or green again. Zeff only reads GitHub: it never comments, approves or merges.</text>\n\n<section title=\"1 · Your token\">\n  {{#if data.s.tokenSet}}\n    <text tone=good>A token is set.</text>\n  {{#else}}\n    <text tone=warn>No token set yet.</text>\n  {{/if}}\n  <text>Make one that may only read: on github.com, Settings → Developer settings → Personal access tokens → Fine-grained tokens. Repository access: the repositories you want. Permissions, read-only: Pull requests, Issues, Commit statuses.</text>\n  <text><a href=\"https://github.com/settings/personal-access-tokens/new\">Make a token on github.com</a></text>\n  <text>Paste it under Plugins → GitHub → ⚙️ Settings.</text>\n</section>\n\n<section title=\"2 · What is open\">\n  <kv min=220>\n    <pair label=\"Waiting for your review\">{{ data.s.review }}</pair>\n    <pair label=\"Assigned to you\">{{ data.s.assigned }}</pair>\n    <pair label=\"Your pull requests with failing checks\">{{ data.s.checks }}</pair>\n  </kv>\n  <muted>As the last sync saw it. It runs every 10 minutes; the todos are on your todo list.</muted>\n  <button run=\"github.sync\" label=\"Sync now\" variant=primary done=\"Synced.\" disabled=\"{{ data.s.tokenSet ? 'false' : 'true' }}\"/>\n</section>\n"
+      }
+    }
+  ]
+}

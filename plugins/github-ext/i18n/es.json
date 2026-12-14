@@ -1,0 +1,18 @@
+{
+  "1 · Your token": "1 · Tu token",
+  "2 · What is open": "2 · Lo que está abierto",
+  "A token is set.": "Hay un token guardado.",
+  "As the last sync saw it. It runs every 10 minutes; the todos are on your todo list.": "Tal como lo vio la última sincronización. Se ejecuta cada 10 minutos; las tareas están en tu lista de tareas.",
+  "Assigned to you": "Asignados a ti",
+  "GitHub": "GitHub",
+  "Make a token on github.com": "Crear un token en github.com",
+  "Make one that may only read: on github.com, Settings → Developer settings → Personal access tokens → Fine-grained tokens. Repository access: the repositories you want. Permissions, read-only: Pull requests, Issues, Commit statuses.": "Crea uno que solo pueda leer: en github.com, Settings → Developer settings → Personal access tokens → Fine-grained tokens. Repository access: los repositorios que quieras. Permisos, solo lectura: Pull requests, Issues, Commit statuses.",
+  "No token set yet.": "Aún no hay token.",
+  "Paste it under Plugins → GitHub → ⚙️ Settings.": "Pégalo en Plugins → GitHub → ⚙️ Ajustes.",
+  "Sync GitHub": "Sincronizar GitHub",
+  "Sync now": "Sincronizar ahora",
+  "Synced.": "Sincronizado.",
+  "Waiting for your review": "Esperando tu revisión",
+  "What needs you on GitHub comes in as todos: pull requests waiting for your review, issues and pull requests assigned to you, and your pull requests whose checks fail. Each todo shows the pull request or issue and opens it. It is ticked off by itself once that is merged, closed, reviewed or green again. Zeff only reads GitHub: it never comments, approves or merges.": "Lo que te necesita en GitHub llega como tareas: pull requests que esperan tu revisión, issues y pull requests asignados a ti y tus pull requests con comprobaciones fallidas. Cada tarea muestra el pull request o el issue y lo abre. Se marca sola como hecha cuando se fusiona, se cierra, se revisa o vuelve a estar en verde. Zeff solo lee GitHub: nunca comenta, aprueba ni fusiona.",
+  "Your pull requests with failing checks": "Tus pull requests con comprobaciones fallidas"
+}

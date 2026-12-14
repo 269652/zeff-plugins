@@ -9701,5 +9701,7 @@
   "It answered, but not as it should.": "Respondió, pero no como debería.",
   "The keys of the films, books and Google sources are the Lookups plugin's settings:": "Las claves de las fuentes de películas, libros y Google son ajustes del plugin Lookups:",
   "None yet — the Lookups plugin brings films, series, books and Wikipedia (Plugins).": "Ninguna aún — el plugin Lookups trae películas, series, libros y Wikipedia (Plugins).",
-  "What Zeff knows, two ways: what you should know right now (before a meeting, beside a mail, a ticket or a person), and Confluence's pages as a searchable knowledge graph. Each part is switched on or off by itself.": "Lo que Zeff sabe, de dos maneras: lo que deberías saber ahora mismo (antes de una reunión, junto a un correo, un ticket o una persona) y las páginas de Confluence como un grafo de conocimiento en el que se puede buscar. Cada parte se activa o desactiva por separado."
+  "What Zeff knows, two ways: what you should know right now (before a meeting, beside a mail, a ticket or a person), and Confluence's pages as a searchable knowledge graph. Each part is switched on or off by itself.": "Lo que Zeff sabe, de dos maneras: lo que deberías saber ahora mismo (antes de una reunión, junto a un correo, un ticket o una persona) y las páginas de Confluence como un grafo de conocimiento en el que se puede buscar. Cada parte se activa o desactiva por separado.",
+  "Connector": "Conector",
+  "Open where it lives": "Abrir en su origen"
 }

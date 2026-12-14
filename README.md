@@ -43,6 +43,7 @@ The **connectors** bring a channel into your todo list; the **apps** help you wo
 
 | Plugin | What it does | Version |
 | --- | --- | --- |
+| 🐙 [**GitHub**](plugins/github-ext) | What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail — each ticked off by itself once merged, closed, reviewed or green. Reads only. | 0.1.0 |
 | 📅 [**Google Calendar**](plugins/google-calendar-ext) | Reads your Google calendars into Zeff's calendars — through Google's API or the automation Chrome, as the Connections page says. | 1.0.0 |
 | ☁️ [**Google Drive**](plugins/google-drive-ext) | Keeps a copy of your documents in your Google Drive — and, if you turn it on, of your backups. | 1.0.0 |
 | 🟡 [**Google Keep**](plugins/keep-ext) | Reads your Google Keep notes into a Workspace database, in the account's automation Chrome (Keep opened in a new tab, what it loads taken over, the tab closed; nothing changes in Keep). | 1.0.0 |

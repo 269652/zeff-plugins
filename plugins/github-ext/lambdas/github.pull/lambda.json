@@ -1,0 +1,11 @@
+{
+  "name": "github.pull",
+  "label": "GitHub: what needs you",
+  "what": "What needs you on GitHub now, for the flow github.sync: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail — each as a todo item with its card's fields — and what left those lists since the last run, looked up (merged, closed, reviewed, green, no longer yours). Reads only. { ok, authFailed, message, open, gone, keep, drop }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN"],
+  "web": ["api.github.com"],
+  "zeff": ["store.query"],
+  "timeoutMs": 90000,
+  "memoryMb": 256
+}

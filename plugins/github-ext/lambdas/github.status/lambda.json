@@ -1,0 +1,10 @@
+{
+  "name": "github.status",
+  "label": "GitHub: how it stands",
+  "what": "Whether a token is set, and how many of each kind of todo the last sync saw open on GitHub. Asks GitHub nothing. { tokenSet, review, assigned, checks }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN"],
+  "zeff": ["store.query"],
+  "timeoutMs": 15000,
+  "memoryMb": 128
+}
