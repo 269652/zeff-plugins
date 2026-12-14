@@ -81,7 +81,9 @@ async function change(call, op, t, plain) {
   }
   if (op.type === "create") {
     // The description goes as Markdown; the type as asked, else as this Jira names it (the kernel lists the ones to try), till one is taken.
-    const project = op.ticket.split("-")[0];
+    // (a sub-task — op.parent: in its parent's project, as a sub-task type, the parent set)
+    const parent = op.parent ? String(op.parent).trim().toUpperCase() : null;
+    const project = (parent ?? op.ticket).split("-")[0];
     // Its source ticket's labels and components: they put a ticket on its board.
     // (from no ticket — only its project: those of a ticket on the board you work on, op.like; nothing to link it to)
     const linkTo = op.ticket.includes("-") ? op.ticket : null;
@@ -92,9 +94,10 @@ async function change(call, op, t, plain) {
     const components = names(source.components);
     let created = null;
     let lastError = null;
+    const more = { ...(labels.length ? { labels } : {}), ...(parent ? { parent } : {}) };
     for (const issueType of op.issueTypes ?? []) {
       try {
-        created = payloadOf(await call("jira_create_issue", { project_key: project, summary: op.summary, issue_type: issueType, description: op.body, ...(components.length ? { components: components.join(",") } : {}), ...(labels.length ? { additional_fields: JSON.stringify({ labels }) } : {}) }));
+        created = payloadOf(await call("jira_create_issue", { project_key: project, summary: op.summary, issue_type: issueType, description: op.body, ...(components.length ? { components: components.join(",") } : {}), ...(Object.keys(more).length ? { additional_fields: JSON.stringify(more) } : {}) }));
         break;
       } catch (e) {
         lastError = e;
@@ -121,7 +124,7 @@ async function change(call, op, t, plain) {
       linked = ` ${t("(linking to {ticket} didn't work — please set it in Jira)", { ticket: op.ticket })}`;
     }
     const url = op.browseUrl ? op.browseUrl.replace(/\/browse\/.*$/, `/browse/${key}`) : "";
-    return `${t("Ticket {key} created", { key })}${assigned}${labels.length ? ` ${t("(labels: {labels})", { labels: labels.join(", ") })}` : ""}${linked}${url ? `: ${url}` : ""}`;
+    return `${t("Ticket {key} created", { key })}${parent ? ` ${t("(a sub-task of {ticket})", { ticket: parent })}` : ""}${assigned}${labels.length ? ` ${t("(labels: {labels})", { labels: labels.join(", ") })}` : ""}${linked}${url ? `: ${url}` : ""}`;
   }
   await call("jira_add_comment", { issue_key: op.ticket, body: op.body });
   return plain ? t("Comment posted") : t("Comment posted on {ticket}", { ticket: op.ticket });
@@ -287,7 +290,7 @@ export async function handler(event, context) {
           try {
             const line = await change(call, op, t, event.plain === true);
             results.push(line);
-            if (op.type === "create") created.push(...[keyInLine(line, op.ticket)].filter(Boolean));
+            if (op.type === "create") created.push(...[keyInLine(line, op.parent || op.ticket)].filter(Boolean));
           } catch (e) {
             error = String(e?.message ?? e);
             break;

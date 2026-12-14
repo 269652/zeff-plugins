@@ -1,0 +1,38 @@
+<data name="p" lambda="jira-merge.proposal" with="db={{ props.db }}, rows={{ props.rows }}"/>
+<state name="type" value="Task"/>
+
+{{#if not data.p}}
+<loading/>
+{{#else}}
+<col gap=3>
+  {{#if not data.p.ok}}
+  <callout tone=warn>{{ data.p.error }}</callout>
+  {{#else}}
+  {{#if data.made}}
+  <callout tone=good title="Collective ticket created">
+    <col gap=1>
+      <row gap=2 align=center wrap=true><ref kind=ticket id="{{ data.made.key }}" tone=mono>{{ data.made.key }}</ref><b>{{ data.made.title }}</b></row>
+      {{#each data.made.subtasks}}<small>{{#if key}}↳ <ref kind=ticket id="{{ key }}" tone=mono>{{ key }}</ref>{{#else}}<ink tone=bad>✗ {{ error }}</ink>{{/if}}</small>{{/each}}
+      <small><muted>The next Jira sync puts it on its board. Hover its key to send it to the agents board.</muted></small>
+    </col>
+  </callout>
+  {{#else}}
+  <text tone=muted>One ticket that collects these: each becomes a sub-task of it, linked to its original ticket. Nothing changes in Jira until you click the button.</text>
+  <col gap=1>
+    {{#each data.p.tickets}}<row gap=2 align=center><ref kind=ticket id="{{ key }}" tone=mono>{{ key }}</ref><small>{{ title }}</small>{{#if status}}<small><muted>· {{ status }}</muted></small>{{/if}}</row>{{/each}}
+    {{#if data.p.skipped}}<small><muted>Rows without a ticket key are left out: {{ data.p.skipped }}</muted></small>{{/if}}
+  </col>
+  <input bind="title" label="Title" placeholder="{{ data.p.title }}"/>
+  <input bind="body" type=textarea label="Description" placeholder="{{ data.p.body }}"/>
+  <row gap=2 wrap=true>
+    <input bind="project" label="Project" placeholder="{{ data.p.project }}"/>
+    <select bind="type" label="Type" options="Task:Task, Story:Story, Bug:Bug"/>
+  </row>
+  <small><muted>An empty field takes what it shows in grey. The tickets are listed under your own description.</muted></small>
+  <row gap=2 align=center wrap=true>
+    <button run="jira-merge.merge" with="db={{ props.db }}, rows={{ props.rows }}, project={{ state.project }}, type={{ state.type }}, title={{ state.title }}, body={{ state.body }}" into="made" label="Create the collective ticket with {{ data.p.count }} sub-tasks" variant=primary confirm="Create the collective ticket in Jira, with one sub-task for each of the {{ data.p.count }} tickets? The original tickets stay as they are."/>
+  </row>
+  {{/if}}
+  {{/if}}
+</col>
+{{/if}}

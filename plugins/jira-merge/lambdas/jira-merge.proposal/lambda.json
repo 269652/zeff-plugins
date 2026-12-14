@@ -1,0 +1,8 @@
+{
+  "name": "jira-merge.proposal",
+  "label": "Jira merge: the collective ticket proposed",
+  "what": "The tickets of the rows ticked on a Jira board's database (their keys, titles, status) and what the collective ticket would be: its title, description and project as proposed — or as you wrote them. It only reads.",
+  "kind": "function",
+  "zeff": ["db.query"],
+  "timeoutMs": 20000
+}

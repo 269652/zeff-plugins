@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "id": "jira-merge",
+  "version": "1.0.0",
+  "name": "Jira merge",
+  "description": "Several Jira tickets as one: a collective ticket with a sub-task per ticket, each linked to its original — from the tickets ticked on a Jira board in the Workspace.",
+  "icon": "🧩",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Jira merge",
+      "icon": "🧩",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Tick tickets on a Jira board in the Workspace, then “Merge into one ticket” in the bar over them: the dialog proposes the collective ticket, the button creates it with a sub-task per ticket."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Merge Jira tickets into one",
+      "icon": "🧩",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The flow behind the dialog's button: the collective ticket, then one sub-task per ticket, each linked to its original."
+              }
+            ]
+          }
+        ]
+      },
+      "flow": {
+        "name": "jira-merge.merge",
+        "title": "Merge Jira tickets into one",
+        "description": "Creates in Jira a collective ticket for the tickets of the rows ticked, with one sub-task per ticket, each linked to its original ticket — title, description, project and type as written in the dialog, else as proposed. The original tickets stay as they are.",
+        "inputs": [
+          {
+            "name": "db",
+            "type": "text"
+          },
+          {
+            "name": "rows",
+            "type": "text"
+          },
+          {
+            "name": "project",
+            "type": "text"
+          },
+          {
+            "name": "type",
+            "type": "text"
+          },
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "body",
+            "type": "text"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "jira-merge.proposal",
+              "event": {
+                "db": "{{ input.db }}",
+                "rows": "{{ input.rows }}",
+                "project": "{{ input.project }}",
+                "type": "{{ input.type }}",
+                "title": "{{ input.title }}",
+                "body": "{{ input.body }}"
+              }
+            }
+          },
+          {
+            "id": "nothing",
+            "kind": "if",
+            "when": "{{ not steps.p.ok }}",
+            "then": [
+              {
+                "id": "stop",
+                "kind": "fail",
+                "message": "{{ steps.p.error }}"
+              }
+            ],
+            "else": []
+          },
+          {
+            "id": "parent",
+            "kind": "action",
+            "action": "jira.create",
+            "input": {
+              "ticket": "{{ steps.p.project }}",
+              "like": "{{ steps.p.like }}",
+              "summary": "{{ steps.p.title }}",
+              "body": "{{ steps.p.body }}",
+              "issueType": "{{ steps.p.type }}"
+            }
+          },
+          {
+            "id": "subs",
+            "kind": "foreach",
+            "items": "{{ steps.p.tickets }}",
+            "as": "x",
+            "max": 100,
+            "nodes": [
+              {
+                "id": "sub",
+                "kind": "action",
+                "action": "jira.create",
+                "input": {
+                  "ticket": "{{ x.key }}",
+                  "parent": "{{ steps.parent.key }}",
+                  "summary": "{{ x.title }}",
+                  "body": "{{ x.body }}"
+                },
+                "onError": "continue"
+              }
+            ]
+          },
+          {
+            "id": "list",
+            "kind": "script",
+            "code": "return (input.subs || []).map((s) => ({ key: (s && s.key) || '', error: (s && s.error) || '' }));",
+            "input": {
+              "subs": "{{ steps.subs }}"
+            }
+          },
+          {
+            "id": "done",
+            "kind": "return",
+            "value": {
+              "key": "{{ steps.parent.key }}",
+              "url": "{{ steps.parent.url }}",
+              "title": "{{ steps.p.title }}",
+              "subtasks": "{{ steps.list }}"
+            }
+          }
+        ],
+        "requested": {
+          "send": true
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "jira-merge.merge",
+        "title": "Merge Jira tickets",
+        "description": "The dialog of “Merge into one ticket” (the bar over a Jira board's ticked rows): the tickets, the collective ticket's title, description, project and type — proposed, to change — and the button that creates it in Jira with one sub-task per ticket, each linked to its original.",
+        "icon": "🧩",
+        "params": [
+          {
+            "name": "rows",
+            "type": "text",
+            "required": true,
+            "help": "The rows ticked: their ids, \"12,13\""
+          },
+          {
+            "name": "db",
+            "type": "text",
+            "required": true,
+            "help": "The database they are in (a Jira board's)"
+          }
+        ],
+        "template": "<data name=\"p\" lambda=\"jira-merge.proposal\" with=\"db={{ props.db }}, rows={{ props.rows }}\"/>\n<state name=\"type\" value=\"Task\"/>\n\n{{#if not data.p}}\n<loading/>\n{{#else}}\n<col gap=3>\n  {{#if not data.p.ok}}\n  <callout tone=warn>{{ data.p.error }}</callout>\n  {{#else}}\n  {{#if data.made}}\n  <callout tone=good title=\"Collective ticket created\">\n    <col gap=1>\n      <row gap=2 align=center wrap=true><ref kind=ticket id=\"{{ data.made.key }}\" tone=mono>{{ data.made.key }}</ref><b>{{ data.made.title }}</b></row>\n      {{#each data.made.subtasks}}<small>{{#if key}}↳ <ref kind=ticket id=\"{{ key }}\" tone=mono>{{ key }}</ref>{{#else}}<ink tone=bad>✗ {{ error }}</ink>{{/if}}</small>{{/each}}\n      <small><muted>The next Jira sync puts it on its board. Hover its key to send it to the agents board.</muted></small>\n    </col>\n  </callout>\n  {{#else}}\n  <text tone=muted>One ticket that collects these: each becomes a sub-task of it, linked to its original ticket. Nothing changes in Jira until you click the button.</text>\n  <col gap=1>\n    {{#each data.p.tickets}}<row gap=2 align=center><ref kind=ticket id=\"{{ key }}\" tone=mono>{{ key }}</ref><small>{{ title }}</small>{{#if status}}<small><muted>· {{ status }}</muted></small>{{/if}}</row>{{/each}}\n    {{#if data.p.skipped}}<small><muted>Rows without a ticket key are left out: {{ data.p.skipped }}</muted></small>{{/if}}\n  </col>\n  <input bind=\"title\" label=\"Title\" placeholder=\"{{ data.p.title }}\"/>\n  <input bind=\"body\" type=textarea label=\"Description\" placeholder=\"{{ data.p.body }}\"/>\n  <row gap=2 wrap=true>\n    <input bind=\"project\" label=\"Project\" placeholder=\"{{ data.p.project }}\"/>\n    <select bind=\"type\" label=\"Type\" options=\"Task:Task, Story:Story, Bug:Bug\"/>\n  </row>\n  <small><muted>An empty field takes what it shows in grey. The tickets are listed under your own description.</muted></small>\n  <row gap=2 align=center wrap=true>\n    <button run=\"jira-merge.merge\" with=\"db={{ props.db }}, rows={{ props.rows }}, project={{ state.project }}, type={{ state.type }}, title={{ state.title }}, body={{ state.body }}\" into=\"made\" label=\"Create the collective ticket with {{ data.p.count }} sub-tasks\" variant=primary confirm=\"Create the collective ticket in Jira, with one sub-task for each of the {{ data.p.count }} tickets? The original tickets stay as they are.\"/>\n  </row>\n  {{/if}}\n  {{/if}}\n</col>\n{{/if}}\n"
+      }
+    }
+  ]
+}

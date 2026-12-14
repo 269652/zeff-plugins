@@ -1,0 +1,20 @@
+{
+  "A collective ticket in Jira with one sub-task per ticket ticked, each linked to its original": "Un ticket colectivo en Jira con una subtarea por cada ticket marcado, cada una enlazada con su original",
+  "An empty field takes what it shows in grey. The tickets are listed under your own description.": "Un campo vacío toma lo que muestra en gris. Los tickets se listan bajo tu propia descripción.",
+  "Bug": "Error",
+  "Collective ticket created": "Ticket colectivo creado",
+  "Create the collective ticket in Jira, with one sub-task for each of the {0} tickets? The original tickets stay as they are.": "¿Crear el ticket colectivo en Jira, con una subtarea para cada uno de los {0} tickets? Los tickets originales quedan como están.",
+  "Create the collective ticket with {0} sub-tasks": "Crear el ticket colectivo con {0} subtareas",
+  "Description": "Descripción",
+  "Jira merge": "Unir tickets de Jira",
+  "Merge into one ticket": "Unir en un ticket",
+  "Merge Jira tickets into one": "Unir tickets de Jira en uno",
+  "One ticket that collects these: each becomes a sub-task of it, linked to its original ticket. Nothing changes in Jira until you click the button.": "Un ticket que reúne estos: cada uno se convierte en una subtarea suya, enlazada con su ticket original. Nada cambia en Jira hasta que pulses el botón.",
+  "Project": "Proyecto",
+  "Rows without a ticket key are left out: {0}": "Las filas sin clave de ticket se omiten: {0}",
+  "Story": "Historia",
+  "Task": "Tarea",
+  "The next Jira sync puts it on its board. Hover its key to send it to the agents board.": "La próxima sincronización de Jira lo pone en su tablero. Pasa el ratón por su clave para enviarlo al tablero de agentes.",
+  "Title": "Título",
+  "Type": "Tipo"
+}
