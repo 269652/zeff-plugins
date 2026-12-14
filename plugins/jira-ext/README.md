@@ -8,7 +8,8 @@ The port of Zeff's built-in Jira — stage 3 of docs/plugins/jira-port-plan.md: 
   Studio (Lambdas → jira.driver) — you or the AI; the fix is kept in Zeff's database. It runs a program on this computer, so the plugin asks for `exec`.
 - **The sync** is the flow `jira.sync` — a step of the Sync menu in the built-in's place: the kernel's `jira.settings` (which boards, which booked
   tickets lack a title) → the reader → the kernel's `jira.keep` (the tickets upserted, their boards, which are yours, titles; then the boards'
-  databases and the pipelines). A board not read to the end deactivates nothing.
+  databases and the pipelines). A board not read to the end deactivates nothing. Its page (*Jira → Read Jira*) is plumbing, so it sits
+  under the Workspace's **System** folder (package `place: "system"`), not beside the Jira you open: the database *Jira* and the boards.
 - **The settings** (Plugins → Jira): the server's command, arguments and environment (the token — encrypted), the address, the search tool, your
   JQL. They are carried over from where Zeff had them when you switch; the token is never shown.
 - **Still Zeff's** (next stages): changing Jira — transitions, comments, new tickets — and writing context and notes into Jira.

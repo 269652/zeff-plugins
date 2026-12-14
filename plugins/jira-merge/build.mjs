@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (name) => fs.readFileSync(path.join(dir, "blocks", `${name}.html`), "utf8").replace(/\r\n/g, "\n").trimEnd() + "\n";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 
 const BLOCKS = [
   {
@@ -63,6 +63,8 @@ const pkg = {
   format: 1,
   id: "jira-merge",
   version: VERSION,
+  // (no app of its own: the plumbing of the board's “Merge into one ticket” — under the Workspace's System folder)
+  place: "system",
   name: "Jira merge",
   description: "Several Jira tickets as one: a collective ticket with a sub-task per ticket, each linked to its original — from the tickets ticked on a Jira board in the Workspace.",
   icon: "🧩",

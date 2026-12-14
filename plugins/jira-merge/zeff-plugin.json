@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "jira-merge",
   "name": "Jira merge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Several Jira tickets as one: tick them on a Jira board in the Workspace, then “Merge into one ticket” — a collective ticket with one sub-task per ticket, each linked to its original. A dialog proposes its title, description and project; only your click creates it in Jira.",
   "author": "Zeff",
   "keywords": [

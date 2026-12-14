@@ -1,7 +1,8 @@
 {
   "format": 1,
   "id": "jira-ext",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "place": "system",
   "name": "Jira",
   "description": "Jira read into Zeff — a sync of the Sync menu.",
   "icon": "🎫",

@@ -1,7 +1,8 @@
 {
   "format": 1,
   "id": "jira-merge",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "place": "system",
   "name": "Jira merge",
   "description": "Several Jira tickets as one: a collective ticket with a sub-task per ticket, each linked to its original — from the tickets ticked on a Jira board in the Workspace.",
   "icon": "🧩",

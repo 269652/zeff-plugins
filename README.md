@@ -91,7 +91,7 @@ The **connectors** bring a channel into your todo list; the **apps** help you wo
 | --- | --- | --- |
 | 🛠️ [**Code**](plugins/work-ext) | The Code tab in the Workspace: your sessions with workers and agents, each conversation live, the questions they ask you, tickets and new sessions. | 0.1.0 |
 | 🦊 [**GitLab**](plugins/gitlab-ext) | Reads your GitLab merge requests, their comments and your branches into Zeff — through GitLab in the account's automation Chrome. | 1.0.0 |
-| 🎫 [**Jira**](plugins/jira-ext) | Reads your Jira tickets and those of the boards you chose into Zeff — the basis of the todos, the context sync and the entries per ticket — through the Jira MCP server (mcp-atlassian). | 1.0.0 |
+| 🎫 [**Jira**](plugins/jira-ext) | Reads your Jira tickets and those of the boards you chose into Zeff — the basis of the todos, the context sync and the entries per ticket — through the Jira MCP server (mcp-atlassian). | 1.0.4 |
 | 🧭 [**Jira briefing**](plugins/jira-lage-ext) | The board briefing of your Jira boards: which tickets matter now, read fresh from Jira (through the Jira plugin or Zeff's connection) and assessed by the Workspace's AI review. | 0.1.0 |
 
 ### Languages
