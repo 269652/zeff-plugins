@@ -1,0 +1,17 @@
+{
+  "1 · Your key and token": "1 · Tu clave y tu token",
+  "2 · Your boards": "2 · Tus tableros",
+  "A key and a token are set.": "Hay una clave y un token guardados.",
+  "Boards mirrored.": "Tableros reflejados.",
+  "Mirror the boards now": "Reflejar los tableros ahora",
+  "Mirrored every 10 minutes, with Trello's lists. Drag a card into another list to move it on Trello.": "Reflejados cada 10 minutos, con las listas de Trello. Arrastra una tarjeta a otra lista para moverla en Trello.",
+  "Move a card on Trello": "Mover una tarjeta en Trello",
+  "No key and token set yet.": "Aún no hay clave ni token.",
+  "None yet: add the links of your boards under Plugins → Trello → ⚙️ Settings → Boards to mirror.": "Ninguno aún: añade los enlaces de tus tableros en Plugins → Trello → ⚙️ Ajustes → Tableros a reflejar.",
+  "On trello.com, make a Power-Up (any name, it is only for Zeff) and generate its API key. Next to the key, the link Token makes a token: allow it to read and write.": "En trello.com, crea un Power-Up (cualquier nombre, es solo para Zeff) y genera su clave de API. Junto a la clave, el enlace Token crea un token: permítele leer y escribir.",
+  "Open Trello's Power-Ups": "Abrir los Power-Ups de Trello",
+  "Put both under Plugins → Trello → ⚙️ Settings, with the links of the boards to mirror.": "Pon ambos en Plugins → Trello → ⚙️ Ajustes, con los enlaces de los tableros a reflejar.",
+  "Sync Trello boards": "Sincronizar tableros de Trello",
+  "Trello": "Trello",
+  "Your Trello boards as boards here, with Trello's lists in Trello's order: each card with its labels, members, due date, description and a link to it. Drag a card into another list and it moves on Trello too — the only thing Zeff writes there.": "Tus tableros de Trello como tableros aquí, con las listas de Trello en su orden: cada tarjeta con sus etiquetas, miembros, fecha de vencimiento, descripción y un enlace a ella. Arrastra una tarjeta a otra lista y también se mueve en Trello — lo único que Zeff escribe allí."
+}

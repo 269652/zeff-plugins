@@ -1,0 +1,10 @@
+{
+  "name": "trello.status",
+  "label": "Trello: how it stands",
+  "what": "Whether a key and token are set and boards named, and the boards mirrored. Asks Trello nothing. { credentialsSet, boardsSet, boards: [{ part, title, url, database, syncedAt }] }",
+  "kind": "function",
+  "secrets": ["TRELLO_KEY", "TRELLO_TOKEN", "TRELLO_BOARDS"],
+  "zeff": ["store.query"],
+  "timeoutMs": 15000,
+  "memoryMb": 128
+}

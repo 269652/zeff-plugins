@@ -1,0 +1,11 @@
+{
+  "name": "trello.move",
+  "label": "Trello: move a card to another list",
+  "what": "A card of a Trello board moved to another list, as you dropped it on the board Zeff mirrors — the flow trello.move-card's one write to Trello. { part, key, column } → { ok, message }",
+  "kind": "function",
+  "secrets": ["TRELLO_KEY", "TRELLO_TOKEN"],
+  "web": ["api.trello.com"],
+  "zeff": [],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

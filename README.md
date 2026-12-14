@@ -49,6 +49,7 @@ The **connectors** bring a channel into your todo list; the **apps** help you wo
 | 🟡 [**Google Keep**](plugins/keep-ext) | Reads your Google Keep notes into a Workspace database, in the account's automation Chrome (Keep opened in a new tab, what it loads taken over, the tab closed; nothing changes in Keep). | 1.0.0 |
 | 🔎 [**Lookups**](plugins/lookups-ext) | Search fields for your Workspace views: type a title, pick a suggestion, its data becomes a row — films and series, books, Wikipedia, Google's Knowledge Graph and web results. | 1.0.0 |
 | 📓 [**Notion**](plugins/notion-ext) | Notion in the Workspace, both ways and close to live: the pages, databases and rows you share with your integration come in under My Notion; what you change on either side reaches the other within seconds. | 1.0.0 |
+| 📋 [**Trello**](plugins/trello-ext) | Your Trello boards as Workspace boards, with Trello's lists in Trello's order — each card with its labels, members, due date and description. Drag a card into another list to move it on Trello. | 0.1.0 |
 
 ### AI
 

@@ -1,0 +1,11 @@
+{
+  "name": "trello.boards",
+  "label": "Trello: your boards",
+  "what": "The Trello boards named in the plugin's settings, for the flow trello.sync-boards: per board its open lists (in Trello's order) and the open cards on them (title, list, labels, members, due date, link, description) — a mirror's setup and records. Reads only. { ok, authFailed, message, at, boards: [{ part, title, url, setup, records, columns }] }",
+  "kind": "function",
+  "secrets": ["TRELLO_KEY", "TRELLO_TOKEN", "TRELLO_BOARDS"],
+  "web": ["api.trello.com"],
+  "zeff": [],
+  "timeoutMs": 90000,
+  "memoryMb": 256
+}

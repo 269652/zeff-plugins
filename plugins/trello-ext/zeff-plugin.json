@@ -1,0 +1,65 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "trello-ext",
+  "name": "Trello",
+  "version": "0.1.0",
+  "description": "Your Trello boards as boards in Zeff's Workspace, with Trello's lists in Trello's order: each card with its labels, members, due date, description and link. Drag a card into another list to move it on Trello.",
+  "author": "Zeff",
+  "keywords": [
+    "trello",
+    "kanban",
+    "boards",
+    "cards",
+    "lists",
+    "connector"
+  ],
+  "category": "connector",
+  "icon": "📋",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "lambdas": "lambdas",
+    "workspacePackages": [
+      "trello.package.json"
+    ],
+    "locales": {
+      "de": "i18n/de.json",
+      "es": "i18n/es.json"
+    },
+    "settings": [
+      {
+        "key": "TRELLO_KEY",
+        "label": "Trello API key",
+        "kind": "secret",
+        "required": true,
+        "help": "On trello.com/power-ups/admin: make a Power-Up (any name, it is only for Zeff), then under API key generate a new key."
+      },
+      {
+        "key": "TRELLO_TOKEN",
+        "label": "Trello token",
+        "kind": "secret",
+        "required": true,
+        "help": "Next to the API key, the link Token makes one: allow it to read and write, so that a card dragged in Zeff moves on Trello too."
+      },
+      {
+        "key": "TRELLO_BOARDS",
+        "label": "Boards to mirror",
+        "kind": "text",
+        "help": "The links of your Trello boards, separated by commas or lines (https://trello.com/b/AbCd1234/my-board). Each becomes a board in Zeff's Workspace, with Trello's lists."
+      }
+    ],
+    "stores": [
+      {
+        "name": "boards",
+        "key": "part",
+        "columns": [
+          { "name": "part", "type": "text" },
+          { "name": "title", "type": "text" },
+          { "name": "url", "type": "text" },
+          { "name": "database", "type": "integer" },
+          { "name": "synced_at", "type": "text" }
+        ]
+      }
+    ]
+  }
+}

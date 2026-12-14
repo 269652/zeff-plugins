@@ -1,0 +1,252 @@
+{
+  "format": 1,
+  "id": "trello-ext",
+  "version": "0.1.0",
+  "name": "Trello",
+  "description": "Trello's page: your key and token, your boards — and their sync, as flows.",
+  "icon": "📋",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Trello",
+      "icon": "📋",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "trello.page",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Sync Trello boards",
+      "icon": "📋",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "flow": {
+        "name": "trello.sync-boards",
+        "title": "Sync Trello boards",
+        "description": "Your Trello boards, mirrored as boards in the Workspace with Trello's lists. Reads only: a card you drag there is moved on Trello by the flow “Move a card on Trello”.",
+        "inputs": [],
+        "nodes": [
+          {
+            "id": "read",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "trello.boards",
+              "event": {}
+            }
+          },
+          {
+            "id": "auth",
+            "kind": "if",
+            "when": "{{ steps.read.authFailed }}",
+            "then": [
+              {
+                "id": "ask",
+                "kind": "action",
+                "action": "login.notice",
+                "input": {
+                  "service": "trello",
+                  "message": "{{ steps.read.message }}",
+                  "url": "https://trello.com/power-ups/admin",
+                  "label": "Trello",
+                  "how": "token"
+                }
+              }
+            ],
+            "else": [
+              {
+                "id": "fine",
+                "kind": "action",
+                "action": "login.notice",
+                "input": {
+                  "service": "trello",
+                  "ok": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "each",
+            "kind": "foreach",
+            "items": "{{ steps.read.boards }}",
+            "as": "b",
+            "max": 20,
+            "nodes": [
+              {
+                "id": "mirror",
+                "kind": "action",
+                "action": "db.mirror",
+                "input": {
+                  "name": "trello-ext.cards",
+                  "part": "{{ b.part }}",
+                  "setup": "{{ b.setup }}",
+                  "key": "key",
+                  "records": "{{ b.records }}",
+                  "columns": {
+                    "list": "{{ b.columns }}"
+                  }
+                }
+              },
+              {
+                "id": "note",
+                "kind": "action",
+                "action": "store.put",
+                "input": {
+                  "store": "trello-ext.boards",
+                  "rows": [
+                    {
+                      "part": "{{ b.part }}",
+                      "title": "{{ b.title }}",
+                      "url": "{{ b.url }}",
+                      "database": "{{ steps.mirror.database }}",
+                      "synced_at": "{{ steps.read.at }}"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "output": {
+          "ok": "{{ steps.read.ok }}",
+          "message": "{{ steps.read.message }}"
+        },
+        "requested": {
+          "web": [
+            "api.trello.com"
+          ],
+          "store": [
+            "trello-ext.boards",
+            "trello-ext.cards"
+          ],
+          "commands": [
+            "login.notice"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          },
+          {
+            "kind": "schedule",
+            "everyMinutes": 10
+          }
+        ],
+        "sync": {
+          "label": "Trello boards",
+          "what": "Your Trello boards, mirrored as boards in the Workspace with Trello's lists."
+        }
+      }
+    },
+    {
+      "id": "i3",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Move a card on Trello",
+      "icon": "📋",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "flow": {
+        "name": "trello.move-card",
+        "title": "Move a card on Trello",
+        "description": "A card you dropped into another list of a mirrored Trello board, moved there on Trello — then the boards mirrored again. Run by your drag only.",
+        "inputs": [
+          {
+            "name": "key",
+            "type": "text"
+          },
+          {
+            "name": "column",
+            "type": "text"
+          },
+          {
+            "name": "from",
+            "type": "text"
+          },
+          {
+            "name": "row",
+            "type": "number"
+          },
+          {
+            "name": "part",
+            "type": "text"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "move",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "trello.move",
+              "event": {
+                "part": "{{ input.part }}",
+                "key": "{{ input.key }}",
+                "column": "{{ input.column }}"
+              }
+            }
+          },
+          {
+            "id": "again",
+            "kind": "call",
+            "flow": "trello.sync-boards",
+            "input": {}
+          }
+        ],
+        "output": {
+          "message": "{{ steps.move.message }}"
+        },
+        "requested": {
+          "web": [
+            "api.trello.com"
+          ],
+          "store": [
+            "trello-ext.cards"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "trello.page",
+        "title": "Trello",
+        "description": "Trello's page: your key and token, your boards mirrored here.",
+        "icon": "📋",
+        "params": [],
+        "template": "<data name=\"s\" lambda=\"trello.status\"/>\n\n<text tone=muted>Your Trello boards as boards here, with Trello's lists in Trello's order: each card with its labels, members, due date, description and a link to it. Drag a card into another list and it moves on Trello too — the only thing Zeff writes there.</text>\n\n<section title=\"1 · Your key and token\">\n  {{#if data.s.credentialsSet}}\n    <text tone=good>A key and a token are set.</text>\n  {{#else}}\n    <text tone=warn>No key and token set yet.</text>\n  {{/if}}\n  <text>On trello.com, make a Power-Up (any name, it is only for Zeff) and generate its API key. Next to the key, the link Token makes a token: allow it to read and write.</text>\n  <text><a href=\"https://trello.com/power-ups/admin\">Open Trello's Power-Ups</a></text>\n  <text>Put both under Plugins → Trello → ⚙️ Settings, with the links of the boards to mirror.</text>\n</section>\n\n<section title=\"2 · Your boards\">\n  {{#each data.s.boards}}\n    <text><a href=\"/workspace/{{ database }}\">{{ title }}</a> · <a href=\"{{ url }}\">Trello</a></text>\n  {{/each}}\n  {{#if data.s.boardsSet}}\n    <muted>Mirrored every 10 minutes, with Trello's lists. Drag a card into another list to move it on Trello.</muted>\n  {{#else}}\n    <muted>None yet: add the links of your boards under Plugins → Trello → ⚙️ Settings → Boards to mirror.</muted>\n  {{/if}}\n  <button run=\"trello.sync-boards\" label=\"Mirror the boards now\" variant=primary done=\"Boards mirrored.\" disabled=\"{{ data.s.credentialsSet && data.s.boardsSet ? 'false' : 'true' }}\"/>\n</section>"
+      }
+    }
+  ]
+}

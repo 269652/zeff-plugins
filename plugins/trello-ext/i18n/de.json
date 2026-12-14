@@ -1,0 +1,17 @@
+{
+  "1 · Your key and token": "1 · Dein Schlüssel und Token",
+  "2 · Your boards": "2 · Deine Boards",
+  "A key and a token are set.": "Ein Schlüssel und ein Token sind eingetragen.",
+  "Boards mirrored.": "Boards gespiegelt.",
+  "Mirror the boards now": "Boards jetzt spiegeln",
+  "Mirrored every 10 minutes, with Trello's lists. Drag a card into another list to move it on Trello.": "Alle 10 Minuten gespiegelt, mit den Listen von Trello. Zieh eine Karte in eine andere Liste, um sie auf Trello zu verschieben.",
+  "Move a card on Trello": "Karte auf Trello verschieben",
+  "No key and token set yet.": "Noch kein Schlüssel und Token eingetragen.",
+  "None yet: add the links of your boards under Plugins → Trello → ⚙️ Settings → Boards to mirror.": "Noch keine: Trag die Links deiner Boards unter Plugins → Trello → ⚙️ Einstellungen → Boards zum Spiegeln ein.",
+  "On trello.com, make a Power-Up (any name, it is only for Zeff) and generate its API key. Next to the key, the link Token makes a token: allow it to read and write.": "Erstelle auf trello.com ein Power-Up (beliebiger Name, es ist nur für Zeff) und erzeuge seinen API-Schlüssel. Neben dem Schlüssel erstellt der Link Token ein Token: Erlaube ihm Lesen und Schreiben.",
+  "Open Trello's Power-Ups": "Power-Ups von Trello öffnen",
+  "Put both under Plugins → Trello → ⚙️ Settings, with the links of the boards to mirror.": "Trag beide unter Plugins → Trello → ⚙️ Einstellungen ein, mit den Links der Boards zum Spiegeln.",
+  "Sync Trello boards": "Trello-Boards syncen",
+  "Trello": "Trello",
+  "Your Trello boards as boards here, with Trello's lists in Trello's order: each card with its labels, members, due date, description and a link to it. Drag a card into another list and it moves on Trello too — the only thing Zeff writes there.": "Deine Trello-Boards als Boards hier, mit den Listen von Trello in ihrer Reihenfolge: jede Karte mit ihren Labels, Mitgliedern, Fälligkeit, Beschreibung und einem Link zu ihr. Zieh eine Karte in eine andere Liste, und sie wandert auch auf Trello — das Einzige, was Zeff dort schreibt."
+}
