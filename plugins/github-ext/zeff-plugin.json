@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "github-ext",
   "name": "GitHub",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
   "author": "Zeff",
   "keywords": [
@@ -42,13 +42,13 @@
         "label": "GitHub token",
         "kind": "secret",
         "required": true,
-        "help": "On github.com: Settings → Developer settings → Personal access tokens. For todos, a fine-grained token that reads Pull requests, Issues and Commit statuses. For project boards, a classic token with repo and read:project — or project, so that a card dragged in Zeff moves on GitHub too."
+        "help": "Easiest on the GitHub page: Create token on GitHub opens the form with the permissions ticked (repo, read:org, project), then paste it there. Or a fine-grained token that reads Pull requests, Issues and Commit statuses (todos only)."
       },
       {
         "key": "GITHUB_BOARDS",
         "label": "Project boards to mirror",
         "kind": "text",
-        "help": "Optional: the links of your GitHub project boards, separated by commas or lines (https://github.com/users/<you>/projects/1, https://github.com/orgs/<org>/projects/3). Each becomes a board in Zeff's Workspace, with GitHub's columns."
+        "help": "Optional: pick your boards on the GitHub page instead. Links here are mirrored too, separated by commas or lines (https://github.com/users/<you>/projects/1, https://github.com/orgs/<org>/projects/3)."
       }
     ],
     "stores": [
@@ -92,6 +92,16 @@
           },
           {
             "name": "synced_at",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "name": "picked",
+        "key": "part",
+        "columns": [
+          {
+            "name": "part",
             "type": "text"
           }
         ]

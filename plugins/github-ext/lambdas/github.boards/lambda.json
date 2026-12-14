@@ -1,11 +1,18 @@
 {
   "name": "github.boards",
   "label": "GitHub: your project boards",
-  "what": "The GitHub project boards named in the plugin's settings, for the flow github.sync-boards: per board its columns (its Status field's options, in GitHub's order) and its cards (an issue's, a pull request's, a draft's: title, column, link, repository, state, assignees) — a mirror's setup and records. Reads only. { ok, authFailed, message, at, boards: [{ part, title, url, setup, records, columns }] }",
+  "what": "The GitHub project boards you picked on the GitHub page (and any linked in the plugin's settings), for the flow github.sync-boards: per board its columns (its Status field's options, in GitHub's order) and its cards (an issue's, a pull request's, a draft's: title, column, link, repository, state, assignees) — a mirror's setup and records. Reads only. { ok, authFailed, message, at, boards: [{ part, title, url, setup, records, columns }] }",
   "kind": "function",
-  "secrets": ["GITHUB_TOKEN", "GITHUB_BOARDS"],
-  "web": ["api.github.com"],
-  "zeff": [],
+  "secrets": [
+    "GITHUB_TOKEN",
+    "GITHUB_BOARDS"
+  ],
+  "web": [
+    "api.github.com"
+  ],
+  "zeff": [
+    "store.query"
+  ],
   "timeoutMs": 90000,
   "memoryMb": 256
 }

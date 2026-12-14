@@ -1,0 +1,15 @@
+{
+  "name": "github.account",
+  "label": "GitHub: who you are signed in as",
+  "what": "For the GitHub page: whether a token is set and GitHub takes it, who it signs you in as (login, name, picture) and what it allows (a classic token's scopes: boards readable, cards movable). One question to GitHub; reads only. { tokenSet, connected, refused, error, login, name, avatar, url, classic, scopes, canBoards, canMove, boardsReadOnly, signedIn }",
+  "kind": "function",
+  "secrets": [
+    "GITHUB_TOKEN"
+  ],
+  "web": [
+    "api.github.com"
+  ],
+  "zeff": [],
+  "timeoutMs": 20000,
+  "memoryMb": 128
+}

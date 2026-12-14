@@ -707,7 +707,7 @@
     {
       "id": "github-ext",
       "name": "GitHub",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
       "keywords": [
         "github",
@@ -737,7 +737,7 @@
           {
             "name": "GitHub",
             "icon": "🐙",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "pages": 1
           }
         ],
@@ -754,21 +754,26 @@
           {
             "name": "github.move-card",
             "title": "Move a card on GitHub"
+          },
+          {
+            "name": "github.choose-board",
+            "title": "Choose a GitHub board"
           }
         ],
         "syncs": [
           "github.sync"
         ],
-        "functions": 4,
+        "functions": 6,
         "stores": [
           "seen",
-          "boards"
+          "boards",
+          "picked"
         ],
         "settings": 2
       },
-      "files": 14,
-      "size": 57161,
-      "hash": "f3d186aa257aa375b4b4414e2f3e1d972230572d66174f37375ad484d444a200",
+      "files": 18,
+      "size": 73114,
+      "hash": "d9ea3306fe5f5894b9b9955452d6bd1b1bc47f549e73fe08854b38067bbf0a97",
       "readme": "What needs you on GitHub, as todos in Zeff: **pull requests waiting for your review**, **issues and pull requests assigned to you**,\n**your pull requests whose checks fail** and **mentions to answer**. Each todo shows the pull request or issue (title, who, its first\nlines, its state) and opens it on GitHub. It is ticked off by itself once the pull request is merged, you reviewed it, its checks pass\nagain or you answered, and taken away when it is no longer yours."
     },
     {
@@ -1451,7 +1456,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.21",
+      "version": "1.0.22",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1473,13 +1478,13 @@
         ]
       },
       "files": 2,
-      "size": 872632,
-      "hash": "3155c2ab065f08a385ca485c53b2374847340093579aec004208c002fcd8dc4f"
+      "size": 872917,
+      "hash": "fd9b8e744b5c6f74ca5288c18bfdaac265f42122578b5fb676bd567418ebdb2a"
     },
     {
       "id": "lang-es",
       "name": "Español",
-      "version": "1.0.21",
+      "version": "1.0.22",
       "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
       "keywords": [
         "spanish",
@@ -1501,8 +1506,8 @@
         ]
       },
       "files": 2,
-      "size": 868502,
-      "hash": "e0b23e22567e0a7807dd3588c23fd56bdd045c99862a125cbd52fe9512b8e008"
+      "size": 868768,
+      "hash": "d83b1dddef0239c5c242123602e4b2a2b8206d97000d57ebc1bc3e20bab7fa9c"
     },
     {
       "id": "learn-ext",

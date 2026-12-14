@@ -1,4 +1,4 @@
-import { AuthError, RateError, boardQuery, boardsOf, graphql, tFor } from "./lib.mjs";
+import { AuthError, RateError, boardQuery, chosenBoards, graphql, tFor } from "./lib.mjs";
 
 /** At most this many cards per board (10 pages of 100). */
 const MAX_CARDS = 1000;
@@ -30,7 +30,7 @@ const setupOf = (title) => ({
 });
 
 /**
- * The project boards you named (GITHUB_BOARDS: their links), each as a mirror of a Workspace board for the flow github.sync-boards: its
+ * The project boards you picked on the GitHub page (and any linked in GITHUB_BOARDS), each as a mirror of a Workspace board for the flow github.sync-boards: its
  * Status field's options in GitHub's order as the columns, each card with its column, link, issue, kind, state and assignees. A card
  * GitHub doesn't let you see (REDACTED) is left out. A board that can't be read is said, the others go on. Reads only.
  */
@@ -39,8 +39,8 @@ export async function handler(event, context) {
   const token = String(context.secrets.GITHUB_TOKEN ?? "").trim();
   const at = new Date().toISOString();
   if (!token) return { ok: false, authFailed: false, message: t("GitHub: no token yet — set it in the GitHub plugin's settings."), at, boards: [] };
-  const named = boardsOf(context.secrets.GITHUB_BOARDS);
-  if (!named.length) return { ok: true, authFailed: false, message: t("No boards named — add their links in the GitHub plugin's settings."), at, boards: [] };
+  const named = await chosenBoards(context.zeff, context.secrets.GITHUB_BOARDS);
+  if (!named.length) return { ok: true, authFailed: false, message: t("No boards picked yet — pick them on the GitHub page."), at, boards: [] };
   const boards = [];
   const failed = [];
   try {

@@ -9711,5 +9711,8 @@
   "The move failed.": "No se pudo mover.",
   "This card isn't on a mirrored board whose cards can be moved.": "Esta tarjeta no está en un tablero reflejado cuyas tarjetas se puedan mover.",
   "{detail} — connect it again on its page (Sign in opens it); the next sync uses it.": "{detail} — vuelve a conectarlo en su página («Iniciar sesión» la abre); la próxima sincronización lo usará.",
-  "{detail} — the token was refused: make a new one (Sign in opens the page) and put it into Zeff in place of the old one; the next sync uses it.": "{detail} — el token fue rechazado: crea uno nuevo («Iniciar sesión» abre la página) y ponlo en Zeff en lugar del anterior; la próxima sincronización lo usará."
+  "{detail} — the token was refused: make a new one (Sign in opens the page) and put it into Zeff in place of the old one; the next sync uses it.": "{detail} — el token fue rechazado: crea uno nuevo («Iniciar sesión» abre la página) y ponlo en Zeff en lugar del anterior; la próxima sincronización lo usará.",
+  "The plugin “{plugin}” has no setting “{key}”.": "El plugin «{plugin}» no tiene el ajuste «{key}».",
+  "Nothing to keep: paste it first.": "Nada que guardar: pégalo primero.",
+  "That is too long for a setting.": "Es demasiado largo para un ajuste."
 }

@@ -1,9 +1,9 @@
 {
   "format": 1,
   "id": "github-ext",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "GitHub",
-  "description": "GitHub's page: your token, what is open, your project boards — and their syncs, as flows.",
+  "description": "GitHub's page: connect with a token in two steps, what needs you, your project boards — and their syncs, as flows.",
   "icon": "🐙",
   "localize": true,
   "items": [
@@ -376,6 +376,102 @@
           }
         ]
       }
+    },
+    {
+      "id": "i5",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Choose a GitHub board",
+      "icon": "🐙",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "flow": {
+        "name": "github.choose-board",
+        "title": "Choose a GitHub board",
+        "description": "A project board picked on the GitHub page (on=true: mirrored from now on, at once) or dropped (on=false: no longer mirrored; its Workspace board stays as it was).",
+        "inputs": [
+          {
+            "name": "part",
+            "type": "text"
+          },
+          {
+            "name": "on",
+            "type": "boolean"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "which",
+            "kind": "if",
+            "when": "{{ input.on }}",
+            "then": [
+              {
+                "id": "keep",
+                "kind": "action",
+                "action": "store.put",
+                "input": {
+                  "store": "github-ext.picked",
+                  "rows": [
+                    {
+                      "part": "{{ input.part }}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mirror",
+                "kind": "call",
+                "flow": "github.sync-boards",
+                "input": {}
+              }
+            ],
+            "else": [
+              {
+                "id": "drop",
+                "kind": "action",
+                "action": "store.delete",
+                "input": {
+                  "store": "github-ext.picked",
+                  "where": {
+                    "part": "{{ input.part }}"
+                  }
+                }
+              },
+              {
+                "id": "forget",
+                "kind": "action",
+                "action": "store.delete",
+                "input": {
+                  "store": "github-ext.boards",
+                  "where": {
+                    "part": "{{ input.part }}"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "output": {
+          "ok": true
+        },
+        "requested": {
+          "store": [
+            "github-ext.picked",
+            "github-ext.boards"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
+      }
     }
   ],
   "blocks": [
@@ -383,10 +479,10 @@
       "def": {
         "name": "github.page",
         "title": "GitHub",
-        "description": "GitHub's page: your token, what is open on GitHub for you, your project boards, and syncing them now.",
+        "description": "GitHub's page: a setup wizard until a token is set, then who you are, what needs you and your project boards (picked from a list).",
         "icon": "🐙",
         "params": [],
-        "template": "<data name=\"s\" lambda=\"github.status\"/>\n\n<text tone=muted>What needs you on GitHub comes in as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, and mentions to answer. Each todo shows the pull request or issue and opens it. It is ticked off by itself once that is merged, closed, reviewed, green again or answered. Your project boards can be mirrored as boards here too. Zeff writes to GitHub only when you drag a card into another column: it never comments, approves or merges.</text>\n\n<section title=\"1 · Your token\">\n  {{#if data.s.tokenSet}}\n    <text tone=good>A token is set.</text>\n  {{#else}}\n    <text tone=warn>No token set yet.</text>\n  {{/if}}\n  <text>Make one on github.com: Settings → Developer settings → Personal access tokens. For todos only, a fine-grained token that may read Pull requests, Issues and Commit statuses is enough. For your project boards, a classic token with the scopes repo and read:project — or project, so that dragging a card here moves it on GitHub.</text>\n  <text><a href=\"https://github.com/settings/tokens\">Make a token on github.com</a></text>\n  <text>Paste it under Plugins → GitHub → ⚙️ Settings.</text>\n</section>\n\n<section title=\"2 · What is open\">\n  <kv min=220>\n    <pair label=\"Waiting for your review\">{{ data.s.review }}</pair>\n    <pair label=\"Assigned to you\">{{ data.s.assigned }}</pair>\n    <pair label=\"Your pull requests with failing checks\">{{ data.s.checks }}</pair>\n    <pair label=\"Mentions to answer\">{{ data.s.mentioned }}</pair>\n  </kv>\n  <muted>As the last sync saw it. It runs every 10 minutes; the todos are on your todo list.</muted>\n  <button run=\"github.sync\" label=\"Sync now\" variant=primary done=\"Synced.\" disabled=\"{{ data.s.tokenSet ? 'false' : 'true' }}\"/>\n</section>\n\n<section title=\"3 · Your project boards\">\n  {{#each data.s.boards}}\n    <text><a href=\"/workspace/{{ database }}\">{{ title }}</a> · <a href=\"{{ url }}\">GitHub</a></text>\n  {{/each}}\n  {{#if data.s.boardsSet}}\n    <muted>Mirrored every 10 minutes, with GitHub's columns. Drag a card into another column to move it on GitHub (the token needs the project scope).</muted>\n  {{#else}}\n    <muted>None yet: add the links of your boards under Plugins → GitHub → ⚙️ Settings → Project boards to mirror.</muted>\n  {{/if}}\n  <button run=\"github.sync-boards\" label=\"Mirror the boards now\" variant=plain done=\"Boards mirrored.\" disabled=\"{{ data.s.boardsSet ? 'false' : 'true' }}\"/>\n</section>\n"
+        "template": "<data name=\"s\" lambda=\"github.status\"/>\n<state name=\"token\" value=\"\"/>\n<state name=\"pick\" value=\"\"/>\n<state name=\"swap\" value=\"\"/>\n<on event=\"connected\" run=\"github.sync\"/>\n{{#if data.s.tokenSet}}\n  <data name=\"a\" lambda=\"github.account\"/>\n  <header title=\"GitHub\" subtitle=\"{{ data.a.signedIn }}\" icon=\"🐙\">\n    {{#if data.a.avatar}}<avatar src=\"{{ data.a.avatar }}\" name=\"{{ data.a.login }}\" size=28/>{{/if}}\n    <button run=\"github.sync\" label=\"Sync now\" variant=primary done=\"Synced.\"/>\n    <menu label=\"⋯\" tip=\"More\">\n      <button action=\"state\" state=\"pick\" value=\"true\" label=\"Choose boards\" icon=\"🗂️\"/>\n      <button action=\"state\" state=\"swap\" value=\"true\" label=\"Replace token\" icon=\"🔑\"/>\n      <button action=\"url\" href=\"https://github.com/pulls\" label=\"Open GitHub\" icon=\"↗\"/>\n      <button do=\"plugin.save-setting\" with=\"plugin=github-ext, key=GITHUB_TOKEN, clear=true\" confirm=\"Disconnect GitHub? Your todos and boards stay; nothing syncs until you connect again.\" label=\"Disconnect\" icon=\"⏏\" variant=danger/>\n    </menu>\n  </header>\n  {{#if data.a.refused}}\n    <callout tone=bad title=\"GitHub refused the token\" icon=\"🔑\">It has expired or was revoked. <button action=\"state\" state=\"swap\" value=\"true\" label=\"Replace token\" variant=primary/></callout>\n  {{/if}}\n  {{#if data.a.error}}<callout tone=warn title=\"GitHub didn't answer\" icon=\"⚠️\">{{ data.a.error }}</callout>{{/if}}\n  <grid cols=4 min=170>\n    <tile label=\"To review\" value=\"{{ data.s.review }}\" icon=\"👀\"/>\n    <tile label=\"Assigned to you\" value=\"{{ data.s.assigned }}\" icon=\"📌\"/>\n    <tile label=\"Failing checks\" value=\"{{ data.s.checks }}\" icon=\"🔴\" tone=\"{{ data.s.checks ? 'bad' : '' }}\"/>\n    <tile label=\"Mentions\" value=\"{{ data.s.mentioned }}\" icon=\"💬\"/>\n  </grid>\n  {{#if data.s.boards}}\n    <section title=\"Project boards\" aside=\"{{ data.s.boards | count }}\">\n      <grid cols=3 min=240>\n        {{#each data.s.boards}}\n          <section card=true title=\"{{ title }}\" sub=\"Synced {{ syncedAt | relative }}\">\n            <row gap=2>\n              <button action=\"url\" href=\"/workspace/{{ database }}\" label=\"Open board\" variant=primary/>\n              <button action=\"url\" href=\"{{ url }}\" label=\"On GitHub\" icon=\"↗\" variant=quiet/>\n            </row>\n          </section>\n        {{/each}}\n      </grid>\n      <row><grow/><button action=\"state\" state=\"pick\" value=\"true\" label=\"Choose boards\" variant=plain/><button run=\"github.sync-boards\" label=\"Mirror now\" variant=plain done=\"Boards mirrored.\"/></row>\n    </section>\n  {{#else}}\n    <section title=\"Pick the project boards to mirror\" card=true sub=\"Each becomes a board in your Workspace with GitHub's columns; drag a card there and it moves on GitHub.\">\n      <data name=\"p\" lambda=\"github.projects\"/>\n      <list source=\"data.p.projects\" spacing=roomy empty=\"No project boards on GitHub yet — make one there, then look again.\">\n      <row wrap=false gap=3>\n        <col fill=true><truncate><b>{{ title }}</b></truncate><small><muted>{{ owner }} · {{ cards }} cards{{#if closed}} · closed{{/if}}</muted></small></col>\n        {{#if chosen}}\n          <pill label=\"Mirrored\" tone=done/>\n          <button run=\"github.choose-board\" with=\"part={{ part }}, on=false\" label=\"Stop\" variant=quiet lock=\"pick\"/>\n        {{#else}}\n          <button run=\"github.choose-board\" with=\"part={{ part }}, on=true\" label=\"Mirror\" variant=plain lock=\"pick\" done=\"Mirrored.\"/>\n        {{/if}}\n      </row>\n    </list>\n    {{#if data.p.message}}<text tone=muted>{{ data.p.message }}</text>{{/if}}\n    </section>\n  {{/if}}\n  {{#if data.a.boardsReadOnly}}\n    <callout tone=info title=\"Boards are read only\" icon=\"🔒\">This token can't move cards. Replace it with one that has the project scope to move cards from Zeff.</callout>\n  {{/if}}\n  <dialog bind=\"pick\" title=\"Project boards\" side=right>\n    <data name=\"p\" lambda=\"github.projects\"/>\n    <list source=\"data.p.projects\" spacing=roomy empty=\"No project boards on GitHub yet — make one there, then look again.\">\n      <row wrap=false gap=3>\n        <col fill=true><truncate><b>{{ title }}</b></truncate><small><muted>{{ owner }} · {{ cards }} cards{{#if closed}} · closed{{/if}}</muted></small></col>\n        {{#if chosen}}\n          <pill label=\"Mirrored\" tone=done/>\n          <button run=\"github.choose-board\" with=\"part={{ part }}, on=false\" label=\"Stop\" variant=quiet lock=\"pick\"/>\n        {{#else}}\n          <button run=\"github.choose-board\" with=\"part={{ part }}, on=true\" label=\"Mirror\" variant=plain lock=\"pick\" done=\"Mirrored.\"/>\n        {{/if}}\n      </row>\n    </list>\n    {{#if data.p.message}}<text tone=muted>{{ data.p.message }}</text>{{/if}}\n  </dialog>\n  <dialog bind=\"swap\" title=\"Replace the GitHub token\">\n    <steps>\n      <step title=\"Make a new token\" state=\"active\"><button action=\"url\" href=\"https://github.com/settings/tokens/new?scopes=repo,read:org,project&description=Zeff\" label=\"Create token on GitHub\" icon=\"↗\" variant=plain/></step>\n      <step title=\"Paste it\" state=\"todo\">\n        <row gap=2 wrap=false>\n          <col fill=true><input bind=\"token\" type=password placeholder=\"ghp_…\"/></col>\n          <button do=\"plugin.save-setting\" with=\"plugin=github-ext, key=GITHUB_TOKEN, value={{ state.token }}\" then=\"token=;swap=\" label=\"Save\" variant=primary disabled=\"{{ not state.token }}\" done=\"Saved.\" emit=\"connected\"/>\n        </row>\n      </step>\n    </steps>\n  </dialog>\n{{#else}}\n  <header title=\"Connect GitHub\" subtitle=\"Reviews, assignments, failing checks and mentions as todos — and your project boards as Zeff boards.\" icon=\"🐙\"/>\n  <steps>\n    <step title=\"Create a token on GitHub\" state=\"active\">\n      <text tone=muted>GitHub opens with the permissions already ticked. Press Generate token at the bottom, then copy it.</text>\n      <button action=\"url\" href=\"https://github.com/settings/tokens/new?scopes=repo,read:org,project&description=Zeff\" label=\"Create token on GitHub\" icon=\"↗\" variant=primary/>\n    </step>\n    <step title=\"Paste it here\" state=\"todo\">\n      <row gap=2 wrap=false>\n        <col fill=true><input bind=\"token\" type=password placeholder=\"ghp_…\"/></col>\n        <button do=\"plugin.save-setting\" with=\"plugin=github-ext, key=GITHUB_TOKEN, value={{ state.token }}\" then=\"token=\" label=\"Connect\" variant=primary disabled=\"{{ not state.token }}\" done=\"Connected.\" emit=\"connected\"/>\n      </row>\n      <text tone=muted>Kept encrypted on this computer. Zeff reads GitHub; it writes only when you move a card on a board.</text>\n    </step>\n    <step title=\"Pick your boards\" state=\"todo\"><text tone=muted>Right after: the project boards to mirror.</text></step>\n  </steps>\n{{/if}}"
       }
     }
   ]

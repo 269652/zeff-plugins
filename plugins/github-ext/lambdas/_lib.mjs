@@ -6,6 +6,8 @@
 export const API = "https://api.github.com";
 export const STORE = "github-ext.seen";
 export const BOARDS_STORE = "github-ext.boards";
+/** The boards you picked on the GitHub page (beside the links in the settings). */
+export const PICKED_STORE = "github-ext.picked";
 /** At most this many results per kind (3 pages of 50): more and that kind is not settled this run (what is missing can't be told). */
 export const MAX_PER_KIND = 150;
 /** At most this many todos that left a list are looked up per run (the rest next run). */
@@ -24,6 +26,10 @@ export const KINDS = {
 
 const STRINGS = {
   de: {
+    "Signed in as @{login}": "Angemeldet als @{login}",
+    "No boards picked yet — pick them on the GitHub page.": "Noch keine Boards gewählt — wähle sie auf der GitHub-Seite.",
+    "GitHub didn't answer ({status}).": "GitHub hat nicht geantwortet ({status}).",
+    "Some boards couldn't be read: {error}": "Einige Boards ließen sich nicht lesen: {error}",
     "Review: {title}": "Prüfen: {title}",
     "Fix the failing checks: {title}": "Fehlgeschlagene Checks beheben: {title}",
     "Answer {who}: {title}": "{who} antworten: {title}",
@@ -32,7 +38,6 @@ const STRINGS = {
     "{review} to review · {assigned} assigned · {checks} with failing checks · {mentioned} mentions to answer": "{review} zu prüfen · {assigned} zugewiesen · {checks} mit fehlgeschlagenen Checks · {mentioned} Erwähnungen zu beantworten",
     "GitHub didn't answer for {kinds} — those todos stay as they are.": "GitHub hat für {kinds} nicht geantwortet – diese Todos bleiben, wie sie sind.",
     "GitHub's rate limit is reached — next run.": "GitHubs Anfragelimit ist erreicht – beim nächsten Lauf weiter.",
-    "No boards named — add their links in the GitHub plugin's settings.": "Keine Boards angegeben – trag ihre Links in den Einstellungen des GitHub-Plugins ein.",
     "{n} boards mirrored.": "{n} Boards gespiegelt.",
     "GitHub couldn't read {boards}: {error}": "GitHub konnte {boards} nicht lesen: {error}",
     "Moved to “{column}” on GitHub.": "Auf GitHub nach „{column}“ verschoben.",
@@ -40,6 +45,10 @@ const STRINGS = {
     "GitHub refused the move: {error}": "GitHub hat das Verschieben abgelehnt: {error}",
   },
   es: {
+    "Signed in as @{login}": "Sesión iniciada como @{login}",
+    "No boards picked yet — pick them on the GitHub page.": "Aún no hay tableros elegidos — elígelos en la página de GitHub.",
+    "GitHub didn't answer ({status}).": "GitHub no respondió ({status}).",
+    "Some boards couldn't be read: {error}": "Algunos tableros no se pudieron leer: {error}",
     "Review: {title}": "Revisar: {title}",
     "Fix the failing checks: {title}": "Corregir las comprobaciones fallidas: {title}",
     "Answer {who}: {title}": "Responder a {who}: {title}",
@@ -48,7 +57,6 @@ const STRINGS = {
     "{review} to review · {assigned} assigned · {checks} with failing checks · {mentioned} mentions to answer": "{review} por revisar · {assigned} asignados · {checks} con comprobaciones fallidas · {mentioned} menciones por responder",
     "GitHub didn't answer for {kinds} — those todos stay as they are.": "GitHub no respondió para {kinds}; esas tareas se quedan como están.",
     "GitHub's rate limit is reached — next run.": "Se alcanzó el límite de peticiones de GitHub; en la próxima ejecución.",
-    "No boards named — add their links in the GitHub plugin's settings.": "No hay tableros; añade sus enlaces en los ajustes del plugin de GitHub.",
     "{n} boards mirrored.": "{n} tableros reflejados.",
     "GitHub couldn't read {boards}: {error}": "GitHub no pudo leer {boards}: {error}",
     "Moved to “{column}” on GitHub.": "Movida a «{column}» en GitHub.",
@@ -72,12 +80,22 @@ export function github(token) {
     if (r.status === 401) throw new AuthError(`GitHub ${r.status}`);
     if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateError(`GitHub ${r.status}`);
     const body = r.status === 204 ? null : await r.json().catch(() => null);
-    return { status: r.status, ok: r.ok, body };
+    return { status: r.status, ok: r.ok, body, scopes: r.headers.get("x-oauth-scopes") };
   };
   return { get };
 }
 
 /** GitHub's GraphQL (project boards live only there): a query, or — github.move only — a mutation. Its data; its first error thrown. */
+/** A GraphQL answer as it is: { data, errors } — what could be read, and what couldn't (an organization that needs SSO …). */
+export async function graphqlAll(token, query, variables = {}) {
+  const r = await fetch(`${API}/graphql`, { method: "POST", headers: { ...headersOf(token), "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+  if (r.status === 401) throw new AuthError(`GitHub ${r.status}`);
+  if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") throw new RateError(`GitHub ${r.status}`);
+  const body = await r.json().catch(() => null);
+  if (!r.ok || !body) throw new Error(`GitHub ${r.status}`);
+  return { data: body.data ?? null, errors: body.errors ?? [] };
+}
+
 export async function graphql(token, query, variables = {}) {
   const r = await fetch(`${API}/graphql`, { method: "POST", headers: { ...headersOf(token), "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
   if (r.status === 401) throw new AuthError(`GitHub ${r.status}`);
@@ -115,6 +133,24 @@ async function allRows(zeff, store) {
 export const seenRows = (zeff) => allRows(zeff, STORE);
 /** The boards mirrored, as the last sync noted them. */
 export const boardRows = (zeff) => allRows(zeff, BOARDS_STORE);
+/** The boards picked on the GitHub page. */
+export const pickedRows = (zeff) => allRows(zeff, PICKED_STORE);
+
+/** A board by its part ("users/<login>/<n>" | "orgs/<login>/<n>"), or null. */
+export function boardOfPart(part) {
+  const m = /^(users|orgs)\/([A-Za-z0-9-]{1,39})\/(\d{1,6})$/.exec(String(part ?? ""));
+  return m ? { part: m[0], owner: m[1] === "orgs" ? "organization" : "user", login: m[2], number: Number(m[3]) } : null;
+}
+
+/** The boards to mirror: the ones picked on the page and the ones linked in the settings, each once. */
+export async function chosenBoards(zeff, linked) {
+  const out = new Map(boardsOf(linked).map((b) => [b.part, b]));
+  for (const r of await pickedRows(zeff)) {
+    const b = boardOfPart(r.part);
+    if (b && !out.has(b.part)) out.set(b.part, b);
+  }
+  return [...out.values()].slice(0, 20);
+}
 
 /**
  * The boards you named (their links: https://github.com/users/<you>/projects/3, …/orgs/<org>/projects/1): each { part "users/<you>/3",

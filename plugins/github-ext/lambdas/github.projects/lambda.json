@@ -1,0 +1,11 @@
+{
+  "name": "github.projects",
+  "label": "GitHub: the project boards you can pick",
+  "what": "For the GitHub page's board picker: your own project boards and your organizations' (open ones first, the most recently changed first), each with its card count and whether it is mirrored. Reads only. { ok, message, projects: [{ part, owner, title, url, cards, closed, updatedAt, chosen }] }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN", "GITHUB_BOARDS"],
+  "web": ["api.github.com"],
+  "zeff": ["store.query"],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

@@ -20,7 +20,7 @@ The **connectors** bring a channel into your todo list; the **apps** help you wo
 | --- | --- | --- |
 | 📒 [**Agenda**](plugins/agenda-ext) | Notes on a timeline, in projects, as in the app Agenda: a date or a range, on the agenda, pinned, done, tags and people; its text is the note's page. | 1.0.0 |
 | 📅 [**Calendar**](plugins/calendar-ext) | One calendar for everything: your own calendars and those of your sources in one page (day, week, month, agenda), appointments made and moved, proposals accepted, todos made from appointments and matched to them. | 0.1.0 |
-| 📄 [**Documents**](plugins/documents-ext) | Your documents: the text read out of text files, Office files, PDFs, pictures and recordings, the AI's todos from them, which documents belong to which todo, your local folders read in by themselves. | 0.2.0 |
+| 📄 [**Documents**](plugins/documents-ext) | Your documents: the text read out of text files, Office files, PDFs, pictures and recordings, the AI's todos from them, which documents belong to which todo, your local folders read in by themselves. | 0.3.0 |
 | 🗂️ [**Explorer**](plugins/explorer-ext) | The files of this computer in the Workspace, like Windows Explorer: drives, folders and files with dates and sizes; import into Documents, watch folders, open text, Markdown, CSV, pictures, PDFs, audio and video — and ed | 0.1.0 |
 | 🎓 [**Learn (external)**](plugins/learn) | Zeff's Learn as an external plugin: courses researched and planned as skill trees, a live teacher in every lesson, exercises, cards, experience, study times, lesson todos. | 1.4.2 |
 | 📰 [**News**](plugins/news-ext) | Your news, gathered for you: the feeds you pick plus a search per interest, everything scored for you, filtered by an agent, tagged, with an overview, stories, discovery, a page and settings of its own, a widget, a Today | 0.3.0 |
@@ -43,7 +43,7 @@ The **connectors** bring a channel into your todo list; the **apps** help you wo
 
 | Plugin | What it does | Version |
 | --- | --- | --- |
-| 🐙 [**GitHub**](plugins/github-ext) | What needs you on GitHub as todos — reviews asked of you, issues and pull requests assigned to you, failing checks, mentions to answer — each ticked off by itself once merged, closed, reviewed, green or answered. Your project boards as Workspace boards with GitHub's columns; drag a card to move it on GitHub. | 0.2.0 |
+| 🐙 [**GitHub**](plugins/github-ext) | What needs you on GitHub as todos — reviews asked of you, issues and pull requests assigned to you, failing checks, mentions to answer — each ticked off by itself once merged, closed, reviewed, green or answered. Your project boards as Workspace boards with GitHub's columns; drag a card to move it on GitHub. | 0.3.0 |
 | 📅 [**Google Calendar**](plugins/google-calendar-ext) | Reads your Google calendars into Zeff's calendars — through Google's API or the automation Chrome, as the Connections page says. | 1.0.0 |
 | ☁️ [**Google Drive**](plugins/google-drive-ext) | Keeps a copy of your documents in your Google Drive — and, if you turn it on, of your backups. | 1.0.0 |
 | 🟡 [**Google Keep**](plugins/keep-ext) | Reads your Google Keep notes into a Workspace database, in the account's automation Chrome (Keep opened in a new tab, what it loads taken over, the tab closed; nothing changes in Keep). | 1.0.0 |
