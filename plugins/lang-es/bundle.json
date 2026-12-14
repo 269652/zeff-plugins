@@ -9703,5 +9703,13 @@
   "None yet — the Lookups plugin brings films, series, books and Wikipedia (Plugins).": "Ninguna aún — el plugin Lookups trae películas, series, libros y Wikipedia (Plugins).",
   "What Zeff knows, two ways: what you should know right now (before a meeting, beside a mail, a ticket or a person), and Confluence's pages as a searchable knowledge graph. Each part is switched on or off by itself.": "Lo que Zeff sabe, de dos maneras: lo que deberías saber ahora mismo (antes de una reunión, junto a un correo, un ticket o una persona) y las páginas de Confluence como un grafo de conocimiento en el que se puede buscar. Cada parte se activa o desactiva por separado.",
   "Connector": "Conector",
-  "Open where it lives": "Abrir en su origen"
+  "Open where it lives": "Abrir en su origen",
+  "Moved to “{column}”.": "Movida a «{column}».",
+  "Moving it …": "Moviéndola …",
+  "That column isn't one of the board's.": "Esa columna no es del tablero.",
+  "The board's move flow “{flow}” isn't there, or may not keep this board.": "El flujo «{flow}» que mueve las tarjetas del tablero no existe o no puede llevar este tablero.",
+  "The move failed.": "No se pudo mover.",
+  "This card isn't on a mirrored board whose cards can be moved.": "Esta tarjeta no está en un tablero reflejado cuyas tarjetas se puedan mover.",
+  "{detail} — connect it again on its page (Sign in opens it); the next sync uses it.": "{detail} — vuelve a conectarlo en su página («Iniciar sesión» la abre); la próxima sincronización lo usará.",
+  "{detail} — the token was refused: make a new one (Sign in opens the page) and put it into Zeff in place of the old one; the next sync uses it.": "{detail} — el token fue rechazado: crea uno nuevo («Iniciar sesión» abre la página) y ponlo en Zeff en lugar del anterior; la próxima sincronización lo usará."
 }

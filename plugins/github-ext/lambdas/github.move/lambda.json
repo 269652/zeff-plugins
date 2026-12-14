@@ -1,0 +1,11 @@
+{
+  "name": "github.move",
+  "label": "GitHub: move a card on a board",
+  "what": "A card of a GitHub project board moved to another column (its Status), as you dropped it on the board Zeff mirrors — the flow github.move-card's one write to GitHub. { part, key, column } → { ok, message }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN"],
+  "web": ["api.github.com"],
+  "zeff": [],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

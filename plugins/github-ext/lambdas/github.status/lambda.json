@@ -1,9 +1,9 @@
 {
   "name": "github.status",
   "label": "GitHub: how it stands",
-  "what": "Whether a token is set, and how many of each kind of todo the last sync saw open on GitHub. Asks GitHub nothing. { tokenSet, review, assigned, checks }",
+  "what": "Whether a token is set, how many of each kind of todo the last sync saw open on GitHub, and the boards mirrored. Asks GitHub nothing. { tokenSet, boardsSet, review, assigned, checks, mentioned, boards: [{ part, title, url, database, syncedAt }] }",
   "kind": "function",
-  "secrets": ["GITHUB_TOKEN"],
+  "secrets": ["GITHUB_TOKEN", "GITHUB_BOARDS"],
   "zeff": ["store.query"],
   "timeoutMs": 15000,
   "memoryMb": 128

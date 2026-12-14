@@ -707,14 +707,18 @@
     {
       "id": "github-ext",
       "name": "GitHub",
-      "version": "0.1.0",
-      "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed or green. Reads only.",
+      "version": "0.2.0",
+      "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
       "keywords": [
         "github",
         "pull requests",
         "reviews",
         "issues",
         "checks",
+        "mentions",
+        "projects",
+        "kanban",
+        "boards",
         "todos",
         "connector"
       ],
@@ -733,7 +737,7 @@
           {
             "name": "GitHub",
             "icon": "🐙",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "pages": 1
           }
         ],
@@ -742,21 +746,30 @@
           {
             "name": "github.sync",
             "title": "Sync GitHub"
+          },
+          {
+            "name": "github.sync-boards",
+            "title": "Sync GitHub boards"
+          },
+          {
+            "name": "github.move-card",
+            "title": "Move a card on GitHub"
           }
         ],
         "syncs": [
           "github.sync"
         ],
-        "functions": 2,
+        "functions": 4,
         "stores": [
-          "seen"
+          "seen",
+          "boards"
         ],
-        "settings": 1
+        "settings": 2
       },
-      "files": 10,
-      "size": 27086,
-      "hash": "aa250fe6e974b08de0efaabb7590a56b70bf1fb09153774d47a80d390a0ce166",
-      "readme": "What needs you on GitHub, as todos in Zeff: **pull requests waiting for your review**, **issues and pull requests assigned to you**,\nand **your pull requests whose checks fail**. Each todo shows the pull request or issue (title, who, its first lines, its state) and\nopens it on GitHub. It is ticked off by itself once the pull request is merged, you reviewed it or its checks pass again, and taken\naway when it is no longer yours. Zeff only reads GitHub: it never comments, approves or merges. Built from Zeff's kit only: a package\n(a page and a flow), two lambdas and one store.\n\n**Setting it up**"
+      "files": 14,
+      "size": 57161,
+      "hash": "f3d186aa257aa375b4b4414e2f3e1d972230572d66174f37375ad484d444a200",
+      "readme": "What needs you on GitHub, as todos in Zeff: **pull requests waiting for your review**, **issues and pull requests assigned to you**,\n**your pull requests whose checks fail** and **mentions to answer**. Each todo shows the pull request or issue (title, who, its first\nlines, its state) and opens it on GitHub. It is ticked off by itself once the pull request is merged, you reviewed it, its checks pass\nagain or you answered, and taken away when it is no longer yours."
     },
     {
       "id": "gitlab-ext",
@@ -1460,8 +1473,8 @@
         ]
       },
       "files": 2,
-      "size": 871540,
-      "hash": "8501277a577d57f09838c919c11c3a33c076521f174692e13dde21bfc1bc3198"
+      "size": 872632,
+      "hash": "3155c2ab065f08a385ca485c53b2374847340093579aec004208c002fcd8dc4f"
     },
     {
       "id": "lang-es",
@@ -1488,8 +1501,8 @@
         ]
       },
       "files": 2,
-      "size": 867428,
-      "hash": "1190e5ee6a2f3f3add3561540ce2044ec5c91265f05dc99203e1d78bbd422375"
+      "size": 868502,
+      "hash": "e0b23e22567e0a7807dd3588c23fd56bdd045c99862a125cbd52fe9512b8e008"
     },
     {
       "id": "learn-ext",

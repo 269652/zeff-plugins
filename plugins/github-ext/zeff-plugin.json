@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "github-ext",
   "name": "GitHub",
-  "version": "0.1.0",
-  "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed or green. Reads only.",
+  "version": "0.2.0",
+  "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
   "author": "Zeff",
   "keywords": [
     "github",
@@ -11,6 +11,10 @@
     "reviews",
     "issues",
     "checks",
+    "mentions",
+    "projects",
+    "kanban",
+    "boards",
     "todos",
     "connector"
   ],
@@ -38,7 +42,13 @@
         "label": "GitHub token",
         "kind": "secret",
         "required": true,
-        "help": "A token that may only read: on github.com, Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate. Repository access: the repositories you want; permissions (read-only): Pull requests, Issues, Commit statuses. Or, with the GitHub CLI: gh auth token."
+        "help": "On github.com: Settings → Developer settings → Personal access tokens. For todos, a fine-grained token that reads Pull requests, Issues and Commit statuses. For project boards, a classic token with repo and read:project — or project, so that a card dragged in Zeff moves on GitHub too."
+      },
+      {
+        "key": "GITHUB_BOARDS",
+        "label": "Project boards to mirror",
+        "kind": "text",
+        "help": "Optional: the links of your GitHub project boards, separated by commas or lines (https://github.com/users/<you>/projects/1, https://github.com/orgs/<org>/projects/3). Each becomes a board in Zeff's Workspace, with GitHub's columns."
       }
     ],
     "stores": [
@@ -56,6 +66,32 @@
           },
           {
             "name": "seen_at",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "name": "boards",
+        "key": "part",
+        "columns": [
+          {
+            "name": "part",
+            "type": "text"
+          },
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "type": "text"
+          },
+          {
+            "name": "database",
+            "type": "integer"
+          },
+          {
+            "name": "synced_at",
             "type": "text"
           }
         ]

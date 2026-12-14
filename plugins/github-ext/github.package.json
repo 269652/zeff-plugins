@@ -1,9 +1,9 @@
 {
   "format": 1,
   "id": "github-ext",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "GitHub",
-  "description": "GitHub's page: your token, what is open — and its sync, as a flow.",
+  "description": "GitHub's page: your token, what is open, your project boards — and their syncs, as flows.",
   "icon": "🐙",
   "localize": true,
   "items": [
@@ -42,11 +42,11 @@
       "flow": {
         "name": "github.sync",
         "title": "Sync GitHub",
-        "description": "Pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail — as todos that settle by themselves. Reads only.",
+        "description": "Pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer — as todos that settle by themselves. Reads only.",
         "inputs": [],
         "nodes": [
           {
-            "id": "pull",
+            "id": "read",
             "kind": "action",
             "action": "lambda.invoke",
             "input": {
@@ -57,7 +57,7 @@
           {
             "id": "auth",
             "kind": "if",
-            "when": "{{ steps.pull.authFailed }}",
+            "when": "{{ steps.read.authFailed }}",
             "then": [
               {
                 "id": "ask",
@@ -65,9 +65,10 @@
                 "action": "login.notice",
                 "input": {
                   "service": "github",
-                  "message": "{{ steps.pull.message }}",
-                  "url": "https://github.com/settings/personal-access-tokens",
-                  "label": "GitHub"
+                  "message": "{{ steps.read.message }}",
+                  "url": "https://github.com/settings/tokens",
+                  "label": "GitHub",
+                  "how": "token"
                 }
               }
             ],
@@ -88,7 +89,7 @@
             "kind": "action",
             "action": "todos.add-by-ref",
             "input": {
-              "items": "{{ steps.pull.open }}"
+              "items": "{{ steps.read.open }}"
             }
           },
           {
@@ -96,7 +97,7 @@
             "kind": "action",
             "action": "todos.settle-by-ref",
             "input": {
-              "items": "{{ steps.pull.gone }}",
+              "items": "{{ steps.read.gone }}",
               "source": "GitHub"
             }
           },
@@ -106,13 +107,13 @@
             "action": "store.put",
             "input": {
               "store": "github-ext.seen",
-              "rows": "{{ steps.pull.keep }}"
+              "rows": "{{ steps.read.keep }}"
             }
           },
           {
             "id": "drops",
             "kind": "foreach",
-            "items": "{{ steps.pull.drop }}",
+            "items": "{{ steps.read.drop }}",
             "as": "d",
             "max": 100,
             "nodes": [
@@ -131,8 +132,8 @@
           }
         ],
         "output": {
-          "ok": "{{ steps.pull.ok }}",
-          "message": "{{ steps.pull.message }}",
+          "ok": "{{ steps.read.ok }}",
+          "message": "{{ steps.read.message }}",
           "added": "{{ steps.add.added }}",
           "done": "{{ steps.settle.done }}",
           "dismissed": "{{ steps.settle.dismissed }}"
@@ -161,8 +162,219 @@
         ],
         "sync": {
           "label": "GitHub",
-          "what": "Pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail — as todos that settle by themselves. Reads only."
+          "what": "Pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer — as todos that settle by themselves. Reads only."
         }
+      }
+    },
+    {
+      "id": "i3",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Sync GitHub boards",
+      "icon": "🐙",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "flow": {
+        "name": "github.sync-boards",
+        "title": "Sync GitHub boards",
+        "description": "Your GitHub project boards, mirrored as boards in the Workspace with GitHub's columns. Reads only: a card you drag there is moved on GitHub by the flow “Move a card on GitHub”.",
+        "inputs": [],
+        "nodes": [
+          {
+            "id": "read",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "github.boards",
+              "event": {}
+            }
+          },
+          {
+            "id": "auth",
+            "kind": "if",
+            "when": "{{ steps.read.authFailed }}",
+            "then": [
+              {
+                "id": "ask",
+                "kind": "action",
+                "action": "login.notice",
+                "input": {
+                  "service": "github",
+                  "message": "{{ steps.read.message }}",
+                  "url": "https://github.com/settings/tokens",
+                  "label": "GitHub",
+                  "how": "token"
+                }
+              }
+            ],
+            "else": [
+              {
+                "id": "fine",
+                "kind": "action",
+                "action": "login.notice",
+                "input": {
+                  "service": "github",
+                  "ok": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "each",
+            "kind": "foreach",
+            "items": "{{ steps.read.boards }}",
+            "as": "b",
+            "max": 20,
+            "nodes": [
+              {
+                "id": "mirror",
+                "kind": "action",
+                "action": "db.mirror",
+                "input": {
+                  "name": "github-ext.projects",
+                  "part": "{{ b.part }}",
+                  "setup": "{{ b.setup }}",
+                  "key": "key",
+                  "records": "{{ b.records }}",
+                  "columns": {
+                    "status": "{{ b.columns }}"
+                  }
+                }
+              },
+              {
+                "id": "note",
+                "kind": "action",
+                "action": "store.put",
+                "input": {
+                  "store": "github-ext.boards",
+                  "rows": [
+                    {
+                      "part": "{{ b.part }}",
+                      "title": "{{ b.title }}",
+                      "url": "{{ b.url }}",
+                      "database": "{{ steps.mirror.database }}",
+                      "synced_at": "{{ steps.read.at }}"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "output": {
+          "ok": "{{ steps.read.ok }}",
+          "message": "{{ steps.read.message }}"
+        },
+        "requested": {
+          "web": [
+            "api.github.com"
+          ],
+          "store": [
+            "github-ext.boards",
+            "github-ext.projects"
+          ],
+          "commands": [
+            "login.notice"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          },
+          {
+            "kind": "schedule",
+            "everyMinutes": 10
+          }
+        ],
+        "sync": {
+          "label": "GitHub boards",
+          "what": "Your GitHub project boards, mirrored as boards in the Workspace with GitHub's columns."
+        }
+      }
+    },
+    {
+      "id": "i4",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Move a card on GitHub",
+      "icon": "🐙",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "flow": {
+        "name": "github.move-card",
+        "title": "Move a card on GitHub",
+        "description": "A card you dropped into another column of a mirrored GitHub board, moved there on GitHub — then the boards mirrored again. Run by your drag only.",
+        "inputs": [
+          {
+            "name": "key",
+            "type": "text"
+          },
+          {
+            "name": "column",
+            "type": "text"
+          },
+          {
+            "name": "from",
+            "type": "text"
+          },
+          {
+            "name": "row",
+            "type": "number"
+          },
+          {
+            "name": "part",
+            "type": "text"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "move",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "github.move",
+              "event": {
+                "part": "{{ input.part }}",
+                "key": "{{ input.key }}",
+                "column": "{{ input.column }}"
+              }
+            }
+          },
+          {
+            "id": "again",
+            "kind": "call",
+            "flow": "github.sync-boards",
+            "input": {}
+          }
+        ],
+        "output": {
+          "message": "{{ steps.move.message }}"
+        },
+        "requested": {
+          "web": [
+            "api.github.com"
+          ],
+          "store": [
+            "github-ext.projects"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          }
+        ]
       }
     }
   ],
@@ -171,10 +383,10 @@
       "def": {
         "name": "github.page",
         "title": "GitHub",
-        "description": "GitHub's page: your token, what is open on GitHub for you, and syncing it now.",
+        "description": "GitHub's page: your token, what is open on GitHub for you, your project boards, and syncing them now.",
         "icon": "🐙",
         "params": [],
-        "template": "<data name=\"s\" lambda=\"github.status\"/>\n\n<text tone=muted>What needs you on GitHub comes in as todos: pull requests waiting for your review, issues and pull requests assigned to you, and your pull requests whose checks fail. Each todo shows the pull request or issue and opens it. It is ticked off by itself once that is merged, closed, reviewed or green again. Zeff only reads GitHub: it never comments, approves or merges.</text>\n\n<section title=\"1 · Your token\">\n  {{#if data.s.tokenSet}}\n    <text tone=good>A token is set.</text>\n  {{#else}}\n    <text tone=warn>No token set yet.</text>\n  {{/if}}\n  <text>Make one that may only read: on github.com, Settings → Developer settings → Personal access tokens → Fine-grained tokens. Repository access: the repositories you want. Permissions, read-only: Pull requests, Issues, Commit statuses.</text>\n  <text><a href=\"https://github.com/settings/personal-access-tokens/new\">Make a token on github.com</a></text>\n  <text>Paste it under Plugins → GitHub → ⚙️ Settings.</text>\n</section>\n\n<section title=\"2 · What is open\">\n  <kv min=220>\n    <pair label=\"Waiting for your review\">{{ data.s.review }}</pair>\n    <pair label=\"Assigned to you\">{{ data.s.assigned }}</pair>\n    <pair label=\"Your pull requests with failing checks\">{{ data.s.checks }}</pair>\n  </kv>\n  <muted>As the last sync saw it. It runs every 10 minutes; the todos are on your todo list.</muted>\n  <button run=\"github.sync\" label=\"Sync now\" variant=primary done=\"Synced.\" disabled=\"{{ data.s.tokenSet ? 'false' : 'true' }}\"/>\n</section>\n"
+        "template": "<data name=\"s\" lambda=\"github.status\"/>\n\n<text tone=muted>What needs you on GitHub comes in as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, and mentions to answer. Each todo shows the pull request or issue and opens it. It is ticked off by itself once that is merged, closed, reviewed, green again or answered. Your project boards can be mirrored as boards here too. Zeff writes to GitHub only when you drag a card into another column: it never comments, approves or merges.</text>\n\n<section title=\"1 · Your token\">\n  {{#if data.s.tokenSet}}\n    <text tone=good>A token is set.</text>\n  {{#else}}\n    <text tone=warn>No token set yet.</text>\n  {{/if}}\n  <text>Make one on github.com: Settings → Developer settings → Personal access tokens. For todos only, a fine-grained token that may read Pull requests, Issues and Commit statuses is enough. For your project boards, a classic token with the scopes repo and read:project — or project, so that dragging a card here moves it on GitHub.</text>\n  <text><a href=\"https://github.com/settings/tokens\">Make a token on github.com</a></text>\n  <text>Paste it under Plugins → GitHub → ⚙️ Settings.</text>\n</section>\n\n<section title=\"2 · What is open\">\n  <kv min=220>\n    <pair label=\"Waiting for your review\">{{ data.s.review }}</pair>\n    <pair label=\"Assigned to you\">{{ data.s.assigned }}</pair>\n    <pair label=\"Your pull requests with failing checks\">{{ data.s.checks }}</pair>\n    <pair label=\"Mentions to answer\">{{ data.s.mentioned }}</pair>\n  </kv>\n  <muted>As the last sync saw it. It runs every 10 minutes; the todos are on your todo list.</muted>\n  <button run=\"github.sync\" label=\"Sync now\" variant=primary done=\"Synced.\" disabled=\"{{ data.s.tokenSet ? 'false' : 'true' }}\"/>\n</section>\n\n<section title=\"3 · Your project boards\">\n  {{#each data.s.boards}}\n    <text><a href=\"/workspace/{{ database }}\">{{ title }}</a> · <a href=\"{{ url }}\">GitHub</a></text>\n  {{/each}}\n  {{#if data.s.boardsSet}}\n    <muted>Mirrored every 10 minutes, with GitHub's columns. Drag a card into another column to move it on GitHub (the token needs the project scope).</muted>\n  {{#else}}\n    <muted>None yet: add the links of your boards under Plugins → GitHub → ⚙️ Settings → Project boards to mirror.</muted>\n  {{/if}}\n  <button run=\"github.sync-boards\" label=\"Mirror the boards now\" variant=plain done=\"Boards mirrored.\" disabled=\"{{ data.s.boardsSet ? 'false' : 'true' }}\"/>\n</section>\n"
       }
     }
   ]
