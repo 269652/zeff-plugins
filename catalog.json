@@ -1456,7 +1456,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.22",
+      "version": "1.0.23",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1478,13 +1478,13 @@
         ]
       },
       "files": 2,
-      "size": 872917,
-      "hash": "fd9b8e744b5c6f74ca5288c18bfdaac265f42122578b5fb676bd567418ebdb2a"
+      "size": 872957,
+      "hash": "989dd8bc8a619507b5b35459dfae06c5d9dcd7a2e1ac694d683e315d4eccff66"
     },
     {
       "id": "lang-es",
       "name": "Español",
-      "version": "1.0.22",
+      "version": "1.0.23",
       "description": "Zeff en español: todos los textos de la interfaz, fechas y números en formato español.",
       "keywords": [
         "spanish",
@@ -1506,8 +1506,8 @@
         ]
       },
       "files": 2,
-      "size": 868768,
-      "hash": "d83b1dddef0239c5c242123602e4b2a2b8206d97000d57ebc1bc3e20bab7fa9c"
+      "size": 868810,
+      "hash": "a8de9bf2f2c13b44c09229eb5ad450476e95672e4ab0cb15636de0abcd5a66a5"
     },
     {
       "id": "learn-ext",

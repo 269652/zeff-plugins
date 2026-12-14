@@ -9714,5 +9714,6 @@
   "{detail} — the token was refused: make a new one (Sign in opens the page) and put it into Zeff in place of the old one; the next sync uses it.": "{detail} — el token fue rechazado: crea uno nuevo («Iniciar sesión» abre la página) y ponlo en Zeff en lugar del anterior; la próxima sincronización lo usará.",
   "The plugin “{plugin}” has no setting “{key}”.": "El plugin «{plugin}» no tiene el ajuste «{key}».",
   "Nothing to keep: paste it first.": "Nada que guardar: pégalo primero.",
-  "That is too long for a setting.": "Es demasiado largo para un ajuste."
+  "That is too long for a setting.": "Es demasiado largo para un ajuste.",
+  "Other calendars": "Otros calendarios"
 }
