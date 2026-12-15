@@ -9701,5 +9701,9 @@
   "It answered, but not as it should.": "Es hat geantwortet, aber nicht wie erwartet.",
   "The keys of the films, books and Google sources are the Lookups plugin's settings:": "Die Schlüssel der Film-, Buch- und Google-Quellen sind Einstellungen des Lookups-Plugins:",
   "None yet — the Lookups plugin brings films, series, books and Wikipedia (Plugins).": "Noch keine — das Lookups-Plugin bringt Filme, Serien, Bücher und Wikipedia (Plugins).",
-  "What Zeff knows, two ways: what you should know right now (before a meeting, beside a mail, a ticket or a person), and Confluence's pages as a searchable knowledge graph. Each part is switched on or off by itself.": "Was Zeff weiß, auf zwei Wegen: was du gerade wissen solltest (vor einem Termin, neben einer Mail, einem Ticket oder einer Person) und die Seiten aus Confluence als durchsuchbarer Wissensgraph. Jeder Teil wird für sich ein- oder ausgeschaltet."
+  "What Zeff knows, two ways: what you should know right now (before a meeting, beside a mail, a ticket or a person), and Confluence's pages as a searchable knowledge graph. Each part is switched on or off by itself.": "Was Zeff weiß, auf zwei Wegen: was du gerade wissen solltest (vor einem Termin, neben einer Mail, einem Ticket oder einer Person) und die Seiten aus Confluence als durchsuchbarer Wissensgraph. Jeder Teil wird für sich ein- oder ausgeschaltet.",
+  "Todos on {key}": "Todos am Ticket {key}",
+  "The agents working on this ticket get the open ones with where they came from.": "Die Agenten, die an diesem Ticket arbeiten, bekommen die offenen samt ihrer Herkunft.",
+  "Closed ({count})": "Erledigt ({count})",
+  "Closed ({shown} of {count})": "Erledigt ({shown} von {count})"
 }
