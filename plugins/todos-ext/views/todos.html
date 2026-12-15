@@ -1,4 +1,4 @@
-<state name="part" value="todos" keep=true/><state name="scope" value="open" keep=true/><state name="showhidden" value=""/><state name="filter" value=""/><state name="limit" value="50"/><state name="chips" value="[]"/><state name="omniq" value=""/><state name="feedfilter" value="all"/><state name="att" value=""/><state name="recapday" value=""/><state name="dueedit" value=""/><state name="dueval" value=""/><state name="newtext" value="" keep=true/><state name="newdue" value=""/><state name="newticket" value=""/><state name="panel" value=""/><state name="quick" value=""/><state name="acts" value=""/><state name="replytext" value=""/><state name="askq" value="" keep=true/><state name="jql" value=""/><state name="aq" value=""/><state name="busy" value=""/><state name="instr" value="" keep=true/><state name="opedit" value=""/><state name="optext" value=""/><state name="noteedit" value=""/><state name="notetext" value=""/><state name="tf_name" value=""/><state name="tf_iban" value=""/><state name="tf_bic" value=""/><state name="tf_amount" value=""/><state name="tf_purpose" value=""/><state name="textedit" value=""/><state name="edittext" value=""/><state name="newnote" value="" keep=true/><state name="mins" value=""/><state name="timenote" value=""/>
+<state name="part" value="todos" keep=true/><state name="scope" value="open" keep=true/><state name="showhidden" value=""/><state name="filter" value=""/><state name="limit" value="50"/><state name="chips" value="[]"/><state name="omniq" value=""/><state name="feedfilter" value="all"/><state name="att" value=""/><state name="recapday" value=""/><state name="dueedit" value=""/><state name="dueval" value=""/><state name="newtext" value="" keep=true/><state name="newdue" value=""/><state name="newticket" value=""/><state name="panel" value=""/><state name="quick" value=""/><state name="acts" value=""/><state name="replytext" value=""/><state name="askq" value="" keep=true/><state name="jql" value=""/><state name="aq" value=""/><state name="busy" value=""/><state name="instr" value="" keep=true/><state name="opedit" value=""/><state name="optext" value=""/><state name="noteedit" value=""/><state name="notetext" value=""/><state name="tf_name" value=""/><state name="tf_iban" value=""/><state name="tf_bic" value=""/><state name="tf_amount" value=""/><state name="tf_purpose" value=""/><state name="textedit" value=""/><state name="edittext" value=""/><state name="ticketedit" value=""/><state name="editticket" value=""/><state name="newnote" value="" keep=true/><state name="mins" value=""/><state name="timenote" value=""/>
 <data name="x" lambda="todos.screen" with="scope={{ state.scope }}, filter={{ state.filter }}, chips={{ state.chips }}, limit={{ state.limit }}, hidden={{ state.showhidden }}" debounce="300" hold="filter,chips,limit" preload="scope=open|done|worker" when="{{ state.part == 'todos' and state.scope != 'activity' }}"/>
 <data name="hits" lambda="todos.hits" with="q={{ state.omniq }}" debounce="150" when="{{ state.omniq }}"/>
 <data name="feed" lambda="todos.feed" with="filter={{ state.feedfilter }}" when="{{ state.part == 'todos' and state.scope == 'activity' }}"/>
@@ -713,7 +713,7 @@
 </row>
 </box>
 {{/each}}
-{{#if state.textedit == data.p.id}}
+{{#if state.textedit == data.p.ref}}
 <col gap=2>
 <input bind="edittext" rows=3 value="{{ data.p.text }}"/>
 <row gap=2>
@@ -724,15 +724,23 @@
 {{#else}}
 <row gap=2 wrap=false align=start>
 <col fill=true><heading level=3><reftext>{{ data.p.text }}</reftext></heading></col>
-{{#if not data.p.closed}}<button action="state" state="textedit" value="{{ data.p.id }}" then="edittext={{ data.p.text }}" label="✎" variant=quiet tip="Change the words"/>{{/if}}
+{{#if not data.p.closed}}<button action="state" state="textedit" value="{{ data.p.ref }}" then="edittext={{ data.p.text }}" label="✎" variant=quiet tip="Change the words"/>{{/if}}
 </row>
 {{/if}}
 <row gap=2 wrap=true align=center>
 <small><muted>{{ data.p.kind }}</muted></small>
 {{#if data.p.ticket}}<small><ref kind=ticket id="{{ data.p.ticket }}" tone=mono>{{ data.p.ticket }}</ref></small>{{/if}}
+{{#if not data.p.closed}}<button action="state" state="ticketedit" value="{{ data.p.ref }}" then="editticket={{ data.p.ticket }}" label="{{ data.p.ticket ? '✎' : '+ Ticket' }}" variant=quiet tip="Put this todo on a ticket"/>{{/if}}
 {{#if data.p.due}}<small><muted>{{ data.p.due }}</muted></small>{{/if}}
 {{#if data.p.waiting}}<small><muted>⏳ Waiting for others</muted></small>{{/if}}
 </row>
+{{#if state.ticketedit == data.p.ref}}
+<row gap=2 wrap=true align=center>
+<input bind="editticket" value="{{ data.p.ticket }}" placeholder="ABC-123" label="Ticket"/>
+<button run="todos-ext.ticket" with="id={{ data.p.id }}, ticket={{ state.editticket }}" then="ticketedit=" done="Saved." emit="todos-changed" label="Save" variant=primary/>
+<button action="state" state="ticketedit" value="" label="Cancel"/>
+</row>
+{{/if}}
 {{#if data.p.note}}<small><muted>{{ data.p.note }}</muted></small>{{#else}}{{#if data.p.source}}<small><muted>{{ data.p.source }}</muted></small>{{/if}}{{/if}}
 <row gap=2 wrap=true>
 {{#if data.p.closed}}<button run="todos-ext.status" with="id={{ data.p.id }}, status=open" into="st" emit="todos-changed" label="Open again"/>{{#else}}
