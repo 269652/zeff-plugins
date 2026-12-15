@@ -9719,5 +9719,13 @@
   "Which line? (1 the first)": "Welche Zeile? (1 ist die erste)",
   "There is no line {n}.": "Es gibt keine Zeile {n}.",
   "Google's and Outlook's calendars can't be deleted here — hide them.": "Die Kalender von Google und Outlook lassen sich hier nicht löschen — blende sie aus.",
-  "Delete the calendar “{name}” with all its events? While its plugin still reads it, it comes back with the next sync.": "Den Kalender „{name}“ mit allen Terminen löschen? Solange sein Plugin ihn noch liest, kommt er mit der nächsten Synchronisierung zurück."
+  "Delete the calendar “{name}” with all its events? While its plugin still reads it, it comes back with the next sync.": "Den Kalender „{name}“ mit allen Terminen löschen? Solange sein Plugin ihn noch liest, kommt er mit der nächsten Synchronisierung zurück.",
+  "Create in Jira": "In Jira anlegen",
+  "Jira doesn't know {ticket} — the board says “{to}”.": "Jira kennt {ticket} nicht – laut Board gehört es nach „{to}“.",
+  "This job has no Jira ticket yet — the board says “{to}”.": "Dieser Auftrag hat noch kein Jira-Ticket – laut Board gehört es nach „{to}“.",
+  "Jira doesn't know {ticket} — the card offers to create it there now.": "Jira kennt {ticket} nicht – die Karte bietet jetzt an, es dort anzulegen.",
+  "The job has no title — give it one, then create its ticket.": "Der Auftrag hat keinen Titel – gib ihm einen, dann leg sein Ticket an.",
+  "Jira answered, but which ticket it made isn't known: {said}": "Jira hat geantwortet, aber welches Ticket es angelegt hat, ist nicht bekannt: {said}",
+  "{ticket} created in Jira.": "{ticket} in Jira angelegt.",
+  "Pick for each column of this board the Jira column (status) the ticket belongs in while the job is there. When the job is further than Jira, the card offers “Move in Jira to …” — or, switched on below, Zeff moves it by itself as the job changes column (only forward). A job with no ticket in Jira offers “Create in Jira” instead — only your click makes one. A column without one: nothing happens in Jira.": "Wähle für jede Spalte dieses Boards die Jira-Spalte (Status), in die das Ticket gehört, solange der Auftrag dort ist. Ist der Auftrag weiter als Jira, bietet die Karte „In Jira nach … schieben“ an – oder, unten eingeschaltet, schiebt Zeff es selbst, sobald der Auftrag die Spalte wechselt (nur vorwärts). Hat ein Auftrag kein Ticket in Jira, bietet die Karte stattdessen „In Jira anlegen“ an – nur dein Klick legt eins an. Spalte ohne Auswahl: in Jira passiert nichts."
 }

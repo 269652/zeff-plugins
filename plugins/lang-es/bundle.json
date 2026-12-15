@@ -9719,5 +9719,13 @@
   "Which line? (1 the first)": "¿Qué línea? (1 es la primera)",
   "There is no line {n}.": "No hay ninguna línea {n}.",
   "Google's and Outlook's calendars can't be deleted here — hide them.": "Los calendarios de Google y Outlook no se pueden borrar aquí — ocúltalos.",
-  "Delete the calendar “{name}” with all its events? While its plugin still reads it, it comes back with the next sync.": "¿Borrar el calendario «{name}» con todas sus citas? Mientras su plugin lo siga leyendo, vuelve con la próxima sincronización."
+  "Delete the calendar “{name}” with all its events? While its plugin still reads it, it comes back with the next sync.": "¿Borrar el calendario «{name}» con todas sus citas? Mientras su plugin lo siga leyendo, vuelve con la próxima sincronización.",
+  "Create in Jira": "Crear en Jira",
+  "Jira doesn't know {ticket} — the board says “{to}”.": "Jira no conoce {ticket}; según el tablero va en «{to}».",
+  "This job has no Jira ticket yet — the board says “{to}”.": "Este encargo aún no tiene ticket en Jira; según el tablero va en «{to}».",
+  "Jira doesn't know {ticket} — the card offers to create it there now.": "Jira no conoce {ticket}; la tarjeta ofrece ahora crearlo allí.",
+  "The job has no title — give it one, then create its ticket.": "El encargo no tiene título; ponle uno y luego crea su ticket.",
+  "Jira answered, but which ticket it made isn't known: {said}": "Jira respondió, pero no se sabe qué ticket creó: {said}",
+  "{ticket} created in Jira.": "{ticket} creado en Jira.",
+  "Pick for each column of this board the Jira column (status) the ticket belongs in while the job is there. When the job is further than Jira, the card offers “Move in Jira to …” — or, switched on below, Zeff moves it by itself as the job changes column (only forward). A job with no ticket in Jira offers “Create in Jira” instead — only your click makes one. A column without one: nothing happens in Jira.": "Elige para cada columna de este tablero la columna de Jira (estado) donde va el ticket mientras el encargo está allí. Si el encargo va más adelantado que Jira, la tarjeta ofrece «Mover en Jira a …», o, activado abajo, Zeff lo mueve solo cuando el encargo cambia de columna (solo hacia delante). Si un encargo no tiene ticket en Jira, la tarjeta ofrece «Crear en Jira»; solo tu clic lo crea. Columna sin elección: nada pasa en Jira."
 }
