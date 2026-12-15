@@ -43,6 +43,7 @@ The **connectors** bring a channel into your todo list; the **apps** help you wo
 
 | Plugin | What it does | Version |
 | --- | --- | --- |
+| 📅 [**Calendar subscriptions**](plugins/ical-ext) | Any calendar in Zeff's calendar through its private iCal link — Google, Outlook, Apple iCloud, Fastmail, Proton, Nextcloud: repeating, moved and cancelled appointments as the service has them, in their time zones. Paste the link on its page; read every 30 minutes, nothing written back. | 0.1.0 |
 | 🐙 [**GitHub**](plugins/github-ext) | What needs you on GitHub as todos — reviews asked of you, issues and pull requests assigned to you, failing checks, mentions to answer — each ticked off by itself once merged, closed, reviewed, green or answered. Your project boards as Workspace boards with GitHub's columns; drag a card to move it on GitHub. | 0.3.0 |
 | 📅 [**Google Calendar**](plugins/google-calendar-ext) | Reads your Google calendars into Zeff's calendars — through Google's API or the automation Chrome, as the Connections page says. | 1.0.0 |
 | ☁️ [**Google Drive**](plugins/google-drive-ext) | Keeps a copy of your documents in your Google Drive — and, if you turn it on, of your backups. | 1.0.0 |

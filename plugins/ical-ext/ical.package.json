@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "id": "ical-ext",
+  "version": "0.1.0",
+  "name": "Calendar subscriptions",
+  "description": "Any calendar in Zeff's calendar through its private iCal link — Google, Outlook, Apple iCloud, Fastmail, Proton, Nextcloud: a page to add and remove them, and a sync that reads them every 30 minutes.",
+  "icon": "📅",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Calendar subscriptions",
+      "icon": "📅",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "ical.page",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Read the calendar subscriptions",
+      "icon": "🔄",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The sync behind the page: each link read, its appointments kept in Zeff's calendar."
+              }
+            ]
+          }
+        ]
+      },
+      "flow": {
+        "name": "ical.sync",
+        "title": "Read the calendar subscriptions",
+        "description": "Each calendar link kept read and its appointments of a month back and half a year ahead kept in Zeff's calendar (events.save) — moved and deleted ones go. A calendar that can't be read keeps what Zeff had of it; one whose link was removed goes (known). Reads only.",
+        "inputs": [],
+        "nodes": [
+          {
+            "id": "read",
+            "kind": "action",
+            "action": "lambda.invoke",
+            "input": {
+              "name": "ical.read",
+              "event": {}
+            }
+          },
+          {
+            "id": "keep",
+            "kind": "action",
+            "action": "events.save",
+            "input": {
+              "source": "ical-ext",
+              "calendars": "{{ steps.read.calendars }}",
+              "events": "{{ steps.read.events }}",
+              "from": "{{ steps.read.from }}",
+              "to": "{{ steps.read.to }}",
+              "known": "{{ steps.read.known }}"
+            }
+          },
+          {
+            "id": "each",
+            "kind": "foreach",
+            "items": "{{ steps.read.feeds }}",
+            "as": "f",
+            "max": 20,
+            "nodes": [
+              {
+                "id": "note",
+                "kind": "action",
+                "action": "store.put",
+                "input": {
+                  "store": "ical-ext.feeds",
+                  "rows": [
+                    "{{ f }}"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "output": {
+          "ok": "{{ steps.read.ok }}",
+          "message": "{{ steps.read.message }}"
+        },
+        "requested": {
+          "sync": [
+            "ical-ext"
+          ],
+          "store": [
+            "ical-ext.feeds"
+          ]
+        },
+        "triggers": [
+          {
+            "kind": "manual"
+          },
+          {
+            "kind": "schedule",
+            "everyMinutes": 30
+          }
+        ],
+        "sync": {
+          "label": "Calendar subscriptions",
+          "what": "The calendars you subscribed to by their iCal link, read into Zeff's calendar."
+        }
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "ical.page",
+        "title": "Calendar subscriptions",
+        "description": "The page of the calendar subscriptions: a short wizard while no calendar link is kept (where to find the link, paste it, Add), then the calendars with what their last read gave, Remove, Add another, Read now.",
+        "icon": "📅",
+        "params": [],
+        "template": "<data name=\"s\" lambda=\"ical.status\"/>\n<state name=\"link\" value=\"\"/>\n<on event=\"added\" run=\"ical.sync\"/>\n{{#if data.s.count}}\n  <header title=\"Calendar subscriptions\" subtitle=\"Read every 30 minutes · read only\" icon=\"📅\">\n    <button run=\"ical.sync\" label=\"Read now\" variant=primary done=\"Read.\"/>\n    <button action=\"url\" href=\"/calendar\" label=\"Open the calendar\" icon=\"↗\" variant=plain/>\n  </header>\n  <list source=\"data.s.feeds\" spacing=roomy>\n    <row wrap=false gap=3>\n      <col fill=true>\n        <truncate><b>{{ name }}</b></truncate>\n        <small><muted>{{ host }}{{#if read}} · {{ events }} appointments{{#else}} · not read yet{{/if}}</muted></small>\n        {{#if error}}<small><text tone=bad>{{ error }}</text></small>{{/if}}\n      </col>\n      <button do=\"plugin.save-setting\" with=\"plugin=ical-ext, key=ICAL_FEEDS, drop={{ n }}\" label=\"Remove\" variant=quiet emit=\"added\" confirm=\"Stop reading this calendar? Its appointments leave Zeff's calendar.\"/>\n    </row>\n  </list>\n  {{#if data.s.full}}\n    <text tone=muted>That's {{ data.s.max }} calendars, the most Zeff reads here — remove one to add another.</text>\n  {{#else}}\n    <section title=\"Add another calendar\" card=true>\n      <row gap=2 wrap=false>\n      <col fill=true><input bind=\"link\" type=password placeholder=\"https://… or webcal://…\"/></col>\n      <button do=\"plugin.save-setting\" with=\"plugin=ical-ext, key=ICAL_FEEDS, add=true, value={{ state.link }}\" then=\"link=\" emit=\"added\" label=\"Add\" variant=plain done=\"Added — reading it now.\"/>\n    </row>\n    </section>\n  {{/if}}\n  <section title=\"Where to find a calendar's private link\">\n    <grid cols=2 min=260>\n      <section card=true title=\"Google Calendar\"><text tone=muted>Settings → your calendar under “Settings for my calendars” → Integrate calendar → Secret address in iCal format.</text></section>\n      <section card=true title=\"Outlook and Microsoft 365\"><text tone=muted>Settings → Calendar → Shared calendars → Publish a calendar: pick it, “Can view all details”, Publish — then copy the ICS link.</text></section>\n      <section card=true title=\"Apple iCloud\"><text tone=muted>The calendar's sharing (on the iPhone, the Mac or iCloud.com) → Public Calendar on → copy the link (webcal://…).</text></section>\n      <section card=true title=\"Fastmail, Proton, Nextcloud and others\"><text tone=muted>In the calendar's settings: sharing or subscribing — the link that ends in .ics or starts with webcal://.</text></section>\n    </grid>\n    <text tone=muted>The link is a key to the calendar: Zeff keeps it sealed and never shows it again.</text>\n  </section>\n{{#else}}\n  <header title=\"Calendar subscriptions\" subtitle=\"Any calendar in Zeff's calendar, through its private iCal link\" icon=\"📅\"/>\n  <steps>\n    <step title=\"Copy the calendar's private iCal link\" state=\"active\">\n      <text>Every calendar service has one: a link that ends in .ics or starts with webcal://. Below is where each keeps it.</text>\n    </step>\n    <step title=\"Paste it here\" state=\"todo\">\n      <row gap=2 wrap=false>\n      <col fill=true><input bind=\"link\" type=password placeholder=\"https://… or webcal://…\"/></col>\n      <button do=\"plugin.save-setting\" with=\"plugin=ical-ext, key=ICAL_FEEDS, add=true, value={{ state.link }}\" then=\"link=\" emit=\"added\" label=\"Add calendar\" variant=primary done=\"Added — reading it now.\"/>\n    </row>\n    </step>\n    <step title=\"See it in your calendar\" state=\"todo\">\n      <text>Its appointments come into Zeff's calendar under Other calendars — repeating ones, moved and cancelled ones as the service has them — and are read again every 30 minutes. Zeff writes nothing back.</text>\n    </step>\n  </steps>\n  <section title=\"Where to find a calendar's private link\">\n    <grid cols=2 min=260>\n      <section card=true title=\"Google Calendar\"><text tone=muted>Settings → your calendar under “Settings for my calendars” → Integrate calendar → Secret address in iCal format.</text></section>\n      <section card=true title=\"Outlook and Microsoft 365\"><text tone=muted>Settings → Calendar → Shared calendars → Publish a calendar: pick it, “Can view all details”, Publish — then copy the ICS link.</text></section>\n      <section card=true title=\"Apple iCloud\"><text tone=muted>The calendar's sharing (on the iPhone, the Mac or iCloud.com) → Public Calendar on → copy the link (webcal://…).</text></section>\n      <section card=true title=\"Fastmail, Proton, Nextcloud and others\"><text tone=muted>In the calendar's settings: sharing or subscribing — the link that ends in .ics or starts with webcal://.</text></section>\n    </grid>\n    <text tone=muted>The link is a key to the calendar: Zeff keeps it sealed and never shows it again.</text>\n  </section>\n{{/if}}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ical.status",
+  "label": "Calendar subscriptions: how they stand",
+  "what": "For the page: each calendar link kept (its line number, its host — never the link) with what the last read gave (its name, how many appointments, an error). Asks no calendar. { feeds: [{ n, id, host, name, events, error, syncedAt, read }], count, full (no room for another), max }",
+  "kind": "function",
+  "secrets": ["ICAL_FEEDS"],
+  "zeff": ["store.query"],
+  "timeoutMs": 15000,
+  "memoryMb": 128
+}

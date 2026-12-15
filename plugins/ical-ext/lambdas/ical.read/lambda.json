@@ -1,0 +1,11 @@
+{
+  "name": "ical.read",
+  "label": "Calendar subscriptions: read the calendars",
+  "what": "Each calendar link of the setting ICAL_FEEDS read (an iCal feed: Google, Outlook, Apple, Fastmail, Proton, Nextcloud …) and its appointments of the days read unfolded — repeating ones each occurrence, a moved one where it went, a cancelled one left out —, as events.save keeps them. Reads only. { ok, message, from, to, calendars: [{ id, name, color }], events: [...], known (the ids of all links kept, also those not read this time), feeds: [{ id, n, host, name, events, error, synced_at }] }",
+  "kind": "function",
+  "secrets": ["ICAL_FEEDS"],
+  "web": ["*"],
+  "zeff": [],
+  "timeoutMs": 90000,
+  "memoryMb": 256
+}

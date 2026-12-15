@@ -9715,5 +9715,9 @@
   "The plugin “{plugin}” has no setting “{key}”.": "El plugin «{plugin}» no tiene el ajuste «{key}».",
   "Nothing to keep: paste it first.": "Nada que guardar: pégalo primero.",
   "That is too long for a setting.": "Es demasiado largo para un ajuste.",
-  "Other calendars": "Otros calendarios"
+  "Other calendars": "Otros calendarios",
+  "Which line? (1 the first)": "¿Qué línea? (1 es la primera)",
+  "There is no line {n}.": "No hay ninguna línea {n}.",
+  "Google's and Outlook's calendars can't be deleted here — hide them.": "Los calendarios de Google y Outlook no se pueden borrar aquí — ocúltalos.",
+  "Delete the calendar “{name}” with all its events? While its plugin still reads it, it comes back with the next sync.": "¿Borrar el calendario «{name}» con todas sus citas? Mientras su plugin lo siga leyendo, vuelve con la próxima sincronización."
 }
