@@ -9709,5 +9709,7 @@
   "That isn't a ticket key (like ABC-123).": "Das ist kein Ticket-Schlüssel (wie ABC-123).",
   "{ref} is on {ticket} now.": "{ref} hängt jetzt an {ticket}.",
   "{ref} is on no ticket now.": "{ref} hängt jetzt an keinem Ticket.",
-  "Put this todo on a ticket": "Dieses Todo einem Ticket zuordnen"
+  "Put this todo on a ticket": "Dieses Todo einem Ticket zuordnen",
+  "A todo's ticket": "Das Ticket eines Todos",
+  "A ticket is written like ABC-123.": "Ein Ticket schreibt man wie ABC-123."
 }
