@@ -11,7 +11,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "work-ext",
   "name": "Code",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The Code tab in the Workspace: your sessions with workers and agents, each conversation live, the questions they ask you, tickets and new sessions. The engine stays Zeff's.",
   "author": "Zeff",
   "apiVersion": 1,

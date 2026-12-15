@@ -5,7 +5,8 @@
   "kind": "function",
   "zeff": [
     "work.settings",
-    "work.admin"
+    "work.admin",
+    "teams.mr-chats"
   ],
   "timeoutMs": 30000,
   "memoryMb": 128

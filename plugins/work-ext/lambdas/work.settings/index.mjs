@@ -2,7 +2,7 @@ import { modeText, tFor } from "./lib.mjs";
 
 /**
  * The Code settings as the screen draws them (views/work-settings.html reads it as data.s): the workers (how many, what they may do, where code work happens, model,
- * house rules), the live Claude sessions, the repos. The kernel's read work.settings does the looking; every choice comes as buttons with the current one marked.
+ * house rules), the live Claude sessions, the repos (with their Teams chat for merge requests, when Teams is there). The kernel's read work.settings does the looking; every choice comes as buttons with the current one marked.
  * event: {}
  */
 export async function handler(_event, context) {
@@ -25,6 +25,10 @@ export async function handler(_event, context) {
   const modeOpts = (now) => modes.map((m) => ({ ...opt(m, modeText(t, m).label, modeText(t, m).hint, now) }));
   const a = d.admin ? await context.zeff.call("work.admin", {}) : null;
   const boardName = new Map(d.choices.boards.map((b) => [b.id, b.name]));
+  // (a repo's Teams chat for its merge requests — only with the Teams plugin: its group chats to pick from)
+  const teams = await context.zeff.call("teams.mr-chats", {}).catch(() => null);
+  const none = t("None — the merge request's assignee");
+  const chatsFor = (now) => [["", none], ...(now && !teams.chats.some((c) => c.id === now.chat) ? [[now.chat, now.name]] : []), ...teams.chats.map((c) => [c.id, c.name])];
   return {
     labels: {
       workers: t("Workers at once"),
@@ -69,6 +73,8 @@ export async function handler(_event, context) {
     reposLine: d.repos.length ? d.repos.map((r) => `${r.name}${r.ok ? "" : ` ${t("(folder missing)")}`}`).join(", ") : t("none yet"),
     repos: d.repos.map((r) => ({
       id: r.id,
+      // (its panels open by this — a state is text, and the view's == doesn't take "1" for 1)
+      ref: String(r.id),
       name: r.name,
       path: r.path,
       ok: r.ok,
@@ -81,6 +87,10 @@ export async function handler(_event, context) {
       systems: r.systems ?? "",
       systemsNote: r.systems ? "" : r.systemsRead ? t("The knowledge names no systems for this repo.") : t("Not read yet — the next Knowledge assignment does it, or read them now."),
       delivery: r.delivery,
+      teams: !!teams,
+      mrChat: teams?.repos[r.id]?.chat ?? "",
+      mrChatName: teams?.repos[r.id]?.name ?? none,
+      chatOptions: teams ? chatsFor(teams.repos[r.id]) : [],
       mr: r.delivery === "mr",
       direct: r.delivery === "direct",
       // (its environments — test, live …: the password is entered on Settings → Secrets, here only whether it is kept)
