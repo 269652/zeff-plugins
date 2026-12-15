@@ -2269,6 +2269,59 @@
       "readme": "Enable this plugin and install its Workspace package. Open **Repair monitor** from the menu.\nRefresh to read the account's current counts. No external service or AI is involved.\n\nRequires a Zeff version with `kit.health.repairs`. The local flow reads kit health but returns only\naggregate measurements to the page. The median starts at the first failure and ends at the first\nsuccessful use after a tracked change. A dash means there is no sample. Recurrence means the same\nproblem returned, not necessarily that the change caused it. Older problems expire."
     },
     {
+      "id": "research-ext",
+      "name": "Research",
+      "version": "0.1.0",
+      "description": "Autonomous research with Claude: a program per question — it explores, finds open problems, states hypotheses precisely, tries to prove or falsify them (computations in a container), keeps every finding and compiles a report. It goes on by itself within a budget of tokens per hour.",
+      "keywords": [
+        "research",
+        "mathematics",
+        "hypotheses",
+        "open problems",
+        "autonomous",
+        "agent",
+        "proofs"
+      ],
+      "category": "ai",
+      "icon": "🔭",
+      "author": "Zeff",
+      "path": "plugins/research-ext",
+      "requires": {
+        "apiVersion": 1
+      },
+      "adds": {
+        "apps": [
+          {
+            "name": "Research",
+            "icon": "🔭",
+            "version": "0.1.0",
+            "pages": 2,
+            "databases": 3
+          }
+        ],
+        "pages": 2,
+        "databases": [
+          "Research programs",
+          "Findings",
+          "Research conversation"
+        ],
+        "flows": [
+          {
+            "name": "research.load",
+            "title": "Load a program"
+          }
+        ],
+        "functions": 7,
+        "chats": [
+          "Research"
+        ]
+      },
+      "files": 12,
+      "size": 58836,
+      "hash": "4141c10fe01ef5aaf7c5a42447e772a037fc28b4b3ef3158cf8ebd23ac02c7e2",
+      "readme": "Claude as an **autonomous researcher**: you give it a question — \"explore the problems that arise from analysing the claimed proof of\n…\", \"create a formal framework for …\" — and it works on it as a **research program**: it surveys the literature, records open problems,\nstates hypotheses precisely, tries to **falsify** them first (computations in a container), proves what it can, and keeps every finding\nwith how it stands. It can go on **by itself**, within a **budget of tokens per hour** you set, and compiles a **report**."
+    },
+    {
       "id": "revolut-ext",
       "name": "Revolut",
       "version": "1.0.0",

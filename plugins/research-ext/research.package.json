@@ -1,0 +1,467 @@
+{
+  "format": 1,
+  "id": "research-ext",
+  "name": "Research",
+  "icon": "🔭",
+  "version": "0.1.0",
+  "description": "Research programs Claude works on by itself: open problems, hypotheses tried to falsify and to prove, results, frameworks, a report — within a budget of tokens per hour.",
+  "plugins": [
+    "notebook"
+  ],
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Research",
+      "icon": "🔭",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Research programs that Claude works on by itself — open them in Research programs."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Research programs",
+      "icon": "🔭",
+      "schema": {
+        "titleName": "Program",
+        "properties": [
+          {
+            "id": "question",
+            "name": "Question",
+            "type": "text"
+          },
+          {
+            "id": "status",
+            "name": "Status",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "Exploring",
+                "color": "blue"
+              },
+              {
+                "id": "o1",
+                "name": "Paused",
+                "color": "gray"
+              },
+              {
+                "id": "o2",
+                "name": "Done",
+                "color": "green"
+              }
+            ]
+          },
+          {
+            "id": "synthesis",
+            "name": "Synthesis",
+            "type": "text"
+          },
+          {
+            "id": "synthesisat",
+            "name": "SynthesisAt",
+            "type": "text"
+          },
+          {
+            "id": "report",
+            "name": "Report",
+            "type": "text"
+          },
+          {
+            "id": "compiled",
+            "name": "Compiled",
+            "type": "text"
+          }
+        ],
+        "views": [
+          {
+            "id": "app",
+            "name": "Research",
+            "type": "app",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": [],
+            "app": "template",
+            "template": "<state name=\"prog\" value=\"\" keep=\"url\"/><state name=\"q\" value=\"\"/><state name=\"n\" value=\"0\"/><state name=\"side\" value=\"findings\"/><state name=\"budget\" value=\"200000\"/>\n<data name=\"ap\" do=\"chat.autopilot\" with=\"chat=research-ext.researcher, key={{ state.prog }}\" when=\"{{ state.prog }}\" every=15/>\n<data name=\"p\" flow=\"research.load\" with=\"program={{ state.prog }}, n={{ state.n }}\" when=\"{{ state.prog }}\" every=\"{{ data.ap.on ? 30 : 0 }}\"/>\n<data name=\"f\" do=\"research-ext.findings\" with=\"program={{ state.prog }}, full=true, n={{ state.n }}\" when=\"{{ state.prog }}\" every=\"{{ data.ap.on ? 30 : 0 }}\"/>\n<panes>\n<pane title=\"Programs\" aside=\"{{ rows | count }}\" width=300>\n<col gap=3>\n<col gap=2>\n<input bind=\"q\" type=\"textarea\" placeholder=\"What should Claude research? A question, a field, a claimed proof to examine …\"/>\n<button do=\"db.insert\" with='{\"database\": \"@research-ext.i2\", \"title\": {{ state.q | truncate(120) | tojson }}, \"values\": {\"Question\": {{ state.q | tojson }}, \"Status\": \"Exploring\"}}' fill=\"prog=id\" then=\"q=\" label=\"Start a program\" variant=primary disabled=\"{{ not state.q }}\"/>\n</col>\n<list source=\"rows | reverse\" empty=\"No programs yet.\">\n<row gap=2 align=center wrap=false><col fill=true><button action=\"state\" state=\"prog\" value=\"{{ id }}\" label=\"{{ title | truncate(80) }}\" variant=\"{{ toNumber(state.prog) == id ? 'primary' : 'quiet' }}\" wide=true/></col><small><muted>{{ Status }}</muted></small></row>\n</list>\n</col>\n</pane>\n<pane title=\"Research\">\n{{#each rows | where('id', state.prog)}}\n<col gap=3>\n<row gap=2 align=center wrap=true><col fill=true><heading level=2>{{ title }}</heading></col>{{ Status | chip }}{{#if Status == 'Exploring'}}<button do=\"db.update\" with=\"row={{ id }}, values.Status=Paused\" label=\"Pause\" variant=quiet/><button do=\"db.update\" with=\"row={{ id }}, values.Status=Done\" label=\"Done\" variant=quiet/>{{#else}}<button do=\"db.update\" with=\"row={{ id }}, values.Status=Exploring\" label=\"Resume\" variant=quiet/>{{/if}}</row>\n{{#if Question != title}}<text tone=muted pre=true>{{ Question }}</text>{{/if}}\n<box title=\"Autonomous research\">\n<col gap=2>\n{{#if data.ap.on}}\n<row gap=2 align=center wrap=true><chip color=\"{{ data.ap.state == 'working' ? 'green' : data.ap.state == 'budget' ? 'yellow' : data.ap.state == 'asking' ? 'orange' : 'gray' }}\">{{ data.ap.state }}</chip><col fill=true><small><muted>{{ data.ap.note }}</muted></small></col><button do=\"chat.autopilot-set\" with=\"chat=research-ext.researcher, key={{ id }}, on=false\" label=\"Stop\" variant=quiet/></row>\n<progress value=\"{{ data.ap.usedLastHour }}\" max=\"{{ data.ap.tokensPerHour }}\" label=\"{{ data.ap.usedLastHour | number }} / {{ data.ap.tokensPerHour | number }} tokens this hour\" tone=\"{{ data.ap.state == 'budget' ? 'warn' : 'good' }}\"/>\n{{#if data.ap.nextAt}}<small><muted>Goes on {{ data.ap.nextAt | relative }}.</muted></small>{{/if}}\n{{#else}}\n<text tone=muted>Claude goes on by itself after each turn — the next step chosen from where the program stands — within a budget of tokens per hour.</text>\n{{#if data.ap.note}}<small><muted>{{ data.ap.note }}</muted></small>{{/if}}\n{{/if}}\n<row gap=2 align=center wrap=true><input bind=\"budget\" type=\"number\" label=\"Tokens per hour\"/><button do=\"chat.autopilot-set\" with=\"chat=research-ext.researcher, key={{ id }}, on=true, tokensPerHour={{ state.budget }}\" label=\"{{ data.ap.on ? 'Set budget' : 'Research autonomously' }}\" variant=\"{{ data.ap.on ? 'quiet' : 'primary' }}\" disabled=\"{{ Status != 'Exploring' }}\"/><grow/><small><muted>{{ data.ap.usedTotal | number }} tokens in all</muted></small></row>\n</col>\n</box>\n<let name=\"turns\" value=\"data.p.conversation.rows | count\"/>\n{{#if turns == 0}}<text tone=muted>Begin it yourself and guide it, or let it research autonomously. Claude surveys the literature, records open problems, states hypotheses, tries to falsify them (with computations in a container) and proves what it can — every finding on the right.</text>{{/if}}\n<timeline source=\"data.p.conversation.rows\" side=\"{{ Kind == 'finding' ? 'center' : Role == 'researcher' ? 'right' : 'left' }}\" dot=\"{{ Role == 'researcher' ? 'zinc' : 'indigo' }}\">\n{{#if Kind == 'finding'}}<badge color=blue>📌 {{ Text }}</badge>{{#else}}<box tone=\"{{ Role == 'researcher' ? 'plain' : 'accent' }}\"><markdown value=\"{{ Text }}\"/></box>{{/if}}\n</timeline>\n{{#if turns > 0}}<let name=\"lastrole\" value=\"data.p.conversation.rows | last | get('Role')\"/>{{#if lastrole != 'researcher'}}<small><muted>💭 The researcher is working …</muted></small>{{/if}}{{/if}}\n<chat chat=\"research-ext.researcher\" key=\"{{ id }}\" title=\"Research: {{ title | truncate(80) }}\" first=\"{{ Question }}\" begin=\"Begin and guide it\" placeholder=\"Steer it: explore …, focus on …, try to prove …\" bump=\"n\"/>\n</col>\n{{/each}}\n{{#if not state.prog}}<empty icon=\"🔭\" title=\"No program open\" text=\"Ask a question on the left, or open a program.\"/>{{/if}}\n</pane>\n<pane title=\"Findings\" aside=\"{{ data.f.count }}\" width=420>\n{{#each rows | where('id', state.prog)}}\n<col gap=3>\n<segmented bind=\"side\" options='[[\"findings\",\"Findings\"],[\"report\",\"Report\"]]'/>\n<switch on=\"{{ state.side }}\">\n<case value=\"findings\">\n{{#if data.f.groups}}\n{{#each data.f.groups}}<section title=\"{{ kind }}\" aside=\"{{ findings | count }}\" collapsible=true>\n<list source=\"findings\">\n<col gap=1>\n<row gap=2 wrap=false><col fill=true><b>{{ title }}</b></col>{{ status | chip }}</row>\n<clamp lines=4><markdown value=\"{{ statement }}\"/></clamp>\n{{#if evidence}}<section title=\"Evidence\" aside=\"{{ confidence }}\" collapsible=true open=false><markdown value=\"{{ evidence }}\"/>{{#if sources}}<text tone=muted pre=true>{{ sources }}</text>{{/if}}</section>{{/if}}\n<small><muted>#{{ id }} · {{ updated }}</muted></small>\n</col>\n</list>\n</section>{{/each}}\n{{#else}}\n<empty icon=\"📌\" title=\"No findings yet\" text=\"Open problems, hypotheses, results, counterexamples and frameworks appear here as the research goes on.\"/>\n{{/if}}\n</case>\n<case value=\"report\">\n<row gap=2 align=center wrap=true><button do=\"research-ext.compile\" with=\"program={{ id }}\" label=\"Compile the report\" variant=primary done=\"Report compiled.\"/><grow/>{{#if Compiled}}<small><muted>{{ Compiled }}</muted></small>{{/if}}</row>\n{{#if Report}}<markdown value=\"{{ Report }}\"/>{{#else}}<empty icon=\"📄\" title=\"No report yet\" text=\"Compile it from the findings — the researcher compiles it too, every few steps.\"/>{{/if}}\n</case>\n</switch>\n</col>\n{{/each}}\n</pane>\n</panes>"
+          },
+          {
+            "id": "all",
+            "name": "All programs",
+            "type": "table",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "i3",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Findings",
+      "icon": "📌",
+      "schema": {
+        "titleName": "Finding",
+        "properties": [
+          {
+            "id": "program",
+            "name": "Program",
+            "type": "text"
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "Open problem",
+                "color": "orange"
+              },
+              {
+                "id": "o1",
+                "name": "Hypothesis",
+                "color": "purple"
+              },
+              {
+                "id": "o2",
+                "name": "Result",
+                "color": "green"
+              },
+              {
+                "id": "o3",
+                "name": "Idea",
+                "color": "yellow"
+              },
+              {
+                "id": "o4",
+                "name": "Definition",
+                "color": "blue"
+              },
+              {
+                "id": "o5",
+                "name": "Framework",
+                "color": "blue"
+              },
+              {
+                "id": "o6",
+                "name": "Experiment",
+                "color": "gray"
+              },
+              {
+                "id": "o7",
+                "name": "Reference",
+                "color": "gray"
+              }
+            ]
+          },
+          {
+            "id": "status",
+            "name": "Status",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "Open",
+                "color": "gray"
+              },
+              {
+                "id": "o1",
+                "name": "Supported",
+                "color": "yellow"
+              },
+              {
+                "id": "o2",
+                "name": "Verified",
+                "color": "green"
+              },
+              {
+                "id": "o3",
+                "name": "Falsified",
+                "color": "red"
+              },
+              {
+                "id": "o4",
+                "name": "Retracted",
+                "color": "gray"
+              }
+            ]
+          },
+          {
+            "id": "statement",
+            "name": "Statement",
+            "type": "text"
+          },
+          {
+            "id": "evidence",
+            "name": "Evidence",
+            "type": "text"
+          },
+          {
+            "id": "sources",
+            "name": "Sources",
+            "type": "text"
+          },
+          {
+            "id": "confidence",
+            "name": "Confidence",
+            "type": "number"
+          },
+          {
+            "id": "builds",
+            "name": "Builds",
+            "type": "text"
+          },
+          {
+            "id": "updated",
+            "name": "Updated",
+            "type": "text"
+          }
+        ],
+        "views": [
+          {
+            "id": "all",
+            "name": "All findings",
+            "type": "table",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "i4",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Research conversation",
+      "icon": "💬",
+      "schema": {
+        "titleName": "Message",
+        "properties": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "text"
+          },
+          {
+            "id": "program",
+            "name": "Program",
+            "type": "text"
+          },
+          {
+            "id": "role",
+            "name": "Role",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "researcher",
+                "color": "blue"
+              },
+              {
+                "id": "o1",
+                "name": "you",
+                "color": "gray"
+              },
+              {
+                "id": "o2",
+                "name": "system",
+                "color": "yellow"
+              }
+            ]
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "message",
+                "color": "gray"
+              },
+              {
+                "id": "o1",
+                "name": "finding",
+                "color": "blue"
+              }
+            ]
+          },
+          {
+            "id": "run",
+            "name": "Run",
+            "type": "number"
+          },
+          {
+            "id": "at",
+            "name": "At",
+            "type": "text"
+          },
+          {
+            "id": "order",
+            "name": "Order",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "id": "all",
+            "name": "All messages",
+            "type": "table",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "i5",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Flows",
+      "icon": "⚙️",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "What the Research app reads from the server. Nothing to do here."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i6",
+      "parent": "i5",
+      "kind": "page",
+      "title": "Load a program",
+      "flow": {
+        "name": "research.load",
+        "title": "Load a program",
+        "inputs": [
+          {
+            "name": "program",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "n",
+            "type": "text"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "action",
+            "action": "db.query",
+            "input": {
+              "database": "@research-ext.i4",
+              "where": {
+                "Program": "{{ input.program }}"
+              },
+              "limit": 600
+            }
+          }
+        ],
+        "output": {
+          "conversation": "{{ steps.c }}"
+        },
+        "requested": {}
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "programs keep their question",
+      "check": "property",
+      "db": "i2",
+      "property": "Question"
+    },
+    {
+      "name": "programs have a status",
+      "check": "property",
+      "db": "i2",
+      "property": "Status",
+      "type": "select"
+    },
+    {
+      "name": "findings belong to a program",
+      "check": "property",
+      "db": "i3",
+      "property": "Program"
+    },
+    {
+      "name": "findings have a kind",
+      "check": "property",
+      "db": "i3",
+      "property": "Kind",
+      "type": "select"
+    },
+    {
+      "name": "findings say how they stand",
+      "check": "property",
+      "db": "i3",
+      "property": "Status",
+      "type": "select"
+    },
+    {
+      "name": "a finding's confidence is a number",
+      "check": "property",
+      "db": "i3",
+      "property": "Confidence",
+      "type": "number"
+    },
+    {
+      "name": "the conversation keeps its text",
+      "check": "property",
+      "db": "i4",
+      "property": "Text"
+    },
+    {
+      "name": "the conversation knows who spoke",
+      "check": "property",
+      "db": "i4",
+      "property": "Role",
+      "type": "select"
+    },
+    {
+      "name": "the Research app holds together",
+      "check": "view",
+      "db": "i2",
+      "view": "Research"
+    }
+  ]
+}

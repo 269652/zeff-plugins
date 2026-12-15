@@ -1,0 +1,253 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "research-ext",
+  "name": "Research",
+  "version": "0.1.0",
+  "description": "Autonomous research with Claude: a program per question — it explores, finds open problems, states hypotheses precisely, tries to prove or falsify them (computations in a container), keeps every finding and compiles a report. It goes on by itself within a budget of tokens per hour.",
+  "author": "Zeff",
+  "keywords": [
+    "research",
+    "mathematics",
+    "hypotheses",
+    "open problems",
+    "autonomous",
+    "agent",
+    "proofs"
+  ],
+  "category": "ai",
+  "icon": "🔭",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "functions": [
+      {
+        "name": "context",
+        "title": "Where a program stands",
+        "description": "What the researcher's rules say about a program: its question, status, synthesis and findings so far.",
+        "runtime": "node",
+        "file": "fn/context.js",
+        "input": {
+          "key": "the program's id"
+        },
+        "needs": [
+          "database:@research-ext.i2",
+          "database:@research-ext.i3"
+        ],
+        "timeoutSeconds": 60
+      },
+      {
+        "name": "record",
+        "title": "Record a finding",
+        "description": "A finding of a program kept — an open problem, a hypothesis, a result, a counterexample, an idea, a definition, a framework, a reference, an experiment — or one changed by its id.",
+        "runtime": "node",
+        "file": "fn/record.js",
+        "input": {
+          "program": "the program's id",
+          "id": "a finding's id, to change it (optional)",
+          "kind": "Open problem | Hypothesis | Result | Counterexample | Idea | Definition | Framework | Reference | Experiment",
+          "title": "a short name",
+          "statement": "the precise statement (Markdown, LaTeX in $…$)",
+          "status": "Open | Supported | Verified | Falsified | Proved | Refuted | Retracted",
+          "evidence": "why: the argument, the computation and its output, the source",
+          "sources": "addresses or references, one per line",
+          "confidence": "0 to 1",
+          "builds": "ids of findings it builds on, comma separated"
+        },
+        "needs": [
+          "database:@research-ext.i2",
+          "database:@research-ext.i3",
+          "write:database:@research-ext.i3"
+        ],
+        "timeoutSeconds": 60
+      },
+      {
+        "name": "findings",
+        "title": "A program's findings",
+        "description": "The findings of a program, newest first and grouped by kind, by kind and status (optional filters), with their statements — and evidence and sources when full.",
+        "runtime": "node",
+        "file": "fn/findings.js",
+        "input": {
+          "program": "the program's id",
+          "kind": "a kind (optional)",
+          "status": "a status (optional)",
+          "full": "true: with evidence and sources"
+        },
+        "needs": [
+          "database:@research-ext.i3"
+        ],
+        "timeoutSeconds": 60
+      },
+      {
+        "name": "program",
+        "title": "Update a program",
+        "description": "A program's synthesis (where the research stands, in a few paragraphs) and its status (Exploring, Paused, Done).",
+        "runtime": "node",
+        "file": "fn/program.js",
+        "input": {
+          "program": "the program's id",
+          "synthesis": "Markdown (optional)",
+          "status": "Exploring | Paused | Done (optional)"
+        },
+        "needs": [
+          "database:@research-ext.i2",
+          "write:database:@research-ext.i2"
+        ],
+        "timeoutSeconds": 60
+      },
+      {
+        "name": "compile",
+        "title": "Compile the report",
+        "description": "A program's report from its synthesis and findings: open problems, hypotheses and how they stand, results, counterexamples, frameworks, ideas, references.",
+        "runtime": "node",
+        "file": "fn/compile.js",
+        "input": {
+          "program": "the program's id"
+        },
+        "needs": [
+          "database:@research-ext.i2",
+          "database:@research-ext.i3",
+          "write:database:@research-ext.i2"
+        ],
+        "timeoutSeconds": 60
+      },
+      {
+        "name": "next",
+        "title": "The autopilot's next message",
+        "description": "What the researcher is told when it goes on by itself: where the program stands and what to do next — or that it is done.",
+        "runtime": "node",
+        "file": "fn/next.js",
+        "input": {
+          "key": "the program's id",
+          "used": "tokens of the last hour",
+          "budget": "tokens per hour"
+        },
+        "needs": [
+          "database:@research-ext.i2",
+          "database:@research-ext.i3"
+        ],
+        "timeoutSeconds": 60
+      },
+      {
+        "name": "compute",
+        "title": "Check by computation",
+        "description": "Runs Python (sympy, mpmath, numpy) in the Notebook's container — a numeric check, a counterexample search, a symbolic simplification. Never on this computer itself.",
+        "runtime": "python",
+        "file": "fn/compute.py",
+        "input": {
+          "code": "Python; print what matters, or set `result`",
+          "purpose": "what it checks (one line)"
+        },
+        "needs": [],
+        "timeoutSeconds": 300
+      }
+    ],
+    "flowActions": [
+      {
+        "name": "compile",
+        "label": "Compile a research report",
+        "summary": "Writes a research program's report from its synthesis and findings.",
+        "group": "research",
+        "function": "compile",
+        "input": [
+          {
+            "name": "program",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "output": "{ program, findings, chars }",
+        "writes": true,
+        "view": "click"
+      },
+      {
+        "name": "findings",
+        "label": "A research program's findings",
+        "summary": "A program's findings, newest first and grouped by kind (open problems, hypotheses, results …), with how they stand.",
+        "group": "research",
+        "function": "findings",
+        "input": [
+          {
+            "name": "program",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "kind",
+            "type": "text"
+          },
+          {
+            "name": "status",
+            "type": "text"
+          },
+          {
+            "name": "full",
+            "type": "text"
+          },
+          {
+            "name": "n",
+            "type": "text",
+            "help": "anything: read again when it changes"
+          }
+        ],
+        "output": "{ program, count, byKind, byStatus, findings, groups: [{ kind, count, findings }] }",
+        "writes": false,
+        "view": "auto"
+      }
+    ],
+    "chats": [
+      {
+        "id": "researcher",
+        "title": "Research",
+        "rules": "researcher.md",
+        "context": "context",
+        "tools": [
+          "web_search",
+          "web_fetch",
+          "workspace_call_function",
+          "workspace_functions"
+        ],
+        "only": true,
+        "conversation": {
+          "database": "@research-ext.i4",
+          "text": "Text",
+          "role": "Role",
+          "key": "Program",
+          "kind": "Kind",
+          "run": "Run",
+          "order": "Order",
+          "at": "At",
+          "roles": {
+            "you": "you",
+            "agent": "researcher",
+            "system": "system"
+          },
+          "watch": [
+            {
+              "function": "record",
+              "kind": "finding",
+              "field": "title"
+            }
+          ]
+        },
+        "autopilot": {
+          "function": "next",
+          "message": "(Autopilot) Go on with the research program: the most promising next step, every result kept with record."
+        }
+      }
+    ],
+    "workspacePackages": [
+      "research.package.json"
+    ],
+    "apps": [
+      {
+        "page": "@research-ext.i2",
+        "label": "Research",
+        "short": "Research",
+        "hint": "Claude explores a question by itself"
+      }
+    ],
+    "locales": {
+      "de": "i18n/de.json"
+    }
+  }
+}
