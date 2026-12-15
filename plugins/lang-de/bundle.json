@@ -9731,5 +9731,9 @@
   "Todos on {key}": "Todos am Ticket {key}",
   "The agents working on this ticket get the open ones with where they came from.": "Die Agenten, die an diesem Ticket arbeiten, bekommen die offenen samt ihrer Herkunft.",
   "Closed ({count})": "Erledigt ({count})",
-  "Closed ({shown} of {count})": "Erledigt ({shown} von {count})"
+  "Closed ({shown} of {count})": "Erledigt ({shown} von {count})",
+  "That isn't a ticket key (like ABC-123).": "Das ist kein Ticket-Schlüssel (wie ABC-123).",
+  "{ref} is on {ticket} now.": "{ref} hängt jetzt an {ticket}.",
+  "{ref} is on no ticket now.": "{ref} hängt jetzt an keinem Ticket.",
+  "Put this todo on a ticket": "Dieses Todo einem Ticket zuordnen"
 }
