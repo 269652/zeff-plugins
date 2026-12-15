@@ -5,6 +5,7 @@
   " or ": " oder ",
   "(a sub-task of {ticket})": "(Unteraufgabe von {ticket})",
   "At most {n} rows at once": "Höchstens {n} Zeilen auf einmal",
+  "Couldn't refresh — shown as it was; trying again.": "Nicht aktualisiert — so, wie es war; Zeff versucht es gleich wieder.",
   "from a document": "aus einem Dokument",
   "From a document — no ticket": "Aus einem Dokument — kein Ticket",
   "From a GitLab comment — no ticket": "Aus einem GitLab-Kommentar — kein Ticket",
