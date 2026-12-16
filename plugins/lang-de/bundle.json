@@ -9748,7 +9748,7 @@
   "The job has no title — give it one, then create its ticket.": "Der Auftrag hat keinen Titel – gib ihm einen, dann leg sein Ticket an.",
   "Jira answered, but which ticket it made isn't known: {said}": "Jira hat geantwortet, aber welches Ticket es angelegt hat, ist nicht bekannt: {said}",
   "{ticket} created in Jira.": "{ticket} in Jira angelegt.",
-  "Pick for each column of this board the Jira column (status) the ticket belongs in while the job is there. When the job is further than Jira, the card offers “Move in Jira to …” — or, switched on below, Zeff moves it by itself as the job changes column (only forward). A job with no ticket in Jira offers “Create in Jira” instead — only your click makes one. A column without one: nothing happens in Jira.": "Wähle für jede Spalte dieses Boards die Jira-Spalte (Status), in die das Ticket gehört, solange der Auftrag dort ist. Ist der Auftrag weiter als Jira, bietet die Karte „In Jira nach … schieben“ an – oder, unten eingeschaltet, schiebt Zeff es selbst, sobald der Auftrag die Spalte wechselt (nur vorwärts). Hat ein Auftrag kein Ticket in Jira, bietet die Karte stattdessen „In Jira anlegen“ an – nur dein Klick legt eins an. Spalte ohne Auswahl: in Jira passiert nichts.",
+  "Pick for each column of this board the Jira column (status) the ticket belongs in while the job is there. When the job is further than Jira, the card offers “Move in Jira to …” — or, switched on below, Zeff moves it by itself as the job changes column (only forward). A job with no ticket in Jira offers “Create in Jira” instead — only your click makes one. A column without one: nothing happens in Jira.": "Wähle für jede Spalte dieses Boards die Jira-Spalte (Status), in die das Ticket gehört, solange der Auftrag dort ist. Ist der Auftrag weiter als Jira, bietet die Karte „In Jira nach … schieben“ an – oder, unten eingeschaltet, schiebt Zeff es selbst, sobald der Auftrag die Spalte wechselt (nur vorwärts). Hat ein Auftrag kein Ticket in Jira, bietet die Karte stattdessen „In Jira anlegen“ an – nur dein Klick legt eins an. Spalte ohne Auswahl: in Jira passiert nichts.",
   "Todos on {key}": "Todos am Ticket {key}",
   "The agents working on this ticket get the open ones with where they came from.": "Die Agenten, die an diesem Ticket arbeiten, bekommen die offenen samt ihrer Herkunft.",
   "Closed ({count})": "Erledigt ({count})",
@@ -9837,5 +9837,15 @@
   "Connected to GitLab as {user} — through its API from now on.": "Mit GitLab verbunden als {user} — ab jetzt über die API.",
   "That offer isn't there any more.": "Dieses Angebot gibt es nicht mehr.",
   "Nothing left to do — it's done already.": "Nichts mehr zu tun — das ist schon erledigt.",
-  "It stays away — you can still do it where it is set up": "Es bleibt weg — du kannst es weiterhin dort erledigen, wo es eingerichtet wird"
+  "It stays away — you can still do it where it is set up": "Es bleibt weg — du kannst es weiterhin dort erledigen, wo es eingerichtet wird",
+  "“{text}” isn't a GitLab project (group/project, or a link into it).": "„{text}“ ist kein GitLab-Projekt (Gruppe/Projekt oder ein Link hinein).",
+  "{project} is not followed any more.": "{project} wird nicht mehr verfolgt.",
+  "{project} is followed — its open merge requests come in a moment (Team).": "{project} wird verfolgt — seine offenen Merge Requests kommen gleich (Team).",
+  "Follow a project's merge requests — group/project": "Merge Requests eines Projekts verfolgen — Gruppe/Projekt",
+  "Follow": "Verfolgen",
+  "Unfollow": "Nicht mehr verfolgen",
+  "Its open merge requests show in the Team tab — also when Zeff has no repo of the project": "Seine offenen Merge Requests erscheinen im Tab Team — auch wenn Zeff kein Repo des Projekts hat",
+  "Team: the open merge requests of": "Team: die offenen Merge Requests von",
+  "The driver “{name}” has no tool “{tool}”: your saved copy of it in the Studio (Lambdas) is older than the plugin's — reset it there to the plugin's.": "Dem Treiber „{name}“ fehlt das Werkzeug „{tool}“: Deine gespeicherte Kopie im Studio (Lambdas) ist älter als die des Plugins — setze sie dort auf die des Plugins zurück.",
+  "The driver “{name}” has no tool “{tool}”: the plugin installed here is older — update it under Plugins.": "Dem Treiber „{name}“ fehlt das Werkzeug „{tool}“: Das hier installierte Plugin ist älter — aktualisiere es unter Plugins."
 }
