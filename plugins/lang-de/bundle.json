@@ -9828,5 +9828,6 @@
   "Merged — updating …": "Gemergt — wird aktualisiert …",
   "From T-{id}: {text}": "Aus T-{id}: {text}",
   "That merge isn't on an open todo (any more).": "Dieser Merge gehört zu keinem offenen Todo (mehr).",
-  "That todo isn't on this ticket.": "Dieses Todo gehört nicht zu diesem Ticket."
+  "That todo isn't on this ticket.": "Dieses Todo gehört nicht zu diesem Ticket.",
+  "{n} updates started": "{n} Updates gestartet"
 }
