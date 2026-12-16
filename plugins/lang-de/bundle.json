@@ -9834,5 +9834,8 @@
   "The GitLab plugin can't make tokens yet — update it (Plugins), then try again.": "Das GitLab-Plugin kann noch keine Tokens erstellen — aktualisiere es (Plugins) und versuche es dann erneut.",
   "GitLab didn't give a token.": "GitLab hat kein Token geliefert.",
   "The GitLab token was made, but GitLab doesn't take it: {why}": "Das GitLab-Token wurde erstellt, aber GitLab nimmt es nicht an: {why}",
-  "Connected to GitLab as {user} — through its API from now on.": "Mit GitLab verbunden als {user} — ab jetzt über die API."
+  "Connected to GitLab as {user} — through its API from now on.": "Mit GitLab verbunden als {user} — ab jetzt über die API.",
+  "That offer isn't there any more.": "Dieses Angebot gibt es nicht mehr.",
+  "Nothing left to do — it's done already.": "Nichts mehr zu tun — das ist schon erledigt.",
+  "It stays away — you can still do it where it is set up": "Es bleibt weg — du kannst es weiterhin dort erledigen, wo es eingerichtet wird"
 }
