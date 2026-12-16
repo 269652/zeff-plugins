@@ -5,7 +5,7 @@
  * your branches for Zeff, deterministically (no LLM). It ATTACHES to the automation Chrome (the
  * one Chrono/Punch/Teams use; default http://127.0.0.1:9222, override with GITLAB_CDP_ENDPOINT)
  * and calls GitLab's API from a GitLab tab there, with the session Chrome has (no token or
- * password is touched). Reading is GET only; the one write is gitlab_reply, on your click.
+ * password is touched) — in the open GitLab tab over its own socket when there is one (milliseconds, no lock), else the long way. Reading is GET only; the one write is gitlab_reply, on your click.
  *
  * Tools:
  *   gitlab_items {baseUrl, sinceIso, days, openIfMissing} -> JSON { user, items }: merge requests
@@ -28,6 +28,7 @@
  *     reused). dryRun: check project and branches, create nothing.
  */
 import { connectToChrome, ChromeConnectError, withTabLock } from "zeff:chrome";
+import * as kit from "zeff:chrome";
 import { deployState } from "./deploy-state.mjs";
 
 const CDP = process.env.GITLAB_CDP_ENDPOINT || process.env.CHRONO_CDP_ENDPOINT || "http://127.0.0.1:9222";
@@ -260,16 +261,10 @@ async function mrViaApi({ project, iid }) {
 async function gitlabMr({ baseUrl, project, iid } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project || !Number(iid)) throw new Error("project and iid are needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(mrViaApi, { project, iid: Number(iid) });
-    if (r.signin || isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, mrViaApi, { project, iid: Number(iid) }, { tool: "gitlab_mr" });
+  if (r.signin || isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /**
@@ -339,20 +334,27 @@ async function gitlabReply({ baseUrl, noteUrl, body, dryRun = false } = {}) {
   if (!String(body || "").trim()) throw new Error("Nothing to post (the draft is empty).");
   const [, origin, project, iid, noteId] = m;
   if (originOf(base) !== origin) throw new Error(`The comment isn't on ${base}.`);
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(replyViaApi, { project: decodeURIComponent(project), iid, noteId, body, dryRun: !!dryRun });
-    if (r.error) throw new Error(r.error);
-    if (!r.apiFailed) return JSON.stringify({ ...r, url: noteUrl });
-    if (dryRun) throw new Error(r.apiFailed);
-    debug(`API reply failed (${r.apiFailed}) — through the page`);
-    if (isSignIn(page.url())) throw new Error(signIn);
-    const p = await replyViaPage(page, noteUrl, noteId, body);
-    return JSON.stringify({ ...p, url: noteUrl, apiFailed: r.apiFailed });
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, replyViaApi, { project: decodeURIComponent(project), iid, noteId, body, dryRun: !!dryRun }, { tool: "gitlab_reply" });
+  if (r.error) throw new Error(r.error);
+  if (!r.apiFailed) return JSON.stringify({ ...r, url: noteUrl });
+  if (dryRun) throw new Error(r.apiFailed);
+  debug(`API reply failed (${r.apiFailed}) — through the page`);
+  if (isSignIn(url)) throw new Error(signIn);
+  // Through the page: it goes to the comment and clicks — one at a time, in a tab of its own (the GitLab tab stays where it is:
+  // what runs in it meanwhile, a sync, isn't cut off).
+  return withTabLock("GitLab", "gitlab_reply", async () => {
+    const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
+    let page = null;
+    try {
+      const { page: home } = await gitlabPage(browser, base, true);
+      page = await home.context().newPage();
+      const p = await replyViaPage(page, noteUrl, noteId, body);
+      return JSON.stringify({ ...p, url: noteUrl, apiFailed: r.apiFailed });
+    } finally {
+      await page?.close().catch(() => {});
+      await browser.close().catch(() => {});
+    }
+  }, debug);
 }
 
 /** Runs IN a GitLab tab: merge an open merge request through the API. */
@@ -380,31 +382,19 @@ async function mergeViaApi({ project, iid, dryRun }) {
 async function gitlabDeployState({ baseUrl, project, branches = [], ticket = "", env = "", iid = 0 } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project) throw new Error("project is needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(deployState, { project, branches, ticket, env, iid: Number(iid) || 0 });
-    if (isSignIn(page.url()) || r.error === "signin") throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, deployState, { project, branches, ticket, env, iid: Number(iid) || 0 }, { tool: "gitlab_deploy_state" });
+  if (isSignIn(url) || r.error === "signin") throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 async function gitlabMergeMr({ baseUrl, project, iid, dryRun = false } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project || !Number(iid)) throw new Error("project and iid are needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(mergeViaApi, { project, iid: Number(iid), dryRun: !!dryRun });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, mergeViaApi, { project, iid: Number(iid), dryRun: !!dryRun }, { tool: "gitlab_merge_mr" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /** Runs IN a GitLab tab: a merge request closed through the API (a comment first, when given). */
@@ -435,16 +425,10 @@ async function closeViaApi({ project, iid, comment, dryRun }) {
 async function gitlabCloseMr({ baseUrl, project, iid, comment = "", dryRun = false } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project || !Number(iid)) throw new Error("project and iid are needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(closeViaApi, { project, iid: Number(iid), comment: String(comment || "").trim(), dryRun: !!dryRun });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, closeViaApi, { project, iid: Number(iid), comment: String(comment || "").trim(), dryRun: !!dryRun }, { tool: "gitlab_close_mr" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /** Runs IN a GitLab tab: a new comment on a merge request through the API — its pictures (base64) uploaded to the project first. */
@@ -488,17 +472,11 @@ async function commentViaApi({ project, iid, body, dryRun, files = [] }) {
 async function gitlabComment({ baseUrl, project, iid, body, files = [], dryRun = false } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project || !Number(iid) || !String(body || "").trim()) throw new Error("project, iid and body are needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const pictures = (Array.isArray(files) ? files : []).filter((f) => f && typeof f.name === "string" && typeof f.data === "string").slice(0, 12);
-    const r = await page.evaluate(commentViaApi, { project, iid: Number(iid), body, dryRun: !!dryRun, files: pictures });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const pictures = (Array.isArray(files) ? files : []).filter((f) => f && typeof f.name === "string" && typeof f.data === "string").slice(0, 12);
+  const { r, url, signIn } = await inGitlab(base, commentViaApi, { project, iid: Number(iid), body, dryRun: !!dryRun, files: pictures }, { tool: "gitlab_comment" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /** Runs IN a GitLab tab: a merge request's possible assignees and who has it — with userId: assigned to them. */
@@ -536,16 +514,10 @@ async function assignViaApi({ project, iid, userId }) {
 async function gitlabAssignMr({ baseUrl, project, iid, userId = 0 } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project || !Number(iid)) throw new Error("project and iid are needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(assignViaApi, { project, iid: Number(iid), userId: Number(userId) || 0 });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, assignViaApi, { project, iid: Number(iid), userId: Number(userId) || 0 }, { tool: "gitlab_assign_mr" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /** Runs IN a GitLab tab: the projects you are a member of, most recently active first — by name with `search`. Read only. */
@@ -575,16 +547,10 @@ async function projectsViaApi({ search }) {
 
 async function gitlabProjects({ baseUrl, search = "" } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(projectsViaApi, { search: String(search || "").trim().slice(0, 100) });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, projectsViaApi, { search: String(search || "").trim().slice(0, 100) }, { tool: "gitlab_projects" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /** Runs IN a GitLab tab: a comment's thread resolved (or opened again) through the API. */
@@ -621,16 +587,10 @@ async function gitlabResolve({ baseUrl, noteUrl, resolved = true, dryRun = false
   if (!m) throw new Error("noteUrl must be a merge request comment's link (…/-/merge_requests/<n>#note_<id>).");
   const [, origin, project, iid, noteId] = m;
   if (originOf(base) !== origin) throw new Error(`The comment isn't on ${base}.`);
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(resolveViaApi, { project: decodeURIComponent(project), iid, noteId, resolved: !!resolved, dryRun: !!dryRun });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, url, signIn } = await inGitlab(base, resolveViaApi, { project: decodeURIComponent(project), iid, noteId, resolved: !!resolved, dryRun: !!dryRun }, { tool: "gitlab_resolve" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
 }
 
 /** Runs IN a GitLab tab: a merge request through the API (or the open one the branch has). */
@@ -669,16 +629,46 @@ async function openMrViaApi({ project, sourceBranch, targetBranch, title, descri
 async function gitlabOpenMr({ baseUrl, project, sourceBranch, targetBranch, title, description = "", dryRun = false } = {}) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!project || !sourceBranch || !targetBranch || !String(title || "").trim()) throw new Error("project, sourceBranch, targetBranch and title are needed.");
-  const browser = await connectToChrome(CDP, { launchUrls: [`${base}/`] });
+  const { r, url, signIn } = await inGitlab(base, openMrViaApi, { project, sourceBranch, targetBranch, title, description, dryRun: !!dryRun }, { tool: "gitlab_open_mr" });
+  if (isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  return JSON.stringify(r);
+}
+
+/** What to do when GitLab wants a sign-in. */
+const signInSaid = (base, opened) => {
+  let host = base;
   try {
-    const { page, signIn } = await gitlabPage(browser, base, true);
-    const r = await page.evaluate(openMrViaApi, { project, sourceBranch, targetBranch, title, description, dryRun: !!dryRun });
-    if (isSignIn(page.url())) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
+    host = new URL(base).host;
+  } catch {
+    // (said with the address as given)
   }
+  return `Sign in to ${host} in the automation Chrome${opened ? " (a tab is open there)" : ""}, then sync again.`;
+};
+
+/**
+ * fn(arg) run in a GitLab tab — GitLab's API called as you, with the tab's session. The open GitLab tab first, over its own socket
+ * (Zeff's evaluateInTab): nothing else in Chrome is attached, woken or touched, and nothing waits for another GitLab run (the sync) —
+ * milliseconds. None open, or an older Zeff: the long way, one run at a time — Chrome attached (started when `launch`), a GitLab tab
+ * opened when `open`. Answers { r: what fn answered, url: where the tab is, signIn: what to say when it wants a sign-in }.
+ */
+async function inGitlab(base, fn, arg, { open = true, launch = open, tool = "gitlab" } = {}) {
+  const signIn = signInSaid(base, open);
+  const quick = typeof kit.evaluateInTab === "function" ? await kit.evaluateInTab(CDP, { origin: originOf(base), skip: isSignIn }, fn, arg) : null;
+  if (quick) {
+    debug(`${tool}: in the open GitLab tab`);
+    return { r: quick.value ?? {}, url: quick.url, signIn };
+  }
+  return withTabLock("GitLab", tool, async () => {
+    const browser = await connectToChrome(CDP, { launchUrls: launch ? [`${base}/`] : [] });
+    try {
+      const { page } = await gitlabPage(browser, base, open);
+      const r = await page.evaluate(fn, arg);
+      return { r: r ?? {}, url: page.url(), signIn };
+    } finally {
+      await browser.close().catch(() => {});
+    }
+  }, debug);
 }
 
 /** A tab on GitLab (not on its sign-in page), opening one when asked and there is none. */
@@ -687,7 +677,7 @@ async function gitlabPage(browser, base, openIfMissing) {
   if (!context) throw new ChromeConnectError("The automation Chrome has no window open.");
   const origin = originOf(base);
   const host = new URL(base).host;
-  const signIn = `Sign in to ${host} in the automation Chrome${openIfMissing ? " (a tab is open there)" : ""}, then sync again.`;
+  const signIn = signInSaid(base, openIfMissing);
   const onSite = context.pages().filter((p) => originOf(p.url()) === origin);
   let page = onSite.find((p) => !isSignIn(p.url()));
   if (!page && onSite.length) throw new Error(signIn);
@@ -709,17 +699,11 @@ async function gitlabItems({ baseUrl, sinceIso, days = 90, openIfMissing = false
   const d = Math.max(1, Math.min(3650, Number(days) || 90));
   const fallback = new Date(Date.now() - d * 864e5).toISOString();
   const since = sinceIso && !Number.isNaN(Date.parse(sinceIso)) ? new Date(sinceIso).toISOString() : fallback;
-  const browser = await connectToChrome(CDP, { launchUrls: launch ? [`${base}/`] : [] });
-  try {
-    const { page, signIn } = await gitlabPage(browser, base, !!openIfMissing);
-    const r = await page.evaluate(readGitlab, { sinceIso: since, branchSinceIso: fallback, teamProjects: Array.isArray(teamProjects) ? teamProjects.map(String) : [] });
-    if (r.signin) throw new Error(signIn);
-    if (r.error) throw new Error(r.error);
-    debug(`${r.items.length} items in ${r.requests} requests`);
-    return JSON.stringify(r);
-  } finally {
-    await browser.close().catch(() => {});
-  }
+  const { r, signIn } = await inGitlab(base, readGitlab, { sinceIso: since, branchSinceIso: fallback, teamProjects: Array.isArray(teamProjects) ? teamProjects.map(String) : [] }, { open: !!openIfMissing, launch: !!launch, tool: "gitlab_items" });
+  if (r.signin) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  debug(`${r.items.length} items in ${r.requests} requests`);
+  return JSON.stringify(r);
 }
 
 // ---------------------------------------------------------------------------
@@ -871,16 +855,16 @@ serveMcp({
   tools: TOOLS,
   log,
   handlers: {
-    gitlab_items: (args) => withTabLock("GitLab", "gitlab_items", () => gitlabItems(args), debug),
-    gitlab_reply: (args) => withTabLock("GitLab", "gitlab_reply", () => gitlabReply(args), debug),
-    gitlab_deploy_state: (args) => withTabLock("GitLab", "gitlab_deploy_state", () => gitlabDeployState(args), debug),
-    gitlab_merge_mr: (args) => withTabLock("GitLab", "gitlab_merge_mr", () => gitlabMergeMr(args), debug),
-    gitlab_close_mr: (args) => withTabLock("GitLab", "gitlab_close_mr", () => gitlabCloseMr(args), debug),
-    gitlab_comment: (args) => withTabLock("GitLab", "gitlab_comment", () => gitlabComment(args), debug),
-    gitlab_mr: (args) => withTabLock("GitLab", "gitlab_mr", () => gitlabMr(args), debug),
-    gitlab_assign_mr: (args) => withTabLock("GitLab", "gitlab_assign_mr", () => gitlabAssignMr(args), debug),
-    gitlab_resolve: (args) => withTabLock("GitLab", "gitlab_resolve", () => gitlabResolve(args), debug),
-    gitlab_open_mr: (args) => withTabLock("GitLab", "gitlab_open_mr", () => gitlabOpenMr(args), debug),
-    gitlab_projects: (args) => withTabLock("GitLab", "gitlab_projects", () => gitlabProjects(args), debug),
+    gitlab_items: (args) => gitlabItems(args),
+    gitlab_reply: (args) => gitlabReply(args),
+    gitlab_deploy_state: (args) => gitlabDeployState(args),
+    gitlab_merge_mr: (args) => gitlabMergeMr(args),
+    gitlab_close_mr: (args) => gitlabCloseMr(args),
+    gitlab_comment: (args) => gitlabComment(args),
+    gitlab_mr: (args) => gitlabMr(args),
+    gitlab_assign_mr: (args) => gitlabAssignMr(args),
+    gitlab_resolve: (args) => gitlabResolve(args),
+    gitlab_open_mr: (args) => gitlabOpenMr(args),
+    gitlab_projects: (args) => gitlabProjects(args),
   },
 });

@@ -787,7 +787,7 @@
     {
       "id": "gitlab-ext",
       "name": "GitLab",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Reads your GitLab merge requests, their comments and your branches into Zeff — through GitLab in the account's automation Chrome. Replies, merges, opened merge requests and resolved threads go through the same scraper. Its scraper is a lambda you (or the AI) can mend when GitLab changes. (Connected through GitLab's API with a token or sign-in? That reading is still Zeff's — switch only when it is the automation Chrome.)",
       "keywords": [
         "gitlab",
@@ -830,8 +830,8 @@
         ]
       },
       "files": 7,
-      "size": 63031,
-      "hash": "0c9af76cc2bf579a14efe26ed4ba574ac9ee727f061e191e2d782b795c3fc561",
+      "size": 62772,
+      "hash": "81028904cdec1876efacda437b43fc1511b20faf1e5a259762c9587b79348a39",
       "readme": "Reads your GitLab merge requests, their comments and your branches into Zeff — through GitLab in the account's automation Chrome. Replies, merges, opened merge requests and resolved threads go through the same scraper. Its scraper is a lambda you (or the AI) can mend when GitLab changes. (Connected through GitLab's API with a token or sign-in? That reading is still Zeff's — switch only when it is the automation Chrome.)"
     },
     {
