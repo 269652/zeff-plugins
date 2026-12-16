@@ -9857,5 +9857,6 @@
   "On to QA — Code Review skipped.": "Weiter nach QA — Code Review übersprungen.",
   "The comment is drafted — read it, change it and post it.": "Der Kommentar ist entworfen — lies ihn, ändere ihn und poste ihn.",
   "The checkers found something — no comment for {ref} is drafted yet.": "Die Prüfer haben etwas gefunden — für {ref} ist noch kein Kommentar entworfen.",
-  "Draft the comment for {ref}": "Kommentar für {ref} entwerfen"
+  "Draft the comment for {ref}": "Kommentar für {ref} entwerfen",
+  "running — its output shows when it has finished": "läuft — seine Ausgabe erscheint, wenn er fertig ist"
 }
