@@ -1,5 +1,5 @@
 // A program's findings, the newest first — by kind and status if asked; with their evidence and sources when full is true.
-// inputs: { program, kind?, status?, full?: "true" }
+// lean: Checked (by the function "lean": formal is the code, leanNote what was checked) or Skipped. inputs: { program, kind?, status?, full?: "true" }
 const FINDINGS = "@research-ext.i3";
 const text = (v) => (v === null || v === undefined ? "" : String(v));
 const program = String(inputs.program ?? "").trim().replace(/^#/, "");
@@ -22,6 +22,9 @@ const all = f.rows
     updated: text(r[fc("Updated")]),
     evidence: text(r[fc("Evidence")]),
     sources: text(r[fc("Sources")]),
+    lean: text(r[fc("Lean")]),
+    formal: text(r[fc("Formal")]),
+    leanNote: text(r[fc("LeanNote")]),
   }))
   .filter((x) => x.program === program)
   .sort((a, b) => b.updated.localeCompare(a.updated) || b.id - a.id);
@@ -29,10 +32,10 @@ const tally = (by) => all.reduce((m, x) => ((m[x[by] || "—"] = (m[x[by] || "�
 const shown = all
   .filter((x) => (!kind || x.kind.toLowerCase() === kind) && (!status || x.status.toLowerCase() === status))
   .slice(0, 200)
-  .map(({ program: _p, evidence, sources, statement, ...x }) => ({
+  .map(({ program: _p, evidence, sources, statement, formal, ...x }) => ({
     ...x,
     statement: full ? statement : statement.slice(0, 600),
-    ...(full ? { evidence, sources } : { hasEvidence: !!evidence.trim() }),
+    ...(full ? { evidence, sources, formal } : { hasEvidence: !!evidence.trim() }),
   }));
 // (by kind, in the order a report has them — what a view shows as sections)
 const KINDS = ["Open problem", "Hypothesis", "Result", "Framework", "Definition", "Experiment", "Idea", "Reference"];

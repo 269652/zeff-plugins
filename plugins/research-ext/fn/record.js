@@ -1,7 +1,8 @@
 // A finding of a research program kept — or one of its findings changed (by its id; only what is given changes).
 // A finding marked Verified or Falsified needs its evidence (the proof, the computation and its output, the counterexample, the source):
-// a claim without it stays Open or Supported.
-// inputs: { program, id?, kind?, title?, statement?, status?, evidence?, sources?, confidence?, builds? }
+// a claim without it stays Open or Supported. Checked in Lean is only what the function "lean" checked; lean: "Skipped" says it can't be
+// stated in Lean and Mathlib (why: in the evidence). A changed statement loses its Lean check.
+// inputs: { program, id?, kind?, title?, statement?, status?, evidence?, sources?, confidence?, builds?, lean?: "Skipped" | "" }
 const PROGRAMS = "@research-ext.i2";
 const FINDINGS = "@research-ext.i3";
 const KINDS = ["Open problem", "Hypothesis", "Result", "Idea", "Definition", "Framework", "Experiment", "Reference"];
@@ -32,6 +33,12 @@ if (given(inputs.confidence)) {
   if (!Number.isFinite(c) || c < 0 || c > 1) throw new Error("confidence is a number from 0 to 1.");
   fields.Confidence = Math.round(c * 100) / 100;
 }
+if (inputs.lean !== undefined && inputs.lean !== null) {
+  const l = String(inputs.lean).trim().toLowerCase();
+  if (l === "checked") throw new Error('Only the function "lean" marks a finding checked in Lean — call it with the proof, the theorems and the finding.');
+  if (l !== "skipped" && l !== "") throw new Error('lean is "Skipped" (it can\'t be stated in Lean and Mathlib — say why in the evidence) or "" (not decided).');
+  fields.Lean = l === "skipped" ? "Skipped" : "";
+}
 fields.Updated = new Date().toISOString().slice(0, 19).replace("T", " ");
 
 const f = await zeff.database(FINDINGS);
@@ -43,6 +50,8 @@ if (given(inputs.id)) {
   const row = f.rows[at];
   const status = fields.Status ?? text(row[fc("Status")]);
   if ((status === "Verified" || status === "Falsified") && !(fields.Evidence ?? text(row[fc("Evidence")])).trim()) throw new Error(`#${id} can't be ${status} without its evidence: give the proof, the computation and its output, or the counterexample.`);
+  // (what was checked in Lean is the statement then: a new one is not checked)
+  if (fields.Statement !== undefined && fields.Statement !== text(row[fc("Statement")]) && text(row[fc("Lean")]) === "Checked") Object.assign(fields, { Lean: "", LeanNote: `(was checked — the statement changed since) ${text(row[fc("LeanNote")])}`.slice(0, 1000) });
   await zeff.updateRow(FINDINGS, f.ids[at], fields);
   return { id: f.ids[at], program, made: false, title: fields.Finding ?? text(row[0]), kind: fields.Kind ?? text(row[fc("Kind")]), status };
 }

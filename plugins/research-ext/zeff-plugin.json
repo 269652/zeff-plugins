@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "research-ext",
   "name": "Research",
-  "version": "0.1.0",
-  "description": "Autonomous research with Claude: a program per question — it explores, finds open problems, states hypotheses precisely, tries to prove or falsify them (computations in a container), keeps every finding and compiles a report. It goes on by itself within a budget of tokens per hour.",
+  "version": "0.2.0",
+  "description": "Autonomous research with Claude: a program per question — it explores, finds open problems, states hypotheses precisely, tries to prove or falsify them (computations in a container, proofs checked in Lean 4 with Mathlib), keeps every finding and compiles a report. It goes on by itself within a budget of tokens per hour.",
   "author": "Zeff",
   "keywords": [
     "research",
@@ -12,7 +12,9 @@
     "open problems",
     "autonomous",
     "agent",
-    "proofs"
+    "proofs",
+    "lean",
+    "formal proofs"
   ],
   "category": "ai",
   "icon": "🔭",
@@ -139,6 +141,27 @@
         },
         "needs": [],
         "timeoutSeconds": 300
+      },
+      {
+        "name": "lean",
+        "title": "Check a proof in Lean",
+        "description": "Lean 4 with Mathlib in a container of its own: a proof compiled — its errors and sorry —, its theorems' axioms read and the file replayed by Lean's kernel; a clean check marks the finding checked. Installs itself on first use (about 11 GB, in the background).",
+        "runtime": "python",
+        "file": "fn/lean.py",
+        "image": "python:3.12",
+        "volume": "/opt/lean",
+        "input": {
+          "action": "check (default) | status | setup",
+          "code": "a Lean 4 file, its imports first",
+          "theorems": "the names of the theorems to check, comma separated",
+          "finding": "the finding the proof is of (marked checked when it is clean)",
+          "purpose": "what it checks (one line)"
+        },
+        "needs": [
+          "database:@research-ext.i3",
+          "write:database:@research-ext.i3"
+        ],
+        "timeoutSeconds": 600
       }
     ],
     "flowActions": [
@@ -192,6 +215,24 @@
         "output": "{ program, count, byKind, byStatus, findings, groups: [{ kind, count, findings }] }",
         "writes": false,
         "view": "auto"
+      },
+      {
+        "name": "lean",
+        "label": "Lean for research",
+        "summary": "Where Lean and Mathlib stand in the Research plugin's container (status), or their install started (setup).",
+        "group": "research",
+        "function": "lean",
+        "input": [
+          {
+            "name": "action",
+            "type": "text",
+            "required": true,
+            "help": "status | setup"
+          }
+        ],
+        "output": "{ ready, installing, step, log, mathlib, toolchain }",
+        "writes": true,
+        "view": "click"
       }
     ],
     "chats": [

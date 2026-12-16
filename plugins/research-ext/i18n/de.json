@@ -1,6 +1,7 @@
 {
   "{0} / {1} tokens this hour": "{0} / {1} Tokens in dieser Stunde",
   "{0} tokens in all": "{0} Tokens insgesamt",
+  "✓ Lean {0} · Mathlib {1}": "✓ Lean {0} · Mathlib {1}",
   "💭 The researcher is working …": "💭 Der Forscher arbeitet …",
   "A question to research": "Eine Forschungsfrage",
   "All findings": "Alle Ergebnisse",
@@ -19,7 +20,13 @@
   "Findings": "Ergebnisse",
   "Flows": "Abläufe",
   "Goes on {0}.": "Geht {0} weiter.",
+  "In Lean": "In Lean",
+  "Install Lean and Mathlib": "Lean und Mathlib installieren",
+  "Installing: {0} …": "Wird installiert: {0} …",
+  "Lean and Mathlib": "Lean und Mathlib",
+  "Lean status": "Lean-Status",
   "Load a program": "Ein Programm laden",
+  "Log": "Protokoll",
   "No findings yet": "Noch keine Ergebnisse",
   "No program open": "Kein Programm offen",
   "No programs yet.": "Noch keine Programme.",
@@ -27,6 +34,7 @@
   "Open problems, hypotheses, results, counterexamples and frameworks appear here as the research goes on.": "Offene Probleme, Hypothesen, Resultate, Gegenbeispiele und Begriffsgerüste erscheinen hier, während die Forschung läuft.",
   "Pause": "Pausieren",
   "Programs": "Programme",
+  "Proofs are checked by Lean 4 against Mathlib, in a container of their own. The first use installs them (about 11 GB in a Docker volume, some 15 minutes).": "Beweise prüft Lean 4 gegen Mathlib, in einem eigenen Container. Beim ersten Mal werden beide installiert (etwa 11 GB in einem Docker-Volume, rund 15 Minuten).",
   "Report": "Bericht",
   "Report compiled.": "Bericht zusammengestellt.",
   "Research": "Forschung",
@@ -38,6 +46,7 @@
   "Start a program": "Programm starten",
   "Steer it: explore …, focus on …, try to prove …": "Lenke sie: erkunde …, konzentrier dich auf …, versuch zu beweisen …",
   "Stop": "Stoppen",
+  "The install stopped before it was done.": "Die Installation hat vor dem Ende aufgehört.",
   "Tokens per hour": "Tokens pro Stunde",
   "What should Claude research? A question, a field, a claimed proof to examine …": "Was soll Claude erforschen? Eine Frage, ein Gebiet, ein behaupteter Beweis zum Prüfen …"
 }

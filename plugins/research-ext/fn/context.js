@@ -15,12 +15,12 @@ const text = (v) => (v === null || v === undefined ? "" : String(v));
 const f = await zeff.database(FINDINGS);
 const fc = (n) => f.cols.indexOf(n);
 const mine = f.rows
-  .map((r, i) => ({ id: f.ids[i], title: text(r[0]), kind: text(r[fc("Kind")]), status: text(r[fc("Status")]), statement: text(r[fc("Statement")]), confidence: r[fc("Confidence")], updated: text(r[fc("Updated")]), program: text(r[fc("Program")]) }))
+  .map((r, i) => ({ id: f.ids[i], title: text(r[0]), kind: text(r[fc("Kind")]), status: text(r[fc("Status")]), statement: text(r[fc("Statement")]), confidence: r[fc("Confidence")], updated: text(r[fc("Updated")]), program: text(r[fc("Program")]), lean: text(r[fc("Lean")]) }))
   .filter((x) => x.program === key)
   .sort((a, b) => b.updated.localeCompare(a.updated) || b.id - a.id);
 const count = (by) => Object.entries(mine.reduce((m, x) => ((m[x[by] || "—"] = (m[x[by] || "—"] || 0) + 1), m), {})).map(([k, n]) => `${k} ${n}`).join(", ");
 const one = (s, n) => s.replace(/\s+/g, " ").trim().slice(0, n);
-const line = (x) => `- #${x.id} [${x.kind}${x.status ? ` · ${x.status}` : ""}${typeof x.confidence === "number" ? ` · ${x.confidence}` : ""}] ${one(x.title, 120)}${x.statement ? ` — ${one(x.statement, 240)}` : ""}`;
+const line = (x) => `- #${x.id} [${x.kind}${x.status ? ` · ${x.status}` : ""}${typeof x.confidence === "number" ? ` · ${x.confidence}` : ""}${x.lean === "Checked" ? " · Lean ✓" : x.lean === "Skipped" ? " · not in Lean" : ""}] ${one(x.title, 120)}${x.statement ? ` — ${one(x.statement, 240)}` : ""}`;
 
 const synthesis = text(p[pc("Synthesis")]).trim();
 return {

@@ -21,7 +21,7 @@ const question = text(p[pc("Question")]).trim() || title;
 const f = await zeff.database(FINDINGS);
 const fc = (n) => f.cols.indexOf(n);
 const mine = f.rows
-  .map((r, i) => ({ id: f.ids[i], title: text(r[0]), program: text(r[fc("Program")]), kind: text(r[fc("Kind")]), status: text(r[fc("Status")]), builds: text(r[fc("Builds")]), updated: text(r[fc("Updated")]) }))
+  .map((r, i) => ({ id: f.ids[i], title: text(r[0]), program: text(r[fc("Program")]), kind: text(r[fc("Kind")]), status: text(r[fc("Status")]), builds: text(r[fc("Builds")]), updated: text(r[fc("Updated")]), lean: text(r[fc("Lean")]) }))
   .filter((x) => x.program === key && x.status !== "Retracted");
 
 const used = Number(inputs.used) || 0;
@@ -48,7 +48,7 @@ if (hyp) {
   const how =
     hyp.status === "Open"
       ? "Try to falsify it first: look for a counterexample (\"compute\", small cases, extreme cases, the literature). If none turns up, look for a proof or for evidence"
-      : "It is supported but not proved: look for a proof (or the gap that keeps it from one), a sharper form, or the case where it breaks";
+      : "It is supported but not proved: look for a proof (or the gap that keeps it from one), a sharper form, or the case where it breaks — a proof in Lean (\"lean\") where Mathlib can state it";
   return { message: `(Autopilot) Hypothesis #${hyp.id} “${hyp.title}” (${hyp.status}). ${how}. Change its status only with the evidence for it; a new idea or a sharper hypothesis on the way is a finding of its own.${close}` };
 }
 
@@ -56,6 +56,12 @@ const asked = new Set(mine.filter((x) => x.kind === "Hypothesis").flatMap((x) =>
 const problem = mine.filter((x) => x.kind === "Open problem" && x.status === "Open" && !asked.has(String(x.id))).sort(worked)[0];
 if (problem) {
   return { message: `(Autopilot) Open problem #${problem.id} “${problem.title}” has no hypothesis yet. State one or two precise, checkable hypotheses for it (builds: ${problem.id}) and begin with the most promising.${close}` };
+}
+
+// (proved by hand: checked in Lean where it can be stated there)
+const formal = mine.filter((x) => x.status === "Verified" && (x.kind === "Result" || x.kind === "Hypothesis") && !x.lean).sort(worked)[0];
+if (formal) {
+  return { message: `(Autopilot) #${formal.id} “${formal.title}” is verified by hand, not in Lean. State it in Lean 4 with Mathlib and check its proof with "lean" (theorems, finding: ${formal.id}); if Mathlib can't state it yet, record it with lean: "Skipped" and say why in its evidence.${close}` };
 }
 
 return { message: `(Autopilot) The hypotheses so far are settled. Widen the program around “${question}”: new open problems it raises, connections to other fields, a framework or definitions that would organise what you found — or, if it is exhausted, say so in the synthesis and set the program Done with "program".${close}` };
