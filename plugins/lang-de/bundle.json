@@ -9847,5 +9847,15 @@
   "Its open merge requests show in the Team tab — also when Zeff has no repo of the project": "Seine offenen Merge Requests erscheinen im Tab Team — auch wenn Zeff kein Repo des Projekts hat",
   "Team: the open merge requests of": "Team: die offenen Merge Requests von",
   "The driver “{name}” has no tool “{tool}”: your saved copy of it in the Studio (Lambdas) is older than the plugin's — reset it there to the plugin's.": "Dem Treiber „{name}“ fehlt das Werkzeug „{tool}“: Deine gespeicherte Kopie im Studio (Lambdas) ist älter als die des Plugins — setze sie dort auf die des Plugins zurück.",
-  "The driver “{name}” has no tool “{tool}”: the plugin installed here is older — update it under Plugins.": "Dem Treiber „{name}“ fehlt das Werkzeug „{tool}“: Das hier installierte Plugin ist älter — aktualisiere es unter Plugins."
+  "The driver “{name}” has no tool “{tool}”: the plugin installed here is older — update it under Plugins.": "Dem Treiber „{name}“ fehlt das Werkzeug „{tool}“: Das hier installierte Plugin ist älter — aktualisiere es unter Plugins.",
+  "Continue to QA": "Weiter nach QA",
+  "QA tests it now": "QA testet es jetzt",
+  "On to QA.": "Weiter nach QA.",
+  "QA — updating …": "QA — wird aktualisiert …",
+  "Skip Code Review → QA": "Code Review überspringen → QA",
+  "Code Review is skipped — only QA tests it": "Code Review wird übersprungen — nur QA testet es",
+  "On to QA — Code Review skipped.": "Weiter nach QA — Code Review übersprungen.",
+  "The comment is drafted — read it, change it and post it.": "Der Kommentar ist entworfen — lies ihn, ändere ihn und poste ihn.",
+  "The checkers found something — no comment for {ref} is drafted yet.": "Die Prüfer haben etwas gefunden — für {ref} ist noch kein Kommentar entworfen.",
+  "Draft the comment for {ref}": "Kommentar für {ref} entwerfen"
 }
