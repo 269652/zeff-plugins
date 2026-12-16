@@ -5,9 +5,14 @@ What needs you on GitHub, as todos in Zeff: **pull requests waiting for your rev
 lines, its state) and opens it on GitHub. It is ticked off by itself once the pull request is merged, you reviewed it, its checks pass
 again or you answered, and taken away when it is no longer yours.
 
+**Pull requests to review** — waiting for your review, your own, your team's, or any by its link — go to Zeff's agents board with one
+click: Code Review and QA check it at its newest commit, QA tests it with local links and screenshots, and their review waits on the
+card as a comment you read, change and post with one click.
+
 Your **project boards** can be mirrored too: each becomes a board in Zeff's Workspace, with GitHub's columns in GitHub's order. Drag a
-card into another column and it is moved on GitHub. That is the only thing Zeff writes to GitHub: it never comments, approves or
-merges. Built from Zeff's kit only: a package (a page and four flows), six lambdas and three stores.
+card into another column and it is moved on GitHub. Zeff writes to GitHub only these two ways, each on your click: a card you moved,
+and a review you posted. It never approves or merges. Built from Zeff's kit only: a package (a page and six flows), nine lambdas and
+three stores.
 
 ## For you
 
@@ -50,6 +55,16 @@ the ones picked on the page.
 Each thing is a todo once; a conversation is one todo while it waits for you, and a new mention after your answer is a new todo. A
 mention's todo opens the comment. One you take away yourself stays away. A todo you made yourself is never touched.
 
+**Pull requests to review.** The page lists them in three tabs: *To review* (your review is requested), *Yours* (your open
+ones) and *Team* (the open pull requests of the repositories you took part in during the last 90 days, at most eight). **🤖 Review +
+QA** puts one onto the agents board as a review: no one implements; it starts in *Code Review*, then *QA*. **⏭ QA only** skips Code
+Review when a colleague reviewed the code already — the comment says so, and who approved it. Any pull request works by its link
+too: paste it into the box above the list. The checkers work in a folder of their own at the pull request's newest commit, fetched
+into your clone of the repository (add it under *Code → Repos* first). A "changes needed" doesn't send anything back: it goes into
+the comment for the author. Once all are through, the comment is drafted on the card; **Post** puts it on GitHub (GitHub's API takes
+no pictures: the screenshots stay on the card, the comment names them). Sent again later, it is checked again at the newest commit.
+Beside each pull request sent, the list shows where its job stands and opens its card.
+
 **Project boards.** Every card of a board is a row of its own database (title, column, kind, state, `owner/repo#n`, assignees, link),
 shown as a board by GitHub's *Status* and as a table; a card without a status is under *No value*. The database is locked: GitHub is
 where the cards change. Dropping a card into another column asks GitHub to move it, then mirrors the board again. Cards GitHub hides
@@ -66,7 +81,12 @@ once a sync works again.
   for what left a list since the last run one look at the issue (and, for a review, its reviews).
 - `lambdas/github.boards`: each board picked on the page or named in the settings read with GitHub's GraphQL API (`projectV2`, its *Status* field and its items), returned as what
   `db.mirror` keeps: the database's setup (with `move`: the flow below), its rows and the column order.
-- `lambdas/github.move`: one card moved (`updateProjectV2ItemFieldValue`) — the plugin's only write.
+- `lambdas/github.move`: one card moved (`updateProjectV2ItemFieldValue`) — a write, on your drag only.
+- `lambdas/github.prs`: the page's pull requests — three searches (`review-requested:@me`, `author:@me`, the repositories of
+  `involves:@me` in the last 90 days), each once.
+- `lambdas/github.pr`: one pull request by its link — its branches, its newest commit, its description, who approved it (their latest
+  review).
+- `lambdas/github.comment`: the review posted as a comment on its pull request — a write, on your click only.
 - `lambdas/github.account`: who the token signs in as and what it may do (its scopes: boards, moving cards), for the page.
 - `lambdas/github.projects`: the boards the token can see, yours and your organizations' (GraphQL `projectsV2`), each with its
   number of cards and whether it is picked, for the page's picker.
@@ -81,6 +101,10 @@ once a sync works again.
   is set; neither ever says a secret back.
 - The flow `github.move-card`: what the board view runs when you drop a card (`key`, `column`); it moves the card with `github.move`
   and mirrors again.
+- The flow `github.review`: a pull request's **Review + QA** (`url`, `start=qa` for QA only) — `github.pr`, then the kernel's
+  `workspace.review-mr` (granted by its name, not `api`) with `post: { flow: "github.pr-comment", input: { repo, number } }`.
+- The flow `github.pr-comment`: the review's **Post** (`repo`, `number`, `body`) with `github.comment`; it returns the comment's `url`.
+- The page reads where the reviews stand with the kernel's `workspace.review-jobs` (by each pull request's link).
 
 The lambdas may reach only `api.github.com` and read only the `GITHUB_TOKEN` and `GITHUB_BOARDS` settings.
 

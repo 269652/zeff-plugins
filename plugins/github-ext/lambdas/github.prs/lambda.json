@@ -1,0 +1,11 @@
+{
+  "name": "github.prs",
+  "label": "GitHub: pull requests to review",
+  "what": "For the GitHub page's list of pull requests: those waiting for your review, your own open ones, your team's (the open ones of the repositories you took part in lately). Reads only. { ok, message, items: [{ key, kind: review|mine|team, repo, number, ref, title, author, status: open|draft, url, updatedAt, excerpt }], counts }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN"],
+  "web": ["api.github.com"],
+  "zeff": [],
+  "timeoutMs": 45000,
+  "memoryMb": 128
+}

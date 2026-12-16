@@ -1,6 +1,7 @@
 /**
  * What the GitHub lambdas share: the kinds of todo (each one search of GitHub), the clients (REST reads, GraphQL for project boards), the
- * boards you named, the words in your language. Only github.move writes to GitHub — on your drag of a card.
+ * boards you named, the words in your language. Only github.move and github.comment write to GitHub — on your drag of a card, on your
+ * click on a review's Post.
  */
 
 export const API = "https://api.github.com";
@@ -43,6 +44,11 @@ const STRINGS = {
     "Moved to “{column}” on GitHub.": "Auf GitHub nach „{column}“ verschoben.",
     "The board on GitHub has no column “{column}”.": "Das Board auf GitHub hat keine Spalte „{column}“.",
     "GitHub refused the move: {error}": "GitHub hat das Verschieben abgelehnt: {error}",
+    "That isn't a pull request's link on github.com (…/owner/repo/pull/<n>).": "Das ist kein Link auf einen Pull Request auf github.com (…/owner/repo/pull/<n>).",
+    "GitHub has no pull request {ref} — or the token can't read it.": "GitHub hat keinen Pull Request {ref} – oder das Token darf ihn nicht lesen.",
+    "GitHub refused the comment ({status}): {error}": "GitHub hat den Kommentar abgelehnt ({status}): {error}",
+    "Posted in {ref}.": "In {ref} gepostet.",
+    "{review} to review · {mine} yours · {team} of your team": "{review} zu prüfen · {mine} von dir · {team} aus deinem Team",
   },
   es: {
     "Signed in as @{login}": "Sesión iniciada como @{login}",
@@ -62,6 +68,11 @@ const STRINGS = {
     "Moved to “{column}” on GitHub.": "Movida a «{column}» en GitHub.",
     "The board on GitHub has no column “{column}”.": "El tablero en GitHub no tiene la columna «{column}».",
     "GitHub refused the move: {error}": "GitHub rechazó el movimiento: {error}",
+    "That isn't a pull request's link on github.com (…/owner/repo/pull/<n>).": "Eso no es el enlace de un pull request en github.com (…/owner/repo/pull/<n>).",
+    "GitHub has no pull request {ref} — or the token can't read it.": "GitHub no tiene el pull request {ref}, o el token no puede leerlo.",
+    "GitHub refused the comment ({status}): {error}": "GitHub rechazó el comentario ({status}): {error}",
+    "Posted in {ref}.": "Publicado en {ref}.",
+    "{review} to review · {mine} yours · {team} of your team": "{review} por revisar · {mine} tuyos · {team} de tu equipo",
   },
 };
 export const tFor = (lang) => (key, vars = {}) => (STRINGS[String(lang ?? "").slice(0, 2)]?.[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
@@ -104,6 +115,19 @@ export async function graphql(token, query, variables = {}) {
   if (!r.ok || !body) throw new Error(`GitHub ${r.status}`);
   if (body.errors?.length) throw new Error(String(body.errors[0]?.message ?? "GraphQL error").slice(0, 300));
   return body.data;
+}
+
+/** A pull request's link on github.com → { repo: "owner/repo", number }, else null. */
+export function prOfUrl(url) {
+  let u;
+  try {
+    u = new URL(String(url ?? "").trim());
+  } catch {
+    return null;
+  }
+  if (!/^(www\.)?github\.com$/i.test(u.hostname) || !/^https?:$/.test(u.protocol)) return null;
+  const m = /^\/([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100})\/pull\/(\d{1,7})(?:\/|$)/.exec(u.pathname);
+  return m ? { repo: `${m[1]}/${m[2]}`, number: Number(m[3]) } : null;
 }
 
 /** "owner/repo#12" of an issue or pull request as the search gives it. */

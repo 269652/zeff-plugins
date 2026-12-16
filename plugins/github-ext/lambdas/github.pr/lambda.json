@@ -1,0 +1,11 @@
+{
+  "name": "github.pr",
+  "label": "GitHub: one pull request",
+  "what": "One pull request by its link, as the agents board's review takes it (the flow github.review): its branch and the one it goes into, its newest commit, its description and who approved it already. Reads only. { url } → { host, url, repo, number, title, author, source, target, sha, description, approvedBy, state, draft }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN"],
+  "web": ["api.github.com"],
+  "zeff": [],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

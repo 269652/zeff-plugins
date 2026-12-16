@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "gitlab-ext",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "GitLab",
   "description": "GitLab read into Zeff — a sync of the Sync menu.",
   "icon": "🦊",
@@ -105,6 +105,7 @@
                     "tool": "read",
                     "baseUrl": "{{ steps.cfg.baseUrl }}",
                     "sinceIso": "{{ steps.cfg.sinceIso }}",
+                    "teamProjects": "{{ steps.cfg.teamProjects }}",
                     "launch": "{{ env.trigger.kind != 'schedule' }}"
                   }
                 }
@@ -136,7 +137,8 @@
             "kind": "action",
             "action": "gitlab.keep",
             "input": {
-              "items": "{{ steps.read.items }}"
+              "items": "{{ steps.read.items }}",
+              "team": "{{ steps.read.team }}"
             }
           },
           {

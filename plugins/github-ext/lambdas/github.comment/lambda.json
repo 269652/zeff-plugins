@@ -1,0 +1,11 @@
+{
+  "name": "github.comment",
+  "label": "GitHub: comment on a pull request",
+  "what": "The review the agents board drafted, posted as a comment on its pull request — the flow github.pr-comment, run by your click on Post only. { repo, number, body } → { ok, url, message }",
+  "kind": "function",
+  "secrets": ["GITHUB_TOKEN"],
+  "web": ["api.github.com"],
+  "zeff": [],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

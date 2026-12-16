@@ -707,8 +707,8 @@
     {
       "id": "github-ext",
       "name": "GitHub",
-      "version": "0.3.0",
-      "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
+      "version": "0.4.0",
+      "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. A pull request — yours, your team's or any by its link — goes to the agents board for Code Review and QA with one click; their comment is posted on your click. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
       "keywords": [
         "github",
         "pull requests",
@@ -737,7 +737,7 @@
           {
             "name": "GitHub",
             "icon": "🐙",
-            "version": "0.3.0",
+            "version": "0.4.0",
             "pages": 1
           }
         ],
@@ -758,12 +758,20 @@
           {
             "name": "github.choose-board",
             "title": "Choose a GitHub board"
+          },
+          {
+            "name": "github.review",
+            "title": "Review a GitHub pull request"
+          },
+          {
+            "name": "github.pr-comment",
+            "title": "Post a review on GitHub"
           }
         ],
         "syncs": [
           "github.sync"
         ],
-        "functions": 6,
+        "functions": 9,
         "stores": [
           "seen",
           "boards",
@@ -771,15 +779,15 @@
         ],
         "settings": 2
       },
-      "files": 18,
-      "size": 73114,
-      "hash": "d9ea3306fe5f5894b9b9955452d6bd1b1bc47f549e73fe08854b38067bbf0a97",
+      "files": 24,
+      "size": 95119,
+      "hash": "26bc0d8c0a86d2976dfe5949c0b3f7233510e3ac4398c15fa162d311d3d29904",
       "readme": "What needs you on GitHub, as todos in Zeff: **pull requests waiting for your review**, **issues and pull requests assigned to you**,\n**your pull requests whose checks fail** and **mentions to answer**. Each todo shows the pull request or issue (title, who, its first\nlines, its state) and opens it on GitHub. It is ticked off by itself once the pull request is merged, you reviewed it, its checks pass\nagain or you answered, and taken away when it is no longer yours."
     },
     {
       "id": "gitlab-ext",
       "name": "GitLab",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "description": "Reads your GitLab merge requests, their comments and your branches into Zeff — through GitLab in the account's automation Chrome. Replies, merges, opened merge requests and resolved threads go through the same scraper. Its scraper is a lambda you (or the AI) can mend when GitLab changes. (Connected through GitLab's API with a token or sign-in? That reading is still Zeff's — switch only when it is the automation Chrome.)",
       "keywords": [
         "gitlab",
@@ -803,7 +811,7 @@
           {
             "name": "GitLab",
             "icon": "🦊",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "pages": 1
           }
         ],
@@ -822,8 +830,8 @@
         ]
       },
       "files": 7,
-      "size": 50536,
-      "hash": "0a50fe9c61ccf7fccbd12a3ecc5fd9ed4cf5a3f0ebc6615ade0bbca7d63c8360",
+      "size": 63031,
+      "hash": "0c9af76cc2bf579a14efe26ed4ba574ac9ee727f061e191e2d782b795c3fc561",
       "readme": "Reads your GitLab merge requests, their comments and your branches into Zeff — through GitLab in the account's automation Chrome. Replies, merges, opened merge requests and resolved threads go through the same scraper. Its scraper is a lambda you (or the AI) can mend when GitLab changes. (Connected through GitLab's API with a token or sign-in? That reading is still Zeff's — switch only when it is the automation Chrome.)"
     },
     {
@@ -1506,7 +1514,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.25",
+      "version": "1.0.26",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1528,8 +1536,8 @@
         ]
       },
       "files": 2,
-      "size": 877787,
-      "hash": "2e1117930828719c60c6024cb74f88aef2478fe1018329298fbf00754d808406"
+      "size": 881475,
+      "hash": "8eebda45e28a13d36dda7a06b5cb0e1518672c343527b389a5151e3d83a9a76d"
     },
     {
       "id": "lang-es",

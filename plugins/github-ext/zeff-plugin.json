@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "github-ext",
   "name": "GitHub",
-  "version": "0.3.0",
-  "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
+  "version": "0.4.0",
+  "description": "What needs you on GitHub as todos: pull requests waiting for your review, issues and pull requests assigned to you, your pull requests whose checks fail, mentions to answer. Each todo shows the pull request or issue and opens it; it is ticked off by itself once that is merged, closed, reviewed, green or answered. A pull request — yours, your team's or any by its link — goes to the agents board for Code Review and QA with one click; their comment is posted on your click. Your project boards mirrored as Zeff boards — drag a card to move it on GitHub.",
   "author": "Zeff",
   "keywords": [
     "github",
