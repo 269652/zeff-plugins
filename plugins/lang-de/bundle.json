@@ -9807,5 +9807,14 @@
   "Planning — model": "Planung – Modell",
   "Work — AI": "Arbeit – KI",
   "Work — model": "Arbeit – Modell",
-  "Saved — for the workers started from now on.": "Gespeichert – für die Worker, die ab jetzt starten."
+  "Saved — for the workers started from now on.": "Gespeichert – für die Worker, die ab jetzt starten.",
+  "🤖 Send-to-agent button": "🤖 Knopf „An Agent schicken“",
+  "Tickets get a “🤖 Send to agent” button — on the cards of the Jira boards and on a ticket's card: one click puts it on the agents board and its agent starts": "Tickets bekommen einen Knopf „🤖 An Agent schicken“ — auf den Karten der Jira-Boards und auf der Karte eines Tickets: ein Klick legt es aufs Agenten-Board und sein Agent legt los",
+  "Onto the agents board — its agent starts at once": "Aufs Agenten-Board — sein Agent legt sofort los",
+  "Send to agent": "An Agent schicken",
+  "Sent to the agents.": "An die Agenten geschickt.",
+  "🤖 Send to agent": "🤖 An Agent schicken",
+  "Onto “{board}” — its agent starts at once": "Auf „{board}“ — sein Agent legt sofort los",
+  "{ticket} is on “{board}” — its agent is at it ({run}).": "{ticket} ist auf „{board}“ — sein Agent arbeitet daran ({run}).",
+  "{ticket} is on “{board}”, but its agent didn't start: {why}": "{ticket} ist auf „{board}“, aber sein Agent ist nicht gestartet: {why}"
 }
