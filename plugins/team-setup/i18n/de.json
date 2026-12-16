@@ -127,5 +127,9 @@
   "✗ No Jira token yet — the Jira step before makes it.": "✗ Noch kein Jira-Token — der Jira-Schritt davor erstellt es.",
   "✗ uv isn't installed — install it under Plugins → This PC (one click), then Check.": "✗ uv ist nicht installiert — installiere es unter Plugins → Dieser PC (ein Klick), dann Prüfen.",
   "🤖 Make the agents board": "🤖 Agenten-Board anlegen",
-  "🤖 Your agents board →": "🤖 Dein Agenten-Board →"
+  "🤖 Your agents board →": "🤖 Dein Agenten-Board →",
+  "Make Zeff a GitLab token": "Zeff ein GitLab-Token erstellen lassen",
+  "Zeff makes itself a personal access token in your GitLab (full access, for a year) and keeps it — then it reaches GitLab through its API: quicker, without the browser. You never copy a token.": "Zeff erstellt sich in deinem GitLab ein persönliches Zugriffstoken (voller Zugriff, für ein Jahr) und bewahrt es auf — dann erreicht es GitLab über dessen API: schneller, ohne den Browser. Du kopierst nie ein Token.",
+  "✓ GitLab: token made — through its API now, as {0}.": "✓ GitLab: Token erstellt — jetzt über die API, als {0}.",
+  "The token is valid until {0}.": "Das Token gilt bis {0}."
 }

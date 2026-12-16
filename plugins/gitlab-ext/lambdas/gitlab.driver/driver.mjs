@@ -26,6 +26,10 @@
  *   gitlab_open_mr {baseUrl, project, sourceBranch, targetBranch, title, description, dryRun}
  *     -> JSON { url, iid } — a merge request through the API (an open one for the branch is
  *     reused). dryRun: check project and branches, create nothing.
+ *   gitlab_create_token {baseUrl, name, scopes, days, dryRun} -> JSON { token, user, scopes, expiresAt }:
+ *     a personal access token made for Zeff through GitLab's own form, as you (on your click in
+ *     Zeff's setup; Zeff keeps it, never shows it). Fewer scopes or a shorter life when your GitLab
+ *     allows no more. dryRun: find the form, make nothing. The token is never logged.
  */
 import { connectToChrome, ChromeConnectError, withTabLock } from "zeff:chrome";
 import * as kit from "zeff:chrome";
@@ -635,6 +639,82 @@ async function gitlabOpenMr({ baseUrl, project, sourceBranch, targetBranch, titl
   return JSON.stringify(r);
 }
 
+/** What a token for Zeff may do: everything a person may (the API, the repositories over HTTPS, who you are) — no admin scopes. */
+const FULL_SCOPES = ["api", "read_user", "read_repository", "write_repository"];
+
+/**
+ * Runs IN a GitLab tab: a personal access token made through GitLab's own form (your session, the page's CSRF token — what its "Add
+ * new token" button sends). A GitLab that refuses a scope: fewer (down to api alone); one that allows a shorter life: shorter. dryRun:
+ * only find the form. Its answer holds the token — it goes to Zeff, nowhere else.
+ */
+async function tokenViaPage({ name, scopes, days, dryRun }) {
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
+  try {
+    const me = await fetch("/api/v4/user", { credentials: "same-origin", headers: { accept: "application/json" } });
+    if (me.status === 401) return { signin: true };
+    if (!me.ok) return { error: `GitLab answered ${me.status} to "who am I".` };
+    const user = (await me.json()).username;
+    if (!csrf) return { error: "The GitLab tab has no form token (CSRF) — reload it and try again." };
+    // (where the form posts: /-/user_settings since GitLab 16.x, /-/profile before)
+    const forms = ["/-/user_settings/personal_access_tokens", "/-/profile/personal_access_tokens"];
+    const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const lives = [...new Set([days, 364, 180, 90, 30].filter((d) => d > 0 && d <= days))];
+    const scopeSets = [scopes, ["api", "read_repository", "write_repository"], ["api"]].filter((s, i, all) => s.length && all.findIndex((x) => x.join() === s.join()) === i);
+    let said = "";
+    for (const form of forms) {
+      if (dryRun) {
+        const r = await fetch(form, { credentials: "same-origin" });
+        if (r.ok) return { dryRun: true, user, form };
+        continue;
+      }
+      let missing = false;
+      for (const set of scopeSets) {
+        for (const life of lives) {
+          const body = new URLSearchParams();
+          body.set("personal_access_token[name]", name);
+          body.set("personal_access_token[expires_at]", day(life));
+          for (const s of set) body.append("personal_access_token[scopes][]", s);
+          const r = await fetch(form, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded", "x-csrf-token": csrf, "x-requested-with": "XMLHttpRequest" },
+            body: body.toString(),
+          });
+          if (r.status === 404) {
+            missing = true;
+            break;
+          }
+          if (r.status === 401) return { signin: true };
+          const answer = await r.json().catch(() => null);
+          if (r.ok && answer && typeof answer.new_token === "string" && answer.new_token) return { token: answer.new_token, user, scopes: set, expiresAt: day(life), form };
+          const errors = answer && answer.errors ? [].concat(answer.errors).map(String).join("; ") : `GitLab answered ${r.status}`;
+          said = errors.slice(0, 300);
+          if (/expir/i.test(errors)) continue; // a shorter life
+          if (/scope/i.test(errors)) break; // fewer scopes
+          return { error: `GitLab didn't make the token: ${said}` };
+        }
+        if (missing) break;
+      }
+      if (!missing) return { error: `GitLab didn't make the token: ${said || "no answer"}` };
+    }
+    return { error: dryRun ? "GitLab's token page isn't where Zeff looks for it (Preferences → Access tokens)." : `GitLab's token form isn't where Zeff looks for it${said ? `: ${said}` : ""}.` };
+  } catch (e) {
+    return { error: String(e?.message || e) };
+  }
+}
+
+async function gitlabCreateToken({ baseUrl, name = "Zeff", scopes = FULL_SCOPES, days = 364, dryRun = false } = {}) {
+  const base = String(baseUrl || "").replace(/\/+$/, "");
+  if (!/^https?:\/\//.test(base)) throw new Error("baseUrl (your GitLab, e.g. https://git.example.com) is required.");
+  const asked = (Array.isArray(scopes) ? scopes : FULL_SCOPES).map(String).filter((s) => /^[a-z_]+$/.test(s)).slice(0, 12);
+  const life = Math.max(1, Math.min(400, Math.round(Number(days) || 364)));
+  const { r, url, signIn } = await inGitlab(base, tokenViaPage, { name: String(name || "Zeff").slice(0, 100), scopes: asked.length ? asked : FULL_SCOPES, days: life, dryRun: !!dryRun }, { tool: "gitlab_create_token" });
+  if (r.signin || isSignIn(url)) throw new Error(signIn);
+  if (r.error) throw new Error(r.error);
+  debug(r.token ? `a token made (${r.scopes.join(" ")}, until ${r.expiresAt})` : "the token form found");
+  return JSON.stringify(r);
+}
+
 /** What to do when GitLab wants a sign-in. */
 const signInSaid = (base, opened) => {
   let host = base;
@@ -846,6 +926,22 @@ const TOOLS = [
       required: ["baseUrl"],
     },
   },
+  {
+    name: "gitlab_create_token",
+    description:
+      "A personal access token for Zeff, made through GitLab's own form in a GitLab tab of the automation Chrome, as the person signed in there — only on their click (Zeff's setup keeps it as GitLab's connection and never shows it). scopes default: api, read_user, read_repository, write_repository (fewer when GitLab refuses one); days: its life (shorter when GitLab allows less). dryRun: find the form, make nothing. Returns JSON { token, user, scopes, expiresAt }.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        baseUrl: { type: "string" },
+        name: { type: "string", description: "The token's name in GitLab" },
+        scopes: { type: "array", items: { type: "string" } },
+        days: { type: "number", description: "How long it lives (at most 400; default 364)" },
+        dryRun: { type: "boolean" },
+      },
+      required: ["baseUrl"],
+    },
+  },
 ];
 
 import { serveMcp } from "zeff:automation/mcp-stdio";
@@ -866,5 +962,6 @@ serveMcp({
     gitlab_resolve: (args) => gitlabResolve(args),
     gitlab_open_mr: (args) => gitlabOpenMr(args),
     gitlab_projects: (args) => gitlabProjects(args),
+    gitlab_create_token: (args) => gitlabCreateToken(args),
   },
 });

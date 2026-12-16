@@ -44,6 +44,19 @@
       {{#if state.watch and not data.si_loading}}<row gap=2 align=center><spinner/><small><muted>Waiting for your sign-in in the automation Chrome …</muted></small></row>{{/if}}
       {{#if data.si.state == 'signin' and not state.watch}}<small><muted>Not signed in to GitLab yet.</muted></small>{{/if}}
       {{/if}}
+      {{#if signedIn and not data.g.api}}
+      <col gap=1>
+        <row gap=2 align=center wrap=true>
+          <button do="gitlab.make-token" into="made" label="Make Zeff a GitLab token" variant=primary/>
+          {{#if data.made_status == 'loading'}}<spinner/>{{/if}}
+        </row>
+        <small><muted>Zeff makes itself a personal access token in your GitLab (full access, for a year) and keeps it — then it reaches GitLab through its API: quicker, without the browser. You never copy a token.</muted></small>
+      </col>
+      {{/if}}
+      {{#if data.made.user}}
+      <text tone=good>✓ GitLab: token made — through its API now, as {{ data.made.user }}.</text>
+      {{#if data.made.expires}}<small><muted>The token is valid until {{ data.made.expires }}.</muted></small>{{/if}}
+      {{/if}}
       {{#if data.g.saved}}<row><button action="reload" label="Check again" variant=quiet/></row>{{/if}}
     </col>
   </section>

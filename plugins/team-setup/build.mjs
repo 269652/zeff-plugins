@@ -30,7 +30,7 @@ const block = (name) => ({ type: "zeffBlock", attrs: { block: `team-setup.${name
 const pkg = {
   format: 1,
   id: "team-setup",
-  version: "1.0.1",
+  version: "1.0.2",
   name: "Team setup",
   description: "A team's guided setup: Jira and Confluence, the team's boards, GitLab and its projects, the agents' MCP servers, the agents board — the setup assistant's steps, also on this page.",
   icon: "🧭",
