@@ -9797,5 +9797,15 @@
   "{n} of {all} go to {place}": "{n} von {all} gehen nach {place}",
   "{ref} is checked again on “{board}” — {state} starts.": "{ref} wird auf „{board}“ erneut geprüft – {state} beginnt.",
   "{ref} is on “{board}” already ({state}).": "{ref} ist schon auf „{board}“ ({state}).",
-  "{ref} is on “{board}” — {state} starts.": "{ref} ist auf „{board}“ – {state} beginnt."
+  "{ref} is on “{board}” — {state} starts.": "{ref} ist auf „{board}“ – {state} beginnt.",
+  "— the card's / the settings' —": "— die der Karte / der Einstellungen —",
+  "Model (agent steps)": "Modell (Agent-Schritte)",
+  "AI per step": "KI pro Schritt",
+  "Which AI and model plans, and which does the work — e.g. one model plans, another implements; a model chosen on a card goes first": "Welche KI und welches Modell plant und welche die Arbeit macht – z. B. plant ein Modell, ein anderes setzt um; ein auf einer Karte gewähltes Modell geht vor",
+  "The team's agents have their AI and model in the team.": "Die Agenten des Teams haben ihre KI und ihr Modell im Team.",
+  "Planning — AI": "Planung – KI",
+  "Planning — model": "Planung – Modell",
+  "Work — AI": "Arbeit – KI",
+  "Work — model": "Arbeit – Modell",
+  "Saved — for the workers started from now on.": "Gespeichert – für die Worker, die ab jetzt starten."
 }
