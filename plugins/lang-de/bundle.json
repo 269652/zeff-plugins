@@ -9816,5 +9816,17 @@
   "🤖 Send to agent": "🤖 An Agent schicken",
   "Onto “{board}” — its agent starts at once": "Auf „{board}“ — sein Agent legt sofort los",
   "{ticket} is on “{board}” — its agent is at it ({run}).": "{ticket} ist auf „{board}“ — sein Agent arbeitet daran ({run}).",
-  "{ticket} is on “{board}”, but its agent didn't start: {why}": "{ticket} ist auf „{board}“, aber sein Agent ist nicht gestartet: {why}"
+  "{ticket} is on “{board}”, but its agent didn't start: {why}": "{ticket} ist auf „{board}“, aber sein Agent ist nicht gestartet: {why}",
+  "What's new on the ticket": "Neues zum Ticket",
+  "{name} checks them again — the ticks fill in as it verifies": "{name} prüft sie erneut — die Häkchen kommen dazu, sobald es sie bestätigt",
+  "Merge {ref} → {stage}": "{ref} mergen → {stage}",
+  "Merge {ref}": "{ref} mergen",
+  "Merges {ref}, then the job goes on to {stage}": "Mergt {ref}, danach geht der Job weiter nach {stage}",
+  "Merges {ref}": "Mergt {ref}",
+  "Merged — on to {stage}.": "Gemergt — weiter nach {stage}.",
+  "Merged.": "Gemergt.",
+  "Merged — updating …": "Gemergt — wird aktualisiert …",
+  "From T-{id}: {text}": "Aus T-{id}: {text}",
+  "That merge isn't on an open todo (any more).": "Dieser Merge gehört zu keinem offenen Todo (mehr).",
+  "That todo isn't on this ticket.": "Dieses Todo gehört nicht zu diesem Ticket."
 }
