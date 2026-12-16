@@ -9861,5 +9861,10 @@
   "running — its output shows when it has finished": "läuft — seine Ausgabe erscheint, wenn er fertig ist",
   "Another round of {stage}": "Noch eine Runde {stage}",
   "{stage} checks again.": "{stage} prüft noch einmal.",
-  "Another round from the start": "Noch eine Runde von vorn"
+  "Another round from the start": "Noch eine Runde von vorn",
+  "Notes saved — the checkers read them in their next round.": "Hinweise gespeichert — die Prüfer lesen sie in ihrer nächsten Runde.",
+  "Notes removed.": "Hinweise entfernt.",
+  "Notes for the checkers": "Hinweise für die Prüfer",
+  "saved": "gespeichert",
+  "How to build the environment, what an earlier run found out, what to look at …": "Wie die Umgebung aufgebaut wird, was ein früherer Lauf herausfand, worauf zu achten ist …"
 }
