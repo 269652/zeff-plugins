@@ -670,25 +670,43 @@ async function tokenViaPage({ name, scopes, days, dryRun }) {
       let missing = false;
       for (const set of scopeSets) {
         for (const life of lives) {
-          const body = new URLSearchParams();
-          body.set("personal_access_token[name]", name);
-          body.set("personal_access_token[expires_at]", day(life));
-          for (const s of set) body.append("personal_access_token[scopes][]", s);
-          const r = await fetch(form, {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded", "x-csrf-token": csrf, "x-requested-with": "XMLHttpRequest" },
-            body: body.toString(),
-          });
+          // (the form as a page sends it: JSON — newer GitLabs read nothing from a urlencoded body and say "can't be blank"; the older ones' urlencoded is the second try)
+          let r = null;
+          let answer = null;
+          let errors = "";
+          for (const kind of ["json", "form"]) {
+            const fields = { name, expires_at: day(life), scopes: set };
+            let body;
+            if (kind === "json") body = JSON.stringify({ personal_access_token: fields });
+            else {
+              const q = new URLSearchParams();
+              q.set("personal_access_token[name]", name);
+              q.set("personal_access_token[expires_at]", fields.expires_at);
+              for (const s of set) q.append("personal_access_token[scopes][]", s);
+              body = q.toString();
+            }
+            r = await fetch(form, {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { accept: "application/json", "content-type": kind === "json" ? "application/json" : "application/x-www-form-urlencoded", "x-csrf-token": csrf, "x-requested-with": "XMLHttpRequest" },
+              body,
+            });
+            if (r.status === 404 || r.status === 401) break;
+            answer = await r.json().catch(() => null);
+            if (r.ok && answer && typeof answer.new_token === "string" && answer.new_token) break;
+            errors = answer && answer.errors ? [].concat(answer.errors).map(String).join("; ") : `GitLab answered ${r.status}`;
+            // (nothing read from this kind of body: the other one — not another scope or life, they would say the same)
+            if (!/can't be blank/i.test(errors)) break;
+          }
           if (r.status === 404) {
             missing = true;
             break;
           }
           if (r.status === 401) return { signin: true };
-          const answer = await r.json().catch(() => null);
           if (r.ok && answer && typeof answer.new_token === "string" && answer.new_token) return { token: answer.new_token, user, scopes: set, expiresAt: day(life), form };
-          const errors = answer && answer.errors ? [].concat(answer.errors).map(String).join("; ") : `GitLab answered ${r.status}`;
           said = errors.slice(0, 300);
+          // (neither body was read: not a matter of scopes or life)
+          if (/can't be blank/i.test(errors)) return { error: `GitLab didn't make the token: ${said}` };
           if (/expir/i.test(errors)) continue; // a shorter life
           if (/scope/i.test(errors)) break; // fewer scopes
           return { error: `GitLab didn't make the token: ${said}` };
