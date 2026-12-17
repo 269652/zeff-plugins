@@ -9869,5 +9869,7 @@
   "How to build the environment, what an earlier run found out, what to look at …": "Wie die Umgebung aufgebaut wird, was ein früherer Lauf herausfand, worauf zu achten ist …",
   "Posting … the card shows when it is there.": "Wird gepostet … die Karte zeigt, wann der Kommentar da ist.",
   "Posting to {ref} failed:": "Das Posten in {ref} ist fehlgeschlagen:",
-  "Post again": "Noch einmal posten"
+  "Post again": "Noch einmal posten",
+  "Reported done by the agent — not ticked off yet": "Vom Agenten als erledigt gemeldet — noch nicht abgehakt",
+  "{n} reported done, not ticked off": "{n} als erledigt gemeldet, nicht abgehakt"
 }
