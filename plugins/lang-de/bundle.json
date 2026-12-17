@@ -9898,5 +9898,7 @@
   "Not asked for.": "Nicht verlangt.",
   "Implement the feedback ({n})": "Feedback umsetzen ({n})",
   "New comments on its merge request — the agent goes back to work with them": "Neue Kommentare im Merge-Request — der Agent geht damit zurück in die Arbeit",
-  "The login ({kind}) is kept for the project — the step runs again with it.": "Der Zugang ({kind}) ist für das Projekt gespeichert — der Schritt läuft damit noch einmal."
+  "The login ({kind}) is kept for the project — the step runs again with it.": "Der Zugang ({kind}) ist für das Projekt gespeichert — der Schritt läuft damit noch einmal.",
+  "What the agent is doing": "Was der Agent gerade macht",
+  "Nothing yet …": "Noch nichts …"
 }

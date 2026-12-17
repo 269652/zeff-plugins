@@ -1549,7 +1549,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.45",
+      "version": "1.0.46",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1571,8 +1571,8 @@
         ]
       },
       "files": 2,
-      "size": 891481,
-      "hash": "b082fe281d9c7e61eeff83163a8356a168387cf4de014eac6b3fb74d9d0306d6"
+      "size": 891580,
+      "hash": "bcb13aa0845ecc5ca326b05ff1dc4d8c6847a916bcd37a1a8d34518f387d08a2"
     },
     {
       "id": "lang-es",
