@@ -73,6 +73,33 @@ async function open(p, url, wait) {
 }
 
 /** Where the page is, in a few lines: its address, title, headings. */
+/**
+ * What a key did: whether the page was loaded anew while it was pressed and a moment after — also a form sent by POST to the same
+ * address (the address alone doesn't tell it) — and, without one, which element had the focus (Enter on the page's body sends nothing).
+ */
+async function keyOutcome(p, press) {
+  const loads = [];
+  const onRequest = (r) => {
+    if (r.isNavigationRequest() && r.frame() === p.mainFrame()) loads.push(r.method());
+  };
+  p.on("request", onRequest);
+  try {
+    await press();
+    await p.waitForTimeout(400);
+    if (loads.length) await p.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => undefined);
+    else await p.waitForLoadState("domcontentloaded", { timeout: 2500 }).catch(() => undefined);
+  } finally {
+    p.off("request", onRequest);
+  }
+  if (loads.length) return { loaded: true, line: `Die Seite wurde neu geladen (${loads.at(-1)}${loads.at(-1) === "POST" ? " — die Adresse kann gleich bleiben, die Ergebnisse sind trotzdem neu" : ""}).` };
+  const focus = await p.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return "die Seite selbst (kein Feld hatte den Fokus)";
+    return `<${e.tagName.toLowerCase()}${e.id ? ` id=${e.id}` : ""}${e.getAttribute("name") ? ` name=${e.getAttribute("name")}` : ""}>`;
+  }).catch(() => "?");
+  return { loaded: false, line: `Keine Seite geladen. Die Taste ging an: ${focus}.` };
+}
+
 async function where(p, res) {
   const heads = await p
     .$$eval("h1, h2, h3", (hs) => hs.map((h) => `${h.tagName.toLowerCase()} ${(h.textContent ?? "").replace(/\s+/g, " ").trim()}`).filter((x) => x.length > 3).slice(0, 30))
@@ -193,7 +220,7 @@ const TOOLS = [
   },
   {
     name: "browser_fill",
-    description: "Ein Eingabefeld (CSS-Selector oder Beschriftung als text) mit einem Wert füllen; submit: danach Enter drücken.",
+    description: "Ein Eingabefeld (CSS-Selector oder Beschriftung als text) mit einem Wert füllen; submit: danach Enter im Feld drücken — sagt, ob Enter die Seite neu lud (auch ein POST an dieselbe Adresse) oder nicht.",
     inputSchema: obj({ selector: str("CSS-Selector"), text: str("Beschriftung des Felds"), value: str("Wert"), submit: bool("danach Enter") }, ["value"]),
     run: async (a) => {
       const p = await tab();
@@ -207,6 +234,7 @@ const TOOLS = [
         const ok = await el
           .evaluate((x, v) => {
             x.value = v;
+            x.focus();
             x.dispatchEvent(new Event("input", { bubbles: true }));
             x.dispatchEvent(new Event("change", { bubbles: true }));
             return true;
@@ -216,13 +244,12 @@ const TOOLS = [
         note = `(Normales Ausfüllen ging nicht — ${why(e)}. Den Wert im Seiten-Code gesetzt.)\n`;
       }
       if (a.submit) {
-        const url = p.url();
-        await el.press("Enter", { timeout: 4000 }).catch(() => undefined);
-        await p.waitForLoadState("domcontentloaded", { timeout: 5000 }).catch(() => undefined);
-        // (Enter didn't send it — its form sent as a click on its button would)
-        if (p.url() === url) {
-          const sent = await el.evaluate((x) => (x.form ? (x.form.requestSubmit(), true) : false)).catch(() => false);
-          if (sent) await p.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => undefined);
+        const k = await keyOutcome(p, () => el.press("Enter", { timeout: 4000 }).catch(() => undefined));
+        note += `Enter: ${k.line}\n`;
+        // (Enter sent nothing — its form sent as a click on its button would; said, so a check of Enter isn't taken for passed)
+        if (!k.loaded) {
+          const sent = await keyOutcome(p, () => el.evaluate((x) => (x.form ? (x.form.requestSubmit(), true) : false)).catch(() => false));
+          if (sent.loaded) note += "Enter hat das Formular NICHT abgeschickt — es wurde stattdessen wie mit seinem Knopf abgeschickt (requestSubmit).\n";
         }
       }
       return `${note}${await where(p)}`;
@@ -240,13 +267,12 @@ const TOOLS = [
   },
   {
     name: "browser_press",
-    description: "Eine Taste drücken (Enter, Escape, Tab, ArrowDown …) — auf einem Element (selector) oder der Seite.",
+    description: "Eine Taste drücken (Enter, Escape, Tab, ArrowDown …) — auf einem Element (selector: dort hinein, z. B. Enter im Suchfeld) oder dem, was den Fokus hat. Sagt, ob die Seite danach neu geladen wurde (auch ein POST an dieselbe Adresse) und sonst, welches Element die Taste bekam.",
     inputSchema: obj({ key: str("Taste"), selector: str("CSS-Selector (optional)") }, ["key"]),
     run: async (a) => {
       const p = await tab();
-      if (a.selector) await p.locator(String(a.selector)).first().press(String(a.key));
-      else await p.keyboard.press(String(a.key));
-      return where(p);
+      const k = await keyOutcome(p, () => (a.selector ? p.locator(String(a.selector)).first().press(String(a.key)) : p.keyboard.press(String(a.key))));
+      return `${a.key}: ${k.line}\n${await where(p)}`;
     },
   },
   {
