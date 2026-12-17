@@ -2830,8 +2830,8 @@
         ]
       },
       "files": 4,
-      "size": 35016,
-      "hash": "c278e2b0d0bef3b73421bbfdf177555de47285c7e6e3a9ee6b46258d93009ad1",
+      "size": 35036,
+      "hash": "d7475a0947a2b77566c8fe47456857fb06aa360a9e4f60ac38d10aa85c226605",
       "readme": "An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages`, `typo3_children`,\n`typo3_content`, `typo3_record`, `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`.\n\nThey work in a step on a test system whose environment has a TYPO3 backend sign-in: Zeff signs the QA browser in\n(`ZEFF_BROWSER_CDP`, the backend at `ZEFF_CMS_URL`), and `typo3-data.cjs` drives it with Playwright, saving through TYPO3's\nDataHandler as that editor. Anywhere else a tool says what is missing."
     },
     {
