@@ -7426,6 +7426,7 @@
   "The Chrono export skips these entries until you pick the project's job below.": "Der Chrono-Export überspringt diese Buchungen, bis du unten den Job des Projekts wählst.",
   "The Claude CLI (claude), signed in.": "Die Claude CLI (claude), angemeldet.",
   "The Claude CLI isn't installed — it reads pictures and scanned PDFs.": "Die Claude-CLI ist nicht installiert — sie liest Bilder und gescannte PDFs.",
+  "Pictures and scanned PDFs are read by the AI: install the Copilot CLI or the Claude CLI and sign in.": "Bilder und gescannte PDFs liest die KI: Installiere die Copilot-CLI oder die Claude-CLI und melde dich an.",
   "The Claude CLI or a key is needed: Settings → Web search.": "Nötig ist die Claude-CLI oder ein Schlüssel: Einstellungen → Websuche.",
   "The Claude CLI wasn't found — install Claude Code, or set CLAUDE_CLI.": "Die Claude CLI wurde nicht gefunden — installiere Claude Code oder setze CLAUDE_CLI.",
   "The Claude CLI wasn't found.": "Die Claude CLI wurde nicht gefunden.",
