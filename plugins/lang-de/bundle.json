@@ -9905,5 +9905,11 @@
   "A tool keeps failing for the agents: {tool}": "Ein Werkzeug scheitert bei den Agenten immer wieder: {tool}",
   "Zeff can look into it and repair the tool — 🩹 on the Problems page.": "Zeff kann nachsehen und das Werkzeug reparieren — 🩹 auf der Seite Probleme.",
   "The agents wrote themselves a tool: {name} — switch it on?": "Die Agenten haben sich ein Werkzeug geschrieben: {name} — einschalten?",
-  "A plugin with an MCP server for the agents. It runs only once you switch it on; there you see what it asks for.": "Ein Plugin mit einem MCP-Server für die Agenten. Es läuft erst, wenn du es einschaltest; dort siehst du, was es braucht."
+  "A plugin with an MCP server for the agents. It runs only once you switch it on; there you see what it asks for.": "Ein Plugin mit einem MCP-Server für die Agenten. Es läuft erst, wenn du es einschaltest; dort siehst du, was es braucht.",
+  "Whole report": "Ganzer Bericht",
+  "Its findings go back into implementation — the change is made, then checked again": "Die Befunde gehen zurück in die Umsetzung — die Änderung wird gemacht, dann erneut geprüft",
+  "Only a step that failed can be fixed.": "Nur ein gescheiterter Schritt lässt sich beheben.",
+  "The failure couldn't be kept as a problem.": "Der Fehler ließ sich nicht als Problem festhalten.",
+  "Zeff looks into why it failed and repairs it — problem {id} on the Problems page. Then “Again”.": "Zeff sieht nach, warum es scheiterte, und repariert es — Problem {id} auf der Seite Probleme. Danach „Nochmal“.",
+  "Zeff looks into why it failed and repairs that (the agents' instructions, their tools, the test system) — then “Again”": "Zeff sieht nach, warum es scheiterte, und repariert das (die Anweisungen der Agenten, ihre Werkzeuge, das Testsystem) — danach „Nochmal“"
 }
