@@ -9871,5 +9871,9 @@
   "Posting to {ref} failed:": "Das Posten in {ref} ist fehlgeschlagen:",
   "Post again": "Noch einmal posten",
   "Reported done by the agent — not ticked off yet": "Vom Agenten als erledigt gemeldet — noch nicht abgehakt",
-  "{n} reported done, not ticked off": "{n} als erledigt gemeldet, nicht abgehakt"
+  "{n} reported done, not ticked off": "{n} als erledigt gemeldet, nicht abgehakt",
+  "Afterwards": "Danach",
+  "Only QA afterwards (skip Code Review)": "Danach nur QA (Code Review überspringen)",
+  "Code Review and QA afterwards": "Danach Code Review und QA",
+  "Only QA follows.": "Nur QA folgt."
 }
