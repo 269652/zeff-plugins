@@ -232,6 +232,38 @@
       "readme": "Zeff's Browser as a plugin. Zeff's AI (agents through the MCP, the Workspace chat) gets `browser_open`: a public page opened in an\nautomated Chrome, including pages that only load with JavaScript, read as text, links and pictures, with optional steps (click, fill,\npress, wait, scroll)."
     },
     {
+      "id": "browser-mcp",
+      "name": "Browser MCP",
+      "version": "1.0.0",
+      "description": "An MCP server for the agents on a test system: the QA browser Zeff keeps open (signed in to the CMS, sending the site's basic auth itself) through tools instead of Playwright scripts they write — open a page, read and find text, click, fill, choose, press, list links and choices, take screenshots. One tab of its own, kept between calls; the browser itself is left alone. No password passes through it.",
+      "keywords": [
+        "browser",
+        "mcp",
+        "testing",
+        "playwright",
+        "screenshots"
+      ],
+      "category": "developer",
+      "icon": "🧭",
+      "author": "Zeff",
+      "path": "plugins/browser-mcp",
+      "permissions": [
+        "exec"
+      ],
+      "requires": {
+        "apiVersion": 1
+      },
+      "adds": {
+        "mcpServers": [
+          "browser"
+        ]
+      },
+      "files": 3,
+      "size": 16837,
+      "hash": "11363b851cd5e56d87c7ecd9a9271be07a9c125263e0aaa7939aa758a1b30d80",
+      "readme": "An MCP server every code agent gets (`ext-browser-mcp-browser`): the tools `browser_open`, `browser_text`, `browser_find`,\n`browser_click`, `browser_fill`, `browser_select`, `browser_press`, `browser_options`, `browser_links`, `browser_screenshot`,\n`browser_eval`."
+    },
+    {
       "id": "calendar-ext",
       "name": "Calendar",
       "version": "0.1.0",
