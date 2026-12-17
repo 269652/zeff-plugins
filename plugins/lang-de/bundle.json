@@ -9889,5 +9889,11 @@
   "Back to work with the {n} open steps of the plan.": "Zurück in Arbeit mit den {n} offenen Schritten des Plans.",
   "The agent goes on in its session and finishes the steps not ticked off; the checkers then check what changed": "Der Agent macht in seiner Sitzung weiter und setzt die nicht abgehakten Schritte fertig um; danach prüfen die Prüfer, was sich geändert hat",
   "Sending back …": "Schicke zurück …",
-  "Back to work: finish the {n} open steps": "Zurück in Arbeit: die {n} offenen Schritte fertig umsetzen"
+  "Back to work: finish the {n} open steps": "Zurück in Arbeit: die {n} offenen Schritte fertig umsetzen",
+  "Dismissed — not done": "Verworfen — nicht umgesetzt",
+  "{n} dismissed": "{n} verworfen",
+  "Back to work: take up the {n} dismissed steps": "Zurück in Arbeit: die {n} verworfenen Schritte doch umsetzen",
+  "Agent: make the content on test (when asked for)": "Agent: Content auf Test anlegen (wenn verlangt)",
+  "Only when (agent steps, optional — the agent judges it from the ticket and the chats; else skipped)": "Nur wenn (Agent-Schritte, optional — der Agent beurteilt es am Ticket und an den Chats; sonst übersprungen)",
+  "Not asked for.": "Nicht verlangt."
 }
