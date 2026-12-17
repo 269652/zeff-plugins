@@ -234,7 +234,7 @@
     {
       "id": "browser-mcp",
       "name": "Browser MCP",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "An MCP server for the agents on a test system: the QA browser Zeff keeps open (signed in to the CMS, sending the site's basic auth itself) through tools instead of Playwright scripts they write — open a page, read and find text, click, fill, choose, press, list links and choices, take screenshots. One tab of its own, kept between calls; the browser itself is left alone. No password passes through it.",
       "keywords": [
         "browser",
@@ -259,8 +259,8 @@
         ]
       },
       "files": 3,
-      "size": 16837,
-      "hash": "11363b851cd5e56d87c7ecd9a9271be07a9c125263e0aaa7939aa758a1b30d80",
+      "size": 21151,
+      "hash": "9059652320573dc5ee7c00a9fdd099f804ccdb258ce41bc8e2be4a388200c2ab",
       "readme": "An MCP server every code agent gets (`ext-browser-mcp-browser`): the tools `browser_open`, `browser_text`, `browser_find`,\n`browser_click`, `browser_fill`, `browser_select`, `browser_press`, `browser_options`, `browser_links`, `browser_screenshot`,\n`browser_eval`."
     },
     {

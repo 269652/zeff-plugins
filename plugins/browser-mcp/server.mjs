@@ -80,11 +80,66 @@ async function where(p, res) {
   return [`${res ? `${res.status()} ` : ""}${p.url()}`, `Titel: ${await p.title().catch(() => "")}`, ...(heads.length ? ["Überschriften:", ...heads.map((h) => `- ${h}`)] : [])].join("\n");
 }
 
-/** An element by CSS selector or by its visible text. */
-function locate(p, a) {
-  if (a.selector) return p.locator(String(a.selector)).first();
-  if (a.text) return p.getByText(String(a.text), { exact: !!a.exact }).first();
-  throw new Error("selector oder text angeben.");
+/**
+ * The element a person means: by CSS selector, or by its name the ways a page gives it — for a click a button or link of that name
+ * first, then a visible text; for a field its label, its placeholder, its name as a text box or search box. Only visible ones count
+ * when there are any. Null: none at all.
+ */
+async function find(p, a, kind) {
+  if (a.selector) {
+    const all = p.locator(String(a.selector));
+    const vis = all.filter({ visible: true });
+    return (await vis.count()) ? vis.first() : (await all.count()) ? all.first() : null;
+  }
+  const t = String(a.text ?? "");
+  if (!t) throw new Error("selector oder text angeben.");
+  const exact = !!a.exact;
+  const ways =
+    kind === "field"
+      ? [p.getByLabel(t, { exact }), p.getByPlaceholder(t, { exact }), p.getByRole("searchbox", { name: t, exact }), p.getByRole("textbox", { name: t, exact }), p.getByRole("combobox", { name: t, exact })]
+      : [p.getByRole("button", { name: t, exact }), p.getByRole("link", { name: t, exact }), p.getByRole("button", { name: t }), p.getByRole("link", { name: t }), p.getByText(t, { exact })];
+  for (const w of ways) {
+    const vis = w.filter({ visible: true });
+    if (await vis.count()) return vis.first();
+  }
+  for (const w of ways) if (await w.count()) return w.first();
+  return null;
+}
+
+/** Why Playwright waited in vain — the line of its log that says it (something on top, not visible …), not only "Timeout". */
+function why(e) {
+  const msg = e instanceof Error ? e.message : String(e);
+  // (Playwright's log comes with terminal colours)
+  // eslint-disable-next-line no-control-regex
+  const lines = msg.replace(/\x1b\[[0-9;]*m/g, "").split("\n").map((l) => l.trim().replace(/^- /, ""));
+  return lines.findLast((l) => /intercepts pointer events|not visible|not enabled|not stable|outside of the viewport|detached/.test(l)) ?? lines[0];
+}
+
+/**
+ * A click as a person makes it: on a visible match (a hidden one first — the screen reader's "Suche starten" in a button — is passed
+ * over; a hidden text in a visible button clicks the button). When something lies on top (a cookie banner, a sticky header) or it
+ * won't become clickable: clicked in the page itself (the element's own click(), which submits a form like a real one) — and said so.
+ * Returns a note, or "" when the click went as usual.
+ */
+async function click(p, a) {
+  const target = await find(p, a, "click");
+  if (!target) throw new Error(`Nichts gefunden für ${a.selector ? `„${a.selector}“` : `den Text „${a.text}“`} auf ${p.url()}.`);
+  try {
+    await target.click({ timeout: 4000 });
+    return "";
+  } catch (e) {
+    const reason = why(e);
+    // (in the page itself: the element — or the button, link … a hidden text sits in)
+    const done = await target
+      .evaluate((el) => {
+        const hit = el.closest("button, a[href], [role=button], input[type=submit], input[type=button], label, summary") ?? el;
+        hit.click();
+        return `${hit.tagName.toLowerCase()}${hit.id ? `#${hit.id}` : ""}${hit.getAttribute("name") ? `[name=${hit.getAttribute("name")}]` : ""}`;
+      })
+      .catch(() => null);
+    if (!done) throw new Error(`Klick ging nicht: ${reason}`);
+    return `(Normaler Klick ging nicht — ${reason}. Im Seiten-Code auf ${done} geklickt.)`;
+  }
 }
 
 // ---- the tools
@@ -131,9 +186,9 @@ const TOOLS = [
     inputSchema: obj({ selector: str("CSS-Selector"), text: str("sichtbarer Text"), exact: bool("Text genau so") }),
     run: async (a) => {
       const p = await tab();
-      await locate(p, a).click();
+      const said = await click(p, a);
       await p.waitForLoadState("domcontentloaded", { timeout: 5000 }).catch(() => undefined);
-      return where(p);
+      return `${said ? `${said}\n` : ""}${await where(p)}`;
     },
   },
   {
@@ -142,13 +197,35 @@ const TOOLS = [
     inputSchema: obj({ selector: str("CSS-Selector"), text: str("Beschriftung des Felds"), value: str("Wert"), submit: bool("danach Enter") }, ["value"]),
     run: async (a) => {
       const p = await tab();
-      const el = a.selector ? p.locator(String(a.selector)).first() : p.getByLabel(String(a.text ?? "")).first();
-      await el.fill(String(a.value));
-      if (a.submit) {
-        await el.press("Enter");
-        await p.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => undefined);
+      const el = await find(p, a, "field");
+      if (!el) throw new Error(`Kein Feld gefunden für ${a.selector ? `„${a.selector}“` : `„${a.text}“ (Beschriftung, Platzhalter oder Name)`} auf ${p.url()} — browser_eval mit document.querySelectorAll('input') zeigt, welche es gibt.`);
+      let note = "";
+      try {
+        await el.fill(String(a.value), { timeout: 4000 });
+      } catch (e) {
+        // (covered or not typeable as Playwright likes: the value set in the page, with the events a page listens to)
+        const ok = await el
+          .evaluate((x, v) => {
+            x.value = v;
+            x.dispatchEvent(new Event("input", { bubbles: true }));
+            x.dispatchEvent(new Event("change", { bubbles: true }));
+            return true;
+          }, String(a.value))
+          .catch(() => false);
+        if (!ok) throw new Error(`Ausfüllen ging nicht: ${why(e)}`);
+        note = `(Normales Ausfüllen ging nicht — ${why(e)}. Den Wert im Seiten-Code gesetzt.)\n`;
       }
-      return where(p);
+      if (a.submit) {
+        const url = p.url();
+        await el.press("Enter", { timeout: 4000 }).catch(() => undefined);
+        await p.waitForLoadState("domcontentloaded", { timeout: 5000 }).catch(() => undefined);
+        // (Enter didn't send it — its form sent as a click on its button would)
+        if (p.url() === url) {
+          const sent = await el.evaluate((x) => (x.form ? (x.form.requestSubmit(), true) : false)).catch(() => false);
+          if (sent) await p.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => undefined);
+        }
+      }
+      return `${note}${await where(p)}`;
     },
   },
   {
@@ -217,7 +294,7 @@ const TOOLS = [
       if (a.width) await p.setViewportSize({ width: Number(a.width), height: before?.height ?? 900 });
       try {
         if (a.url) await open(p, a.url);
-        for (const c of a.clicks ?? []) await p.locator(String(c)).first().click();
+        for (const c of a.clicks ?? []) await click(p, { selector: String(c) });
         if (a.wait_ms) await p.waitForTimeout(Math.min(Number(a.wait_ms), 15000));
         fs.mkdirSync(path.dirname(file), { recursive: true });
         if (a.selector) await p.locator(String(a.selector)).first().screenshot({ path: file });
@@ -260,7 +337,7 @@ async function handle(m) {
         const text = await tool.run(m.params?.arguments ?? {});
         return send({ id: m.id, result: { content: [{ type: "text", text: String(text) }], isError: false } });
       } catch (e) {
-        const msg = e instanceof Error ? e.message.split("\n")[0] : String(e);
+        const msg = why(e);
         // (the tab gone with an error: a fresh one next time)
         return send({ id: m.id, result: { content: [{ type: "text", text: `Fehler: ${msg}${page && !page.isClosed() ? `\nOffen: ${page.url()}` : ""}` }], isError: true } });
       }
