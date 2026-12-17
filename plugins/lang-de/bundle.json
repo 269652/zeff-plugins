@@ -9901,5 +9901,9 @@
   "The login ({kind}) is kept for the project — the step runs again with it.": "Der Zugang ({kind}) ist für das Projekt gespeichert — der Schritt läuft damit noch einmal.",
   "What the agent is doing": "Was der Agent gerade macht",
   "Nothing yet …": "Noch nichts …",
-  "Starting — the test system, the project's briefing and the QA browser are made ready …": "Wird gestartet — Testsystem, Briefing des Projekts und QA-Browser werden vorbereitet …"
+  "Starting — the test system, the project's briefing and the QA browser are made ready …": "Wird gestartet — Testsystem, Briefing des Projekts und QA-Browser werden vorbereitet …",
+  "A tool keeps failing for the agents: {tool}": "Ein Werkzeug scheitert bei den Agenten immer wieder: {tool}",
+  "Zeff can look into it and repair the tool — 🩹 on the Problems page.": "Zeff kann nachsehen und das Werkzeug reparieren — 🩹 auf der Seite Probleme.",
+  "The agents wrote themselves a tool: {name} — switch it on?": "Die Agenten haben sich ein Werkzeug geschrieben: {name} — einschalten?",
+  "A plugin with an MCP server for the agents. It runs only once you switch it on; there you see what it asks for.": "Ein Plugin mit einem MCP-Server für die Agenten. Es läuft erst, wenn du es einschaltest; dort siehst du, was es braucht."
 }
