@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "team-setup",
   "name": "Team setup",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A team’s guided setup in the setup assistant: Jira and Confluence (signed in in the browser — Zeff makes its own tokens there), the team’s Jira boards, GitLab and its projects cloned next to Zeff, the agents’ MCP servers (Figma, Jira) and the agents board, with a card in Today. Each step is a block of the view language. Its probes keep an eye on what it set up (Jira, its boards, GitLab, the projects, the agents board, Jira’s sync): one that stops holding is a problem Zeff repairs or tells you about.",
   "author": "Zeff",
   "keywords": [
@@ -101,14 +101,17 @@
         }
       }
     ],
-    "todayCards": [
+    "slotItems": [
       {
+        "slot": "today.cards",
         "id": "agents-board",
         "block": "team-setup.agents-board-card",
         "show": {
           "do": "workspace.agents-board",
           "is": "team && !seen"
-        }
+        },
+        "weight": 2,
+        "why": "Your team has an agents board you haven't looked at yet"
       }
     ],
     "probes": [
