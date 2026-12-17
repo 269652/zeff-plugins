@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "browser-mcp",
   "name": "Browser MCP",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "An MCP server for the agents on a test system: the QA browser Zeff keeps open (signed in to the CMS, sending the site's basic auth itself) through tools instead of Playwright scripts they write — open a page, read and find text, click, fill, choose, press, list links and choices, take screenshots. One tab of its own, kept between calls; the browser itself is left alone. No password passes through it.",
   "author": "Zeff",
   "keywords": ["browser", "mcp", "testing", "playwright", "screenshots"],

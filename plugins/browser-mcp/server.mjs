@@ -73,25 +73,42 @@ async function open(p, url, wait) {
 }
 
 /** Where the page is, in a few lines: its address, title, headings. */
+/** How long a key waits for the page it sent off (a search on a test system may take its time). */
+const KEY_WAIT_MS = Number(process.env.ZEFF_BROWSER_KEY_WAIT_MS ?? 30000);
+
 /**
  * What a key did: whether the page was loaded anew while it was pressed and a moment after — also a form sent by POST to the same
  * address (the address alone doesn't tell it) — and, without one, which element had the focus (Enter on the page's body sends nothing).
+ * The press itself doesn't wait for the page (it would give up after 10 s and look like Enter did nothing): the new page is waited for
+ * here, up to KEY_WAIT_MS — longer, it says the form was sent and the page still loads.
  */
 async function keyOutcome(p, press) {
   const loads = [];
   const onRequest = (r) => {
     if (r.isNavigationRequest() && r.frame() === p.mainFrame()) loads.push(r.method());
   };
+  let arrived;
+  const navigated = new Promise((r) => (arrived = r));
+  const onNavigated = (f) => {
+    if (f === p.mainFrame()) arrived(true);
+  };
   p.on("request", onRequest);
+  p.on("framenavigated", onNavigated);
+  let still = false;
   try {
     await press();
     await p.waitForTimeout(400);
-    if (loads.length) await p.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => undefined);
-    else await p.waitForLoadState("domcontentloaded", { timeout: 2500 }).catch(() => undefined);
+    if (loads.length) {
+      still = !(await Promise.race([navigated, new Promise((r) => setTimeout(() => r(false), KEY_WAIT_MS))]));
+      if (!still) await p.waitForLoadState("domcontentloaded", { timeout: 10000 }).catch(() => undefined);
+    } else await p.waitForLoadState("domcontentloaded", { timeout: 2500 }).catch(() => undefined);
   } finally {
     p.off("request", onRequest);
+    p.off("framenavigated", onNavigated);
   }
-  if (loads.length) return { loaded: true, line: `Die Seite wurde neu geladen (${loads.at(-1)}${loads.at(-1) === "POST" ? " — die Adresse kann gleich bleiben, die Ergebnisse sind trotzdem neu" : ""}).` };
+  const how = `${loads.at(-1)}${loads.at(-1) === "POST" ? " — die Adresse kann gleich bleiben, die Ergebnisse sind trotzdem neu" : ""}`;
+  if (still) return { loaded: true, line: `Abgeschickt (${loads.at(-1)}) — die neue Seite lädt nach ${Math.round(KEY_WAIT_MS / 1000)} s noch. Was unten steht, ist noch die alte Seite: gleich mit browser_text noch einmal ansehen.` };
+  if (loads.length) return { loaded: true, line: `Die Seite wurde neu geladen (${how}).` };
   const focus = await p.evaluate(() => {
     const e = document.activeElement;
     if (!e || e === document.body) return "die Seite selbst (kein Feld hatte den Fokus)";
@@ -244,7 +261,7 @@ const TOOLS = [
         note = `(Normales Ausfüllen ging nicht — ${why(e)}. Den Wert im Seiten-Code gesetzt.)\n`;
       }
       if (a.submit) {
-        const k = await keyOutcome(p, () => el.press("Enter", { timeout: 4000 }).catch(() => undefined));
+        const k = await keyOutcome(p, () => el.press("Enter", { timeout: 4000, noWaitAfter: true }).catch(() => undefined));
         note += `Enter: ${k.line}\n`;
         // (Enter sent nothing — its form sent as a click on its button would; said, so a check of Enter isn't taken for passed)
         if (!k.loaded) {
@@ -271,7 +288,7 @@ const TOOLS = [
     inputSchema: obj({ key: str("Taste"), selector: str("CSS-Selector (optional)") }, ["key"]),
     run: async (a) => {
       const p = await tab();
-      const k = await keyOutcome(p, () => (a.selector ? p.locator(String(a.selector)).first().press(String(a.key)) : p.keyboard.press(String(a.key))));
+      const k = await keyOutcome(p, () => (a.selector ? p.locator(String(a.selector)).first().press(String(a.key), { noWaitAfter: true }) : p.keyboard.press(String(a.key))));
       return `${a.key}: ${k.line}\n${await where(p)}`;
     },
   },
