@@ -9876,5 +9876,7 @@
   "Only QA afterwards (skip Code Review)": "Danach nur QA (Code Review überspringen)",
   "Code Review and QA afterwards": "Danach Code Review und QA",
   "Only QA follows.": "Nur QA folgt.",
-  "Agents: {steps} steps on {boards} boards, {cards} cards and {projects} projects follow.": "Agenten: {steps} Schritte auf {boards} Boards, {cards} Karten und {projects} Projekte ziehen mit."
+  "Agents: {steps} steps on {boards} boards, {cards} cards and {projects} projects follow.": "Agenten: {steps} Schritte auf {boards} Boards, {cards} Karten und {projects} Projekte ziehen mit.",
+  "The job's merge request — its checks are through": "Der Merge Request dieses Auftrags — die Prüfungen sind durch",
+  "There is no open merge request of this job to merge (any more).": "Dieser Auftrag hat (mehr) keinen offenen Merge Request zum Mergen."
 }
