@@ -3058,6 +3058,7 @@
   "Facts and notes": "Fakten und Notizen",
   "Fail": "Abbrechen mit Fehler",
   "failed": "fehlgeschlagen",
+  "skipped": "übersprungen",
   "Failed": "Fehlgeschlagen",
   "Failed {n} times in a row: {message}": "{n}-mal in Folge fehlgeschlagen: {message}",
   "Failed or cut off": "Fehlgeschlagen oder abgebrochen",
