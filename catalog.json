@@ -1549,7 +1549,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.41",
+      "version": "1.0.42",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1571,8 +1571,8 @@
         ]
       },
       "files": 2,
-      "size": 889685,
-      "hash": "a13bcf43bce3d131e2213453351ac022c40fc66409b6a09b1cca1729cd0e27a5"
+      "size": 890499,
+      "hash": "e7f560baf15fd8758c4e352817913bfc66e9c514bbde86f2fe86c73f42a1dd17"
     },
     {
       "id": "lang-es",
@@ -2804,7 +2804,7 @@
     {
       "id": "typo3-mcp",
       "name": "TYPO3 MCP",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "An MCP server for the agents on a TYPO3 test system: they read the page tree, a page's content and the records' real fields, and make, change, hide or delete pages and content — through the QA browser Zeff keeps signed in (Playwright), saved by TYPO3's own record saving, as the signed-in editor. For a step after review such as \"Make the pages on Test\". No password passes through it.",
       "keywords": [
         "typo3",
@@ -2830,8 +2830,8 @@
         ]
       },
       "files": 4,
-      "size": 28183,
-      "hash": "59a73c848c95c9744fcd60b36db37d6761d97ff236e061d64ca29f04339947f9",
+      "size": 35016,
+      "hash": "c278e2b0d0bef3b73421bbfdf177555de47285c7e6e3a9ee6b46258d93009ad1",
       "readme": "An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages`, `typo3_children`,\n`typo3_content`, `typo3_record`, `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`.\n\nThey work in a step on a test system whose environment has a TYPO3 backend sign-in: Zeff signs the QA browser in\n(`ZEFF_BROWSER_CDP`, the backend at `ZEFF_CMS_URL`), and `typo3-data.cjs` drives it with Playwright, saving through TYPO3's\nDataHandler as that editor. Anywhere else a tool says what is missing."
     },
     {

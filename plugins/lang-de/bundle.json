@@ -9882,5 +9882,12 @@
   "What {stage} checked is enough: its worker stops, and the job goes on to {next}": "Was {stage} geprüft hat, reicht: der Agent stoppt, und der Auftrag geht weiter nach {next}",
   "{stage} approved — on to {next}.": "{stage} freigegeben — weiter nach {next}.",
   "Approve {stage} → {next}": "{stage} freigeben → {next}",
-  "Approving …": "Gebe frei …"
+  "Approving …": "Gebe frei …",
+  "Empty: the one its branch or title names.": "Leer: das, das Branch oder Titel nennt.",
+  "assign": "zuweisen",
+  "Ticket {key} — its card and acceptance criteria belong to this review now.": "Ticket {key} — seine Karte und Akzeptanzkriterien gehören jetzt zu diesem Review.",
+  "Back to work with the {n} open steps of the plan.": "Zurück in Arbeit mit den {n} offenen Schritten des Plans.",
+  "The agent goes on in its session and finishes the steps not ticked off; the checkers then check what changed": "Der Agent macht in seiner Sitzung weiter und setzt die nicht abgehakten Schritte fertig um; danach prüfen die Prüfer, was sich geändert hat",
+  "Sending back …": "Schicke zurück …",
+  "Back to work: finish the {n} open steps": "Zurück in Arbeit: die {n} offenen Schritte fertig umsetzen"
 }

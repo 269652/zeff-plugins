@@ -46,14 +46,14 @@ const TOOLS = [
   {
     name: "typo3_record",
     description:
-      "Die echten Feldnamen und Werte eines Datensatzes und seine Inline-Kinder — Feldnamen nie raten, hier nachsehen. Ohne uid, mit new_on_page (und ctype für tt_content): die Felder eines neuen Datensatzes dieses Typs.",
+      "Die echten Feldnamen und Werte eines Datensatzes, seine Inline-Kinder und die Einstellungen eines Plugins (FlexForm: pi_flexform[data][<Blatt>][lDEF][<Einstellung>][vDEF]) — Feldnamen nie raten, hier nachsehen. Bei Auswahlfeldern stehen die Werte, die TYPO3 annimmt. Ohne uid, mit new_on_page (und ctype für tt_content): die Felder eines neuen Datensatzes dieses Typs. Tipp: Ein schon eingerichtetes Element desselben Plugins (z. B. auf der Hauptseite) zeigt dir, wie seine Einstellungen aussehen.",
     inputSchema: obj({ table: str("Tabelle: pages, tt_content, eine Kind-Tabelle …"), uid: int("uid des Datensatzes"), new_on_page: int("Seite eines neuen Datensatzes"), ctype: str("CType eines neuen Inhaltselements") }, ["table"]),
     args: (a) => (a.uid ? ["record", String(a.table), String(a.uid)] : ["record", String(a.table), "new", String(a.new_on_page ?? 0), ...(a.ctype ? [String(a.ctype)] : [])]),
   },
   {
     name: "typo3_write",
     description:
-      'Seiten und Datensätze anlegen oder ändern — wie TYPO3s DataHandler sie nimmt: {"data": {"pages": {"NEW1": {"pid": 12, "title": "…"}}, "tt_content": {"NEW2": {"pid": "NEW1", "CType": "…", "colPos": 0}}}}. Neue heißen NEW…, ein NEW-Schlüssel kann pid eines anderen sein; vorhandene mit ihrer uid. Alles in EINEM Aufruf. Die Antwort nennt die uids der neuen Seiten.',
+      'Seiten und Datensätze anlegen oder ändern — wie TYPO3s DataHandler sie nimmt: {"data": {"pages": {"NEW1": {"pid": 12, "title": "…"}}, "tt_content": {"NEW2": {"pid": "NEW1", "CType": "…", "colPos": 0}}}}. Neue heißen NEW…, ein NEW-Schlüssel kann pid eines anderen sein; vorhandene mit ihrer uid. Alles in EINEM Aufruf. Die Antwort nennt die uids der neuen Seiten (die neueste mit dem Titel; ältere gleichnamige stehen getrennt dabei). Plugin-Einstellungen verschachtelt wie typo3_record ihren Pfad zeigt: {"pi_flexform": {"data": {"sDEF": {"lDEF": {"search.targetPage": {"vDEF": "123"}}}}}}; ein neues Element eines Abschnitts (Filter …) unter einem eigenen Schlüssel: {"search.query.filter": {"el": {"f1": {"field": {"el": {"field": {"vDEF": "…"}, "value": {"vDEF": "…"}}}}}}}. Verweisen Einstellungen auf neue Seiten (Ziel-Seite, Rücksprung), leg zuerst die Seiten an und dann die Inhalte mit deren uids — in Plugin-Einstellungen werden NEW-Schlüssel nicht ersetzt. Nach dem Speichern liest das Werkzeug die Plugin-Einstellungen zurück: „⚠ … NOT kept“ heißt, TYPO3 hat den Wert verworfen (meist ein Auswahlfeld, das ihn nicht anbietet) — nenn das im Bericht, rate keinen Ersatzwert.',
     inputSchema: obj({ data: { type: "object", description: "data: Tabelle → Schlüssel (NEW… oder uid) → Felder" }, cmd: { type: "object", description: "cmd des DataHandlers (optional)" } }, ["data"]),
     file: (a) => ({ data: a.data, ...(a.cmd ? { cmd: a.cmd } : {}) }),
     args: (_a, file) => ["write", file],
