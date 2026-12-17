@@ -118,6 +118,41 @@
       "readme": "Zeff's Agenda as a plugin: notes on a timeline, in projects, like the app Agenda. A note has a date or a range, can be put on the\nagenda, pinned and marked done, has tags and people; its text, checklists, tables and pictures are its page."
     },
     {
+      "id": "ai-switch",
+      "name": "AI switch",
+      "version": "1.0.0",
+      "description": "A button in the header that moves everything onto one AI at once: every AI task, every agent step of every agents board, the projects and the models chosen on the cards — onto GitHub Copilot with the model gpt-6-luna, or back onto Claude. For when one AI's credits are used up.",
+      "keywords": [
+        "ai",
+        "copilot",
+        "claude",
+        "agents",
+        "model"
+      ],
+      "category": "ai",
+      "icon": "🔀",
+      "author": "Zeff",
+      "path": "plugins/ai-switch",
+      "requires": {
+        "apiVersion": 1
+      },
+      "adds": {
+        "apps": [
+          {
+            "name": "AI switch",
+            "icon": "🔀",
+            "version": "1.0.0",
+            "pages": 1
+          }
+        ],
+        "pages": 1
+      },
+      "files": 4,
+      "size": 3930,
+      "hash": "ece612a1cc5db0c716547bd937beafca3e3dc1cce3fcfac95357bf3d1b65012d",
+      "readme": "A button in the header (🔀) that moves everything onto one AI at once — every AI task, every agent step of every agents board, the projects and the models chosen on the cards: onto GitHub Copilot with the model `gpt-6-luna`, or back onto Claude. It uses the kernel action `ai.use` (with `model`); a worker at work finishes its round on its AI first."
+    },
+    {
       "id": "auto-actions-ext",
       "name": "Auto actions",
       "version": "0.1.1",
@@ -1514,7 +1549,7 @@
     {
       "id": "lang-de",
       "name": "Deutsch",
-      "version": "1.0.38",
+      "version": "1.0.39",
       "description": "Zeff auf Deutsch: alle Texte der Oberfläche, Datum und Zahlen im deutschen Format.",
       "keywords": [
         "german",
@@ -1536,8 +1571,8 @@
         ]
       },
       "files": 2,
-      "size": 888862,
-      "hash": "768d835186675fbbd971a3070dd83b1a96051a20fe96a12f9d5865b7e2122713"
+      "size": 889056,
+      "hash": "c9fa8038f06ed47a6cf5dc1e719b5314a3790ff6957b9c71fde1001b3133f5ad"
     },
     {
       "id": "lang-es",

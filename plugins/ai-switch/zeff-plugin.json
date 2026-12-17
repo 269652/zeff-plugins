@@ -1,0 +1,35 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "ai-switch",
+  "name": "AI switch",
+  "version": "1.0.0",
+  "description": "A button in the header that moves everything onto one AI at once: every AI task, every agent step of every agents board, the projects and the models chosen on the cards — onto GitHub Copilot with the model gpt-6-luna, or back onto Claude. For when one AI's credits are used up.",
+  "author": "Zeff",
+  "keywords": [
+    "ai",
+    "copilot",
+    "claude",
+    "agents",
+    "model"
+  ],
+  "category": "ai",
+  "icon": "🔀",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "workspacePackages": [
+      "ai-switch.package.json"
+    ],
+    "locales": {
+      "de": "i18n/de.json"
+    },
+    "headerItems": [
+      {
+        "id": "switch",
+        "icon": "🔀",
+        "label": "One AI for everything",
+        "block": "ai-switch.panel"
+      }
+    ]
+  }
+}

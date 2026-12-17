@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "ai-switch",
+  "version": "1.0.0",
+  "name": "AI switch",
+  "description": "One button that moves every AI task and every agent onto one AI.",
+  "icon": "🔀",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "AI switch",
+      "icon": "🔀",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "ai-switch.panel",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "ai-switch.panel",
+        "title": "One AI for everything",
+        "description": "Which AI the tasks run on now, and the buttons that move every AI task and every agent (each board step, the projects, the cards) onto Copilot with Luna, or back onto Claude.",
+        "icon": "🔀",
+        "params": [],
+        "template": "<data name=\"a\" do=\"ai.providers\"/>\n{{#if not data.a}}\n<loading/>\n{{#else}}\n<col gap=2>\n  <b>🔀 One AI for everything</b>\n  <small><muted>{{#each data.a.verified}}{{ text }}{{/each}}</muted></small>\n  <text tone=muted>Every AI task, every agent step on every agents board, the projects and the models chosen on the cards move onto one AI — the cards show it as the one that takes them next. A worker at work finishes its round first.</text>\n  <button do=\"ai.use\" with=\"provider=copilot, model=gpt-6-luna\" label=\"Everything on Copilot · Luna\" variant=primary lock=\"ai\" tip=\"GitHub Copilot with the model gpt-6-luna\"/>\n  <button do=\"ai.use\" with=\"provider=claude\" label=\"Everything back on Claude\" variant=quiet lock=\"ai\" tip=\"Claude with its default model\"/>\n</col>\n{{/if}}"
+      }
+    }
+  ]
+}
