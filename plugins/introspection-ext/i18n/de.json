@@ -127,5 +127,11 @@
   "{0} · pages waited for it {1} times, {2} s on average ({3} min in all)": "{0} · Seiten haben {1}-mal darauf gewartet, im Schnitt {2} s (insgesamt {3} Min.)",
   "{0} · {1} clicks on {2} days — {3} a day": "{0} · {1} Klicks an {2} Tagen — {3} am Tag",
   "{0} · {1} of {2} runs failed ({3} %) · last on {4}": "{0} · {1} von {2} Läufen fehlgeschlagen ({3} %) · zuletzt am {4}",
-  "“Roll back” takes the whole trial back — the first build and every change steered into it; the pitch stays, so you can say what should be different and try again. To keep an app as a plugin (to hand on, or to install elsewhere): open it, then ⋯ → Save as plugin.": "„Zurücknehmen“ nimmt die ganze Probe zurück — den ersten Bau und jede gelenkte Änderung; der Entwurf bleibt, so kannst du sagen, was anders sein soll, und es noch einmal probieren. Um eine App als Plugin zu behalten (zum Weitergeben oder für einen anderen Rechner): öffne sie, dann ⋯ → Als Plugin speichern."
+  "“Roll back” takes the whole trial back — the first build and every change steered into it; the pitch stays, so you can say what should be different and try again. To keep an app as a plugin (to hand on, or to install elsewhere): open it, then ⋯ → Save as plugin.": "„Zurücknehmen“ nimmt die ganze Probe zurück — den ersten Bau und jede gelenkte Änderung; der Entwurf bleibt, so kannst du sagen, was anders sein soll, und es noch einmal probieren. Um eine App als Plugin zu behalten (zum Weitergeben oder für einen anderen Rechner): öffne sie, dann ⋯ → Als Plugin speichern.",
+  "Routines and detours": "Routinen und Umwege",
+  "No steps done by hand in the same order on three days or more.": "Keine Schritte, die an drei Tagen oder öfter in derselben Reihenfolge von Hand gemacht wurden.",
+  "{0}× · {1} days": "{0}× · {1} Tage",
+  "{0}× back and forth": "{0}× hin und her",
+  "taken back right after, {0}×": "gleich danach rückgängig gemacht, {0}×",
+  "failed and started again, {0}×": "fehlgeschlagen und neu gestartet, {0}×"
 }

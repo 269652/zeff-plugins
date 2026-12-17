@@ -7,6 +7,8 @@
  *  - repeated:  clicked 5 times or more a day, on at least 3 days
  *  - unused:    in the menu or at the Workspace's top, not opened once in the days looked at
  */
+import { patterns } from "./trail.mjs";
+
 export const LIMITS = { failRate: 0.2, failMin: 2, slowMs: 1500, slowMin: 5, clicksPerDay: 5, clickDays: 3 };
 
 const sum = (list, f) => list.reduce((a, x) => a + (Number(f(x)) || 0), 0);
@@ -14,7 +16,7 @@ const minutes = (ms) => Math.round((Number(ms) || 0) / 60000);
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 const seconds = (ms) => Math.round((Number(ms) || 0) / 100) / 10;
 
-export function digest({ days, since, totals, pages, things, hours, paths, apps, top, opened, known, language }) {
+export function digest({ days, since, totals, pages, things, hours, paths, trail = [], apps, top, opened, known, language }) {
   const total = Object.fromEntries(totals.map((t) => [t.kind, t]));
   const title = new Map(opened.map((p) => [String(p.id), p]));
   const menu = [...apps].sort((a, b) => b.href.length - a.href.length);
@@ -95,6 +97,12 @@ export function digest({ days, since, totals, pages, things, hours, paths, apps,
   const byHour = Array.from({ length: 24 }, (_, h) => ({ hour: `${String(h).padStart(2, "0")}`, n: Number(hours.find((x) => Number(x.hour) === h)?.n ?? 0) }));
   const ways = paths.map((p) => ({ from: pageName(p.pname, p.pref), to: pageName(p.name, p.ref), n: p.n })).map((w) => ({ from: w.from.label, to: w.to.label, saidFrom: w.from.said, saidTo: w.to.said, n: w.n }));
 
+  // --- the trail: routines, back and forth, taken back, tried again ------------------------------------------------------
+  const found = patterns(trail);
+  const stepName = (s) => (s.kind === "page" ? pageName(s.name, s.ref) : { label: s.name, said: `${s.kind} ${s.name}` });
+  const routines = found.routines.map((r) => ({ steps: r.steps.map((s) => stepName(s).label).join(" → "), said: r.steps.map((s) => stepName(s).said).join(" → "), times: r.times, days: r.days }));
+  const backForth = found.backForth.map((r) => ({ a: pageName(r.a.name, r.a.ref).label, b: pageName(r.b.name, r.b.ref).label, saidA: pageName(r.a.name, r.a.ref).said, saidB: pageName(r.b.name, r.b.ref).said, times: r.times }));
+
   const runs = sum(ran.filter((t) => t.kind !== "error"), (t) => t.n);
   const fails = sum(ran, (t) => t.fails);
   const figures = {
@@ -131,6 +139,18 @@ export function digest({ days, since, totals, pages, things, hours, paths, apps,
     "WAYS OFTEN GONE (one page right after another):",
     ...(ways.length ? line(ways, 10, (w) => `- ${w.saidFrom} → ${w.saidTo}: ${w.n} times`) : ["- (nothing)"]),
     "",
+    "ROUTINES (the same steps one after another, by hand — times, on how many days):",
+    ...(routines.length ? line(routines, 8, (r) => `- ${r.said}: ${r.times} times on ${r.days} days`) : ["- (nothing)"]),
+    "",
+    "BACK AND FORTH between two pages (A → B → A → B):",
+    ...(backForth.length ? line(backForth, 6, (b) => `- ${b.saidA} ⇄ ${b.saidB}: ${b.times} times`) : ["- (nothing)"]),
+    "",
+    "TAKEN BACK within two minutes (undo right after it):",
+    ...(found.undone.length ? line(found.undone, 6, (u) => `- ${u.kind} ${u.name}: ${u.times} times`) : ["- (nothing)"]),
+    "",
+    "FAILED AND STARTED AGAIN within two minutes:",
+    ...(found.retried.length ? line(found.retried, 6, (u) => `- ${u.kind} ${u.name}: ${u.times} times`) : ["- (nothing)"]),
+    "",
     `BUSIEST HOURS: ${[...byHour].sort((a, b) => b.n - a.n).slice(0, 4).filter((h) => h.n).map((h) => `${h.hour}:00 (${h.n})`).join(", ") || "—"}`,
     "",
     "ALREADY SUGGESTED (do not suggest these again — the user's answer in brackets):",
@@ -149,6 +169,11 @@ export function digest({ days, since, totals, pages, things, hours, paths, apps,
     slow: slow.slice(0, 12),
     repeated: repeated.slice(0, 12),
     ways: ways.slice(0, 10),
+    routines,
+    backForth,
+    undone: found.undone,
+    retried: found.retried,
+    sittings: found.sittings,
     hours: byHour,
     hints: hints.slice(0, 6).map(({ weight: _w, ...h }) => h),
     known: known.filter((k) => k.key).map((k) => k.key),

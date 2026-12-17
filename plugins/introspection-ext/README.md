@@ -17,6 +17,9 @@ Everything in it can be changed like anything else you built yourself. What it p
 - **Menu → Self Improvement** (also in the Workspace tree): the overview. How much you used Zeff in the last 7, 30 or 90 days, what you use most, what
   is there and never opened, where it hurts (what fails, what is slow, what you repeat by hand), at which hours you work,
   and the suggestions.
+- **Routines and detours**: what the order of your steps shows — the same steps by hand day after day (a routine), going back
+  and forth between two pages, something taken back right after you did it, something started again after it failed. Read
+  from the trail of what Zeff notes (still names and numbers only: `trail.mjs`), shown on the page and handed to the suggestions.
 - **Look for suggestions now** on that page, and by itself every Monday at 08:00.
 - **What stands in the way**: every morning at 07:30 (and with each look for suggestions) it reads what is built
   (`kit.health`): flows that fail or wait for a permission, functions the assistant wrote that are still switched off,

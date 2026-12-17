@@ -35,6 +35,8 @@ export async function handler(event, context) {
     12,
   );
   const since = (await q("select min(day) since from usage_days", [], 1))[0]?.since ?? null;
+  // (the trail: what was done in order — names and numbers only — for the routines, the back and forth, what was taken back or tried again: trail.mjs)
+  const trail = await q("select at, day, kind, name, ref, via, ok from usage_events where day >= date('now', 'localtime', ?) and kind in ('page', 'action', 'flow', 'lambda', 'undo') order by id", [from], 20000);
 
   // The names: the menu's apps, the Workspace's top pages, and the pages that were opened (titles only — never what a page says).
   const safe = async (name, input, fallback) => {
@@ -44,7 +46,7 @@ export async function handler(event, context) {
       return fallback;
     }
   };
-  const refs = [...new Set([...pages, ...things, ...paths.flatMap((p) => [{ ref: p.ref }, { ref: p.pref }])].map((r) => Number(r.ref)).filter((n) => n > 0))].slice(0, 500);
+  const refs = [...new Set([...pages, ...things, ...paths.flatMap((p) => [{ ref: p.ref }, { ref: p.pref }]), ...trail.filter((e) => e.kind === "page")].map((r) => Number(r.ref)).filter((n) => n > 0))].slice(0, 500);
   const apps = (await safe("apps.list", {}, { apps: [] })).apps ?? [];
   const top = (await safe("pages.titles", { top: true }, { pages: [] })).pages ?? [];
   const opened = refs.length ? ((await safe("pages.titles", { ids: refs }, { pages: [] })).pages ?? []) : [];
@@ -53,5 +55,5 @@ export async function handler(event, context) {
   // (a row and the proposal it came from: once — the row says more)
   const known = [...rows, ...told.filter((k) => !rows.some((r) => r.key === k.key))];
 
-  return digest({ days, since, totals, pages, things, hours, paths, apps, top, opened, known, language: context.language ?? "en" });
+  return digest({ days, since, totals, pages, things, hours, paths, trail, apps, top, opened, known, language: context.language ?? "en" });
 }
