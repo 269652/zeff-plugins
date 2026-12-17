@@ -9895,5 +9895,7 @@
   "Back to work: take up the {n} dismissed steps": "Zurück in Arbeit: die {n} verworfenen Schritte doch umsetzen",
   "Agent: make the content on test (when asked for)": "Agent: Content auf Test anlegen (wenn verlangt)",
   "Only when (agent steps, optional — the agent judges it from the ticket and the chats; else skipped)": "Nur wenn (Agent-Schritte, optional — der Agent beurteilt es am Ticket und an den Chats; sonst übersprungen)",
-  "Not asked for.": "Nicht verlangt."
+  "Not asked for.": "Nicht verlangt.",
+  "Implement the feedback ({n})": "Feedback umsetzen ({n})",
+  "New comments on its merge request — the agent goes back to work with them": "Neue Kommentare im Merge-Request — der Agent geht damit zurück in die Arbeit"
 }
