@@ -9911,5 +9911,13 @@
   "Only a step that failed can be fixed.": "Nur ein gescheiterter Schritt lässt sich beheben.",
   "The failure couldn't be kept as a problem.": "Der Fehler ließ sich nicht als Problem festhalten.",
   "Zeff looks into why it failed and repairs it — problem {id} on the Problems page. Then “Again”.": "Zeff sieht nach, warum es scheiterte, und repariert es — Problem {id} auf der Seite Probleme. Danach „Nochmal“.",
-  "Zeff looks into why it failed and repairs that (the agents' instructions, their tools, the test system) — then “Again”": "Zeff sieht nach, warum es scheiterte, und repariert das (die Anweisungen der Agenten, ihre Werkzeuge, das Testsystem) — danach „Nochmal“"
+  "Zeff looks into why it failed and repairs that (the agents' instructions, their tools, the test system) — then “Again”": "Zeff sieht nach, warum es scheiterte, und repariert das (die Anweisungen der Agenten, ihre Werkzeuge, das Testsystem) — danach „Nochmal“",
+  "Only when “{step}” {is}.": "Nur wenn „{step}“ {is}.",
+  "passed": "bestanden",
+  "Only in this situation (optional): “<step id> failed” or “<step id> passed” — then it runs, else it waits without holding the stage up": "Nur in dieser Lage (optional): „<Schritt-ID> failed“ oder „<Schritt-ID> passed“ — dann läuft er, sonst wartet er, ohne die Stufe aufzuhalten",
+  "Ping:": "Anpingen:",
+  "Send via": "Senden über",
+  "Sent — the draft went out (Jira or Teams).": "Gesendet — der Entwurf ist raus (Jira oder Teams).",
+  "Pick whom the Teams message goes to.": "Wähl aus, an wen die Teams-Nachricht geht.",
+  "Send in Teams to {who}": "In Teams senden an {who}"
 }
