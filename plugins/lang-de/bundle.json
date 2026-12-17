@@ -9878,5 +9878,9 @@
   "Only QA follows.": "Nur QA folgt.",
   "Agents: {steps} steps on {boards} boards, {cards} cards and {projects} projects follow.": "Agenten: {steps} Schritte auf {boards} Boards, {cards} Karten und {projects} Projekte ziehen mit.",
   "The job's merge request — its checks are through": "Der Merge Request dieses Auftrags — die Prüfungen sind durch",
-  "There is no open merge request of this job to merge (any more).": "Dieser Auftrag hat (mehr) keinen offenen Merge Request zum Mergen."
+  "There is no open merge request of this job to merge (any more).": "Dieser Auftrag hat (mehr) keinen offenen Merge Request zum Mergen.",
+  "What {stage} checked is enough: its worker stops, and the job goes on to {next}": "Was {stage} geprüft hat, reicht: der Agent stoppt, und der Auftrag geht weiter nach {next}",
+  "{stage} approved — on to {next}.": "{stage} freigegeben — weiter nach {next}.",
+  "Approve {stage} → {next}": "{stage} freigeben → {next}",
+  "Approving …": "Gebe frei …"
 }
