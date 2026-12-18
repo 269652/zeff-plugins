@@ -9747,5 +9747,9 @@
   "outdated — from before the latest changes": "desactualizado: anterior a los últimos cambios",
   "{host} doesn't answer — no push, no merge request until it does": "{host} no responde: ni push ni merge request hasta que lo haga",
   "{host} doesn't answer — not until it does": "{host} no responde: no hasta que lo haga",
-  "Asking the remote …": "Preguntando al servidor …"
+  "Asking the remote …": "Preguntando al servidor …",
+  "Fix all ({n})": "Arreglar todo ({n})",
+  "The AI is at {n} problems …": "La IA está con {n} problemas …",
+  "The AI is at {n} problems … ({steps} steps)": "La IA está con {n} problemas … ({steps} pasos)",
+  "All open problems to the AI in one session — it looks at them together, repairs what they share once, and says for each what it did; you can take it back": "Todos los problemas abiertos a la IA en una sesión: los mira juntos, repara una vez lo que comparten y dice qué hizo con cada uno; puedes deshacerlo"
 }
