@@ -10010,5 +10010,6 @@
   "Sending failed:": "Senden fehlgeschlagen:",
   "Pushing …": "Wird gepusht …",
   "Pushing … the card shows when it is there.": "Wird gepusht … die Karte zeigt, wenn es da ist.",
-  "Push the {n} new commit(s) to GitLab": "Die {n} neuen Commit(s) zu GitLab pushen"
+  "Push the {n} new commit(s) to GitLab": "Die {n} neuen Commit(s) zu GitLab pushen",
+  "Wrong system — nothing was set up: {why}. Put the test system's address right, then run the step again.": "Falsches System — es wurde nichts eingerichtet: {why}. Stell die Adresse des Testsystems richtig, dann starte den Schritt neu."
 }

@@ -9787,5 +9787,6 @@
   "Sending failed:": "El envío falló:",
   "Pushing …": "Haciendo push …",
   "Pushing … the card shows when it is there.": "Haciendo push … la tarjeta muestra cuando ha llegado.",
-  "Push the {n} new commit(s) to GitLab": "Hacer push de los {n} commit(s) nuevos a GitLab"
+  "Push the {n} new commit(s) to GitLab": "Hacer push de los {n} commit(s) nuevos a GitLab",
+  "Wrong system — nothing was set up: {why}. Put the test system's address right, then run the step again.": "Sistema equivocado — no se configuró nada: {why}. Corrige la dirección del sistema de pruebas y vuelve a ejecutar el paso."
 }
