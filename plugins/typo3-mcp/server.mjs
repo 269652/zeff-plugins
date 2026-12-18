@@ -3,7 +3,7 @@
 // the QA browser Zeff keeps signed in (ZEFF_BROWSER_CDP; the backend at ZEFF_CMS_URL) with Playwright and saves through TYPO3's own
 // record saving (the DataHandler), as the signed-in editor and with their rights. No password passes through here.
 // Plain Node, no packages of its own: playwright-core is Zeff's (ZEFF_NODE_MODULES).
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,10 +11,12 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const HELPER = path.join(path.dirname(fileURLToPath(import.meta.url)), "typo3-data.cjs");
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 const str = (d) => ({ type: "string", description: d });
 const int = (d) => ({ type: "integer", description: d });
+const strs = (d) => ({ type: "array", items: { type: "string" }, description: d });
+const ints = (d) => ({ type: "array", items: { type: "integer" }, description: d });
 const obj = (props, required = Object.keys(props)) => ({ type: "object", properties: props, required, additionalProperties: false });
 
 /** The tools: each one call of the helper. */
@@ -27,13 +29,25 @@ const TOOLS = [
   },
   {
     name: "typo3_find_pages",
-    description: "Seiten, deren Titel den Text enthält: uid und Titel.",
-    inputSchema: obj({ text: str("Teil des Seitentitels") }),
-    args: (a) => ["pages", String(a.text)],
+    description: "Seiten, deren Titel einen der Texte enthält: uid und Titel — mehrere Texte in einem Aufruf (texts), statt einen Aufruf je Text.",
+    inputSchema: obj({ text: str("Teil des Seitentitels"), texts: strs("mehrere Titel-Teile auf einmal") }, []),
+    args: (a) => ["pages", [...(a.texts ?? []), ...(a.text ? [a.text] : [])].map(String).join(" | ")],
+  },
+  {
+    name: "typo3_page_info",
+    description: "Seiten nach uid, viele auf einmal: ob es sie gibt (NOT THERE), Art (Seite, Ordner …), Titel und ihr Pfad im Seitenbaum. Für „gibt es die IDs aus der Konfiguration hier?“ — ein Aufruf statt typo3_record je uid.",
+    inputSchema: obj({ uids: ints("uids der Seiten (bis 60)") }),
+    args: (a) => ["page-info", (a.uids ?? []).map(String).join(",")],
+  },
+  {
+    name: "typo3_tree",
+    description: "Der Seitenbaum unter einer Seite auf einmal, eingerückt: uid, Art, Titel — Tiefe 1–4 (Standard 2). uid 0: von ganz oben. Statt typo3_children Ebene für Ebene.",
+    inputSchema: obj({ uid: int("uid der Seite (0: oberste Ebene)"), depth: int("Tiefe 1–4") }, ["uid"]),
+    args: (a) => ["tree", String(a.uid), String(a.depth ?? 2)],
   },
   {
     name: "typo3_children",
-    description: "Die Unterseiten einer Seite: uid, Seite oder Ordner, Titel. uid 0: die oberste Ebene.",
+    description: "Die Unterseiten einer Seite: uid, Seite oder Ordner, Titel. uid 0: die oberste Ebene. Mehrere Ebenen: typo3_tree.",
     inputSchema: obj({ uid: int("uid der Seite") }),
     args: (a) => ["children", String(a.uid)],
   },
@@ -47,8 +61,8 @@ const TOOLS = [
     name: "typo3_record",
     description:
       "Die echten Feldnamen und Werte eines Datensatzes, seine Inline-Kinder und die Einstellungen eines Plugins (FlexForm: pi_flexform[data][<Blatt>][lDEF][<Einstellung>][vDEF]) — Feldnamen nie raten, hier nachsehen. Bei Auswahlfeldern stehen die Werte, die TYPO3 annimmt. Ohne uid, mit new_on_page (und ctype für tt_content): die Felder eines neuen Datensatzes dieses Typs. Tipp: Ein schon eingerichtetes Element desselben Plugins (z. B. auf der Hauptseite) zeigt dir, wie seine Einstellungen aussehen.",
-    inputSchema: obj({ table: str("Tabelle: pages, tt_content, eine Kind-Tabelle …"), uid: int("uid des Datensatzes"), new_on_page: int("Seite eines neuen Datensatzes"), ctype: str("CType eines neuen Inhaltselements") }, ["table"]),
-    args: (a) => (a.uid ? ["record", String(a.table), String(a.uid)] : ["record", String(a.table), "new", String(a.new_on_page ?? 0), ...(a.ctype ? [String(a.ctype)] : [])]),
+    inputSchema: obj({ table: str("Tabelle: pages, tt_content, eine Kind-Tabelle …"), uid: int("uid des Datensatzes"), new_on_page: int("Seite eines neuen Datensatzes"), ctype: str("CType eines neuen Inhaltselements"), fields: strs("nur diese Felder (z. B. [\"title\", \"pi_flexform\"]) — statt aller") }, ["table"]),
+    args: (a) => [...(a.uid ? ["record", String(a.table), String(a.uid)] : ["record", String(a.table), "new", String(a.new_on_page ?? 0), ...(a.ctype ? [String(a.ctype)] : [])]), ...(a.fields?.length ? ["--fields", a.fields.map(String).join(",")] : [])],
   },
   {
     name: "typo3_write",
@@ -85,6 +99,42 @@ function missing() {
   return null;
 }
 
+/**
+ * The helper, kept: one process in "serve" — connected to the QA browser and the backend loaded once, for every call after it (a process
+ * of its own per call loaded the whole backend each time: a run of lookups took minutes and timed out). Gone or stuck: started anew.
+ */
+let helper = null;
+let nextId = 1;
+function helperProcess() {
+  if (helper && helper.child.exitCode === null && !helper.child.killed) return helper;
+  const nodePath = [process.env.ZEFF_NODE_MODULES, process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
+  const child = spawn(process.execPath, [HELPER, "serve"], { env: { ...process.env, NODE_PATH: nodePath }, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
+  const h = { child, waiting: new Map(), err: "" };
+  readline.createInterface({ input: child.stdout }).on("line", (line) => {
+    let m;
+    try {
+      m = JSON.parse(line);
+    } catch {
+      return;
+    }
+    const w = h.waiting.get(m.id);
+    if (w) {
+      h.waiting.delete(m.id);
+      w(m);
+    }
+  });
+  child.stderr.on("data", (d) => {
+    h.err = (h.err + String(d)).slice(-4000);
+  });
+  child.on("exit", (code) => {
+    for (const w of h.waiting.values()) w({ code: code || 1, text: h.err.trim() || `The helper ended (${code}).` });
+    h.waiting.clear();
+    if (helper === h) helper = null;
+  });
+  helper = h;
+  return h;
+}
+
 /** One call of the helper → { text, isError }. */
 function run(tool, input) {
   const why = missing();
@@ -94,16 +144,27 @@ function run(tool, input) {
     file = path.join(os.tmpdir(), `typo3-mcp-${process.pid}-${Date.now()}.json`);
     fs.writeFileSync(file, JSON.stringify(tool.file(input)), { encoding: "utf8", mode: 0o600 });
   }
-  const nodePath = [process.env.ZEFF_NODE_MODULES, process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
+  const [cmd, ...args] = tool.args(input, file);
+  const h = helperProcess();
+  const id = nextId++;
   return new Promise((resolve) => {
-    execFile(process.execPath, [HELPER, ...tool.args(input, file)], { env: { ...process.env, NODE_PATH: nodePath }, timeout: 180_000, maxBuffer: 4 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+    const timer = setTimeout(() => {
+      // (stuck: this call answered, the helper started anew for the next)
+      h.waiting.delete(id);
+      h.child.kill();
+      done({ code: 1, text: "Keine Antwort nach 180 s — das Backend hängt oder lädt nicht. Der nächste Aufruf beginnt eine neue Sitzung." });
+    }, 180_000);
+    const done = (m) => {
+      clearTimeout(timer);
       if (file) fs.rm(file, { force: true }, () => {});
-      const code = err ? (typeof err.code === "number" ? err.code : 1) : 0;
-      let text = `${stdout ?? ""}${stderr ? `\n${stderr}` : ""}`.trim() || (code ? String(err?.message ?? "failed") : "Done.");
+      const code = Number(m.code) || 0;
+      let text = String(m.text ?? "").trim() || (code ? "failed" : "Done.");
       if (code === 3) text += `\n\nNicht angemeldet: Melde „Zugang falsch: backend ${process.env.ZEFF_CMS_URL}“ — der Nutzer meldet den QA-Browser neu an.`;
       if (/Cannot find module 'playwright-core'/.test(text)) text += "\n\n(Zeffs playwright-core nicht gefunden: ZEFF_NODE_MODULES fehlt — das Plugin braucht ein neueres Zeff.)";
       resolve({ text, isError: code !== 0 });
-    });
+    };
+    h.waiting.set(id, done);
+    h.child.stdin.write(`${JSON.stringify({ id, cmd, args })}\n`);
   });
 }
 

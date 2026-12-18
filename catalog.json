@@ -2836,7 +2836,7 @@
     {
       "id": "typo3-mcp",
       "name": "TYPO3 MCP",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "description": "An MCP server for the agents on a TYPO3 test system: they read the page tree, a page's content and the records' real fields, and make, change, hide or delete pages and content — through the QA browser Zeff keeps signed in (Playwright), saved by TYPO3's own record saving, as the signed-in editor. For a step after review such as \"Make the pages on Test\". No password passes through it.",
       "keywords": [
         "typo3",
@@ -2864,9 +2864,9 @@
         "workerRules": true
       },
       "files": 5,
-      "size": 36586,
-      "hash": "0b920830a939c1beed05c105eccc3fd4d89bdf2f2adea6e29ca4ce8df5e6595b",
-      "readme": "An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages`, `typo3_children`,\n`typo3_content`, `typo3_record`, `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`.\n\nThey work in a step on a test system whose environment has a TYPO3 backend sign-in: Zeff signs the QA browser in\n(`ZEFF_BROWSER_CDP`, the backend at `ZEFF_CMS_URL`), and `typo3-data.cjs` drives it with Playwright, saving through TYPO3's\nDataHandler as that editor. Anywhere else a tool says what is missing."
+      "size": 48240,
+      "hash": "7320bfb4f7c4ef56368211ed4e814619c0628f9d20bd56c6a70745ee8b0efeea",
+      "readme": "An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages` (several titles at once),\n`typo3_page_info` (many uids at once: there or not, kind, title, path), `typo3_tree` (a subtree at once), `typo3_children`,\n`typo3_content`, `typo3_record` (only some fields, if asked), `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`."
     },
     {
       "id": "web-search-ext",
