@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "typo3-mcp",
   "name": "TYPO3 MCP",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "An MCP server for the agents on a TYPO3 test system: they read the page tree, a page's content and the records' real fields, and make, change, hide or delete pages and content — through the QA browser Zeff keeps signed in (Playwright), saved by TYPO3's own record saving, as the signed-in editor. For a step after review such as \"Make the pages on Test\". No password passes through it.",
   "author": "Zeff",
   "keywords": [

@@ -73,6 +73,12 @@ const TOOLS = [
     args: (_a, file) => ["write", file],
   },
   {
+    name: "typo3_set_pages_hidden",
+    description: "Seiten sichtbar oder verborgen setzen — mehrere auf einmal, in einem Speichern (hidden=false: sichtbar; hidden=true: verborgen). Das schnelle Mittel statt Klicks im Backend; danach mit typo3_page_info / typo3_record (fields: [\"hidden\"]) prüfen.",
+    inputSchema: obj({ uids: { type: "array", items: { type: "integer" }, description: "uids der Seiten" }, hidden: { type: "boolean", description: "true: verbergen, false: sichtbar machen" } }, ["uids", "hidden"]),
+    args: (a) => ["set-hidden", a.hidden ? "1" : "0", (a.uids || []).map(Number).join(",")],
+  },
+  {
     name: "typo3_hide_page",
     description: "Eine Seite verbergen (nicht löschen).",
     inputSchema: obj({ uid: int("uid der Seite") }),

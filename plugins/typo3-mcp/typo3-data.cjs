@@ -12,6 +12,7 @@
 //   node typo3-data.cjs content <pageUid>             a page's content elements (uid, label, hidden) and its address on the website
 //   node typo3-data.cjs write <file.json>             {"data": {...}, "cmd": {...}} as TYPO3's DataHandler takes them; new records "NEW1" …
 //   node typo3-data.cjs hide-page <uid>               a page hidden (not deleted)
+//   node typo3-data.cjs set-hidden <0|1> <uid>[,<uid>…]   pages shown (0) or hidden (1) at once — one save, as the editor
 //   node typo3-data.cjs delete <table> <uid>          a record deleted
 //   node typo3-data.cjs clear-cache <pageUid>         the page's cache cleared
 //   node typo3-data.cjs serve                         one session for many commands: JSON lines {id, cmd, args} in, {id, code, text} out —
@@ -428,6 +429,11 @@ async function runCommand(cmd, args, say) {
         const older = same.filter((u) => u !== uid && !taken.has(u));
         say(`  ${key} → ${uid ? `page ${uid}` : "(uid not found — look in the page tree)"}  “${rec.title}”${older.length ? `  (other pages with this title: ${older.join(", ")})` : ""}`);
       }
+    } else if (cmd === "set-hidden") {
+      const uids = String(args[1] || "").split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n > 0);
+      if (!["0", "1"].includes(args[0]) || !uids.length) fail(USAGE, 2);
+      await process_({ data: { pages: Object.fromEntries(uids.map((u) => [u, { hidden: Number(args[0]) }])) } });
+      say(`Pages ${uids.join(", ")} ${args[0] === "1" ? "hidden" : "shown (hidden = 0)"}.`);
     } else if (cmd === "hide-page") {
       if (!args[0]) fail(USAGE, 2);
       await process_({ data: { pages: { [args[0]]: { hidden: 1 } } } });

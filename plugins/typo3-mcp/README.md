@@ -2,7 +2,7 @@
 
 An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages` (several titles at once),
 `typo3_page_info` (many uids at once: there or not, kind, title, path), `typo3_tree` (a subtree at once), `typo3_children`,
-`typo3_content`, `typo3_record` (only some fields, if asked), `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`.
+`typo3_content`, `typo3_record` (only some fields, if asked), `typo3_write`, `typo3_set_pages_hidden` (several pages shown or hidden in one save), `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`.
 
 They work in a step on a test system whose environment has a TYPO3 backend sign-in: Zeff signs the QA browser in
 (`ZEFF_BROWSER_CDP`, the backend at `ZEFF_CMS_URL`), and `typo3-data.cjs` drives it with Playwright, saving through TYPO3's
