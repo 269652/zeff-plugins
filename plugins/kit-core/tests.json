@@ -1,0 +1,11 @@
+[
+  { "name": "says a German text with its placeholder", "part": { "kind": "lambda", "name": "kit.text.say" }, "event": { "strings": { "de": { "{n} files": "{n} Dateien" } }, "lang": "de-DE", "key": "{n} files", "vars": { "n": 3 } }, "expect": { "result": { "text": "3 Dateien" } } },
+  { "name": "an unknown language gives the English key", "part": { "kind": "lambda", "name": "kit.text.say" }, "event": { "strings": { "de": { "Hello": "Hallo" } }, "lang": "fr", "key": "Hello" }, "expect": { "result": { "text": "Hello" } } },
+  { "name": "a placeholder not given stays as written", "part": { "kind": "lambda", "name": "kit.text.say" }, "event": { "lang": "en", "key": "Hi {who}" }, "expect": { "result": { "text": "Hi {who}" } } },
+  { "name": "401 is sign in again", "part": { "kind": "lambda", "name": "kit.http.classify" }, "event": { "status": 401 }, "expect": { "result": { "kind": "auth" } } },
+  { "name": "403 with no rate limit left is a rate limit", "part": { "kind": "lambda", "name": "kit.http.classify" }, "event": { "status": 403, "headers": { "x-ratelimit-remaining": "0" } }, "expect": { "result": { "kind": "rate" } } },
+  { "name": "403 otherwise is an error", "part": { "kind": "lambda", "name": "kit.http.classify" }, "event": { "status": 403, "headers": { "x-ratelimit-remaining": "40" } }, "expect": { "result": { "kind": "error" } } },
+  { "name": "429 says how long to wait", "part": { "kind": "lambda", "name": "kit.http.classify" }, "event": { "status": 429, "headers": { "retry-after": "12" } }, "expect": { "result": { "kind": "rate", "waitSeconds": 12 } } },
+  { "name": "503 is tried again", "part": { "kind": "lambda", "name": "kit.http.classify" }, "event": { "status": 503 }, "expect": { "result": { "kind": "retry" } } },
+  { "name": "200 is fine", "part": { "kind": "lambda", "name": "kit.http.classify" }, "event": { "status": 200 }, "expect": { "result": { "kind": "ok" } } }
+]

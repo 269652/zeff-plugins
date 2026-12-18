@@ -1,0 +1,9 @@
+{
+  "name": "kit.text.say",
+  "label": "Building block: say a text in a language",
+  "what": "A text of a plugin's own table in the person's language (German, Spanish, else the English key itself), {placeholders} filled. Event: { strings: { de: { key: text } }, lang, key, vars }. Answers { text }.",
+  "kind": "function",
+  "output": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
+  "timeoutMs": 5000,
+  "memoryMb": 64
+}

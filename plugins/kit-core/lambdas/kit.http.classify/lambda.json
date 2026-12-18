@@ -1,0 +1,9 @@
+{
+  "name": "kit.http.classify",
+  "label": "Building block: what an HTTP answer means",
+  "what": "Says what to do about a service's answer. Event: { status, headers? (lower-case names), body? }. Answers { kind: \"ok\" | \"auth\" | \"rate\" | \"retry\" | \"error\", waitSeconds? }: auth = sign in again (401); rate = a rate limit (429, or 403 with none left) — stop and try next run; retry = a server error or a short hiccup (5xx) — try again a few times; error = anything else that isn't 2xx/3xx.",
+  "kind": "function",
+  "output": { "type": "object", "properties": { "kind": { "type": "string", "enum": ["ok", "auth", "rate", "retry", "error"] } }, "required": ["kind"] },
+  "timeoutMs": 5000,
+  "memoryMb": 64
+}

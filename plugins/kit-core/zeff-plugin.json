@@ -1,0 +1,16 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "kit-core",
+  "name": "Building blocks (kit-core)",
+  "version": "1.0.0",
+  "description": "Shared building blocks other plugins are built on: say a text in the person's language, tell what an HTTP answer means (sign in again, rate limit, try again). Written in Zeff's own language, so the self-improvement layer can change them, each change checked by their tests and by everything built on them.",
+  "author": "Zeff",
+  "keywords": ["building blocks", "shared", "helpers"],
+  "category": "developer",
+  "icon": "🧱",
+  "apiVersion": 1,
+  "permissions": [],
+  "exports": { "lambdas": ["kit.text.say", "kit.http.classify"] },
+  "tests": "tests.json",
+  "contributes": { "lambdas": "lambdas" }
+}
