@@ -9759,5 +9759,22 @@
   "The AI looks into them together and repairs": "La IA los revisa juntos y los repara",
   "Each problem checked again: does it work now?": "Cada problema revisado de nuevo: ¿funciona ahora?",
   "before": "antes",
-  "after": "después"
+  "after": "después",
+  "Fixes": "Correcciones",
+  "Every repair that changed something is kept here as a patch of its own: switch it off to take what it changed back, on again to bring it back, or remove it. What changed is shown line by line.": "Cada reparación que cambió algo se guarda aquí como un parche propio: apágalo para deshacer su cambio, enciéndelo para traerlo de vuelta, o quítalo. Lo que cambió se muestra línea por línea.",
+  "on, on trial": "activo, a prueba",
+  "taken back in the history": "deshecho en el historial",
+  "🩹 Fix with AI": "🩹 Arreglar con IA",
+  "🩹 Fix all": "🩹 Arreglar todo",
+  "Zeff by itself": "Zeff por sí mismo",
+  "plugin {id}": "plugin {id}",
+  "Repairs": "Repara",
+  "What it changed is taken back — switch it on again any time": "Su cambio se deshace — puedes volver a encenderlo cuando quieras",
+  "What it changed comes back": "Su cambio vuelve",
+  "Remove this fix? What it changed is taken back, and it can't be switched on again.": "¿Quitar esta corrección? Su cambio se deshace y no se podrá volver a encender.",
+  "Remove this fix? It can't be switched on again.": "¿Quitar esta corrección? No se podrá volver a encender.",
+  "No fixes yet — a repair that changes something shows up here.": "Aún no hay correcciones: aquí aparece cada reparación que cambia algo.",
+  "The fix is on again.": "La corrección está activa de nuevo.",
+  "The fix is off — what it changed is taken back until you switch it on.": "La corrección está apagada: su cambio queda deshecho hasta que la enciendas.",
+  "The fix is removed.": "La corrección se quitó."
 }

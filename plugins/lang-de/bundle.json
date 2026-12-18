@@ -9982,5 +9982,22 @@
   "The AI looks into them together and repairs": "Die KI sieht sie sich zusammen an und behebt sie",
   "Each problem checked again: does it work now?": "Jedes Problem noch einmal geprüft: geht es jetzt?",
   "before": "vorher",
-  "after": "nachher"
+  "after": "nachher",
+  "Fixes": "Korrekturen",
+  "Every repair that changed something is kept here as a patch of its own: switch it off to take what it changed back, on again to bring it back, or remove it. What changed is shown line by line.": "Jede Reparatur, die etwas geändert hat, steht hier als eigener Patch: ausschalten nimmt ihre Änderung zurück, einschalten bringt sie wieder, oder entfernen. Was sich geändert hat, steht Zeile für Zeile da.",
+  "on, on trial": "an, auf Probe",
+  "taken back in the history": "im Verlauf zurückgenommen",
+  "🩹 Fix with AI": "🩹 Mit KI beheben",
+  "🩹 Fix all": "🩹 Alle beheben",
+  "Zeff by itself": "Zeff von selbst",
+  "plugin {id}": "Plugin {id}",
+  "Repairs": "Behebt",
+  "What it changed is taken back — switch it on again any time": "Ihre Änderung wird zurückgenommen — jederzeit wieder einschaltbar",
+  "What it changed comes back": "Ihre Änderung kommt zurück",
+  "Remove this fix? What it changed is taken back, and it can't be switched on again.": "Diese Korrektur entfernen? Ihre Änderung wird zurückgenommen und lässt sich nicht wieder einschalten.",
+  "Remove this fix? It can't be switched on again.": "Diese Korrektur entfernen? Sie lässt sich nicht wieder einschalten.",
+  "No fixes yet — a repair that changes something shows up here.": "Noch keine Korrekturen — eine Reparatur, die etwas ändert, erscheint hier.",
+  "The fix is on again.": "Die Korrektur ist wieder an.",
+  "The fix is off — what it changed is taken back until you switch it on.": "Die Korrektur ist aus — ihre Änderung ist zurückgenommen, bis du sie einschaltest.",
+  "The fix is removed.": "Die Korrektur ist entfernt."
 }
