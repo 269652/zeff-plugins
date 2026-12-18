@@ -60,7 +60,7 @@ const TOOLS = [
   {
     name: "typo3_record",
     description:
-      "Die echten Feldnamen und Werte eines Datensatzes, seine Inline-Kinder und die Einstellungen eines Plugins (FlexForm: pi_flexform[data][<Blatt>][lDEF][<Einstellung>][vDEF]) — Feldnamen nie raten, hier nachsehen. Bei Auswahlfeldern stehen die Werte, die TYPO3 annimmt. Ohne uid, mit new_on_page (und ctype für tt_content): die Felder eines neuen Datensatzes dieses Typs. Tipp: Ein schon eingerichtetes Element desselben Plugins (z. B. auf der Hauptseite) zeigt dir, wie seine Einstellungen aussehen.",
+      "Nur lesen — speichert nichts, auch nicht mit new_on_page (das zeigt nur die Felder, die ein neues Element hätte). Die echten Feldnamen und Werte eines Datensatzes, seine Inline-Kinder und die Einstellungen eines Plugins (FlexForm: pi_flexform[data][<Blatt>][lDEF][<Einstellung>][vDEF]) — Feldnamen nie raten, hier nachsehen. Bei Auswahlfeldern stehen die Werte, die TYPO3 annimmt. Ohne uid, mit new_on_page (und ctype für tt_content): die Felder eines neuen Datensatzes dieses Typs. Tipp: Ein schon eingerichtetes Element desselben Plugins (z. B. auf der Hauptseite) zeigt dir, wie seine Einstellungen aussehen.",
     inputSchema: obj({ table: str("Tabelle: pages, tt_content, eine Kind-Tabelle …"), uid: int("uid des Datensatzes"), new_on_page: int("Seite eines neuen Datensatzes"), ctype: str("CType eines neuen Inhaltselements"), fields: strs("nur diese Felder (z. B. [\"title\", \"pi_flexform\"]) — statt aller") }, ["table"]),
     args: (a) => [...(a.uid ? ["record", String(a.table), String(a.uid)] : ["record", String(a.table), "new", String(a.new_on_page ?? 0), ...(a.ctype ? [String(a.ctype)] : [])]), ...(a.fields?.length ? ["--fields", a.fields.map(String).join(",")] : [])],
   },

@@ -5,7 +5,7 @@ Auf einem TYPO3-Testsystem gibt es zwei Wege, und es gilt immer nur einer:
 
 Jeder Lauf ist wiederholbar, ohne etwas doppelt anzulegen: Erst nachsehen, ob es das schon gibt. Wenn ja, angleichen statt neu anlegen. Neues bekommt einen festen Namen, damit der nächste Lauf es findet.
 
-Nachsehen mit wenigen Aufrufen: viele uids auf einmal mit `typo3_page_info` (gibt es die IDs aus der Konfiguration hier?), den Seitenbaum auf einmal mit `typo3_tree`, mehrere Titel auf einmal mit `typo3_find_pages` (texts), nur die nötigen Felder mit `typo3_record` (fields).
+Nachsehen mit wenigen Aufrufen: viele uids auf einmal mit `typo3_page_info` (gibt es die IDs aus der Konfiguration hier?), den Seitenbaum auf einmal mit `typo3_tree`, mehrere Titel auf einmal mit `typo3_find_pages` (texts), nur die nötigen Felder mit `typo3_record` (fields). `typo3_record` mit `new_on_page` ist auch nur Lesen: Es zeigt die Felder, die ein neues Element hätte, und legt nichts an.
 
 Welche Werte ein Plugin oder Auswahlfeld annimmt, zeigt `typo3_record` (auch die Einstellungen eines Plugins). Das Frontend liest du dafür nicht aus.
 

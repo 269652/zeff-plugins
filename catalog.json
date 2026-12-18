@@ -2836,7 +2836,7 @@
     {
       "id": "typo3-mcp",
       "name": "TYPO3 MCP",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "An MCP server for the agents on a TYPO3 test system: they read the page tree, a page's content and the records' real fields, and make, change, hide or delete pages and content — through the QA browser Zeff keeps signed in (Playwright), saved by TYPO3's own record saving, as the signed-in editor. For a step after review such as \"Make the pages on Test\". No password passes through it.",
       "keywords": [
         "typo3",
@@ -2864,8 +2864,8 @@
         "workerRules": true
       },
       "files": 5,
-      "size": 48240,
-      "hash": "7320bfb4f7c4ef56368211ed4e814619c0628f9d20bd56c6a70745ee8b0efeea",
+      "size": 48641,
+      "hash": "740c7eafec078130889eeeed9fbe272f761ab5a7d1e214c2b386c290577c7c2b",
       "readme": "An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages` (several titles at once),\n`typo3_page_info` (many uids at once: there or not, kind, title, path), `typo3_tree` (a subtree at once), `typo3_children`,\n`typo3_content`, `typo3_record` (only some fields, if asked), `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`."
     },
     {
