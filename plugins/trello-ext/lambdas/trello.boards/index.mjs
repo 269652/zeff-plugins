@@ -1,4 +1,4 @@
-import { AuthError, MAX_CARDS, RateError, boardsOf, credentialsOf, listsOf, tFor, trello } from "./lib.mjs";
+import { AuthError, MAX_CARDS, RateError, boardsOf, credentialsOf, listsOf, sayFor, trello } from "./lib.mjs";
 
 /** A mirror's setup for a board: its lists as a board view, the card's other fields, its cards moved by the flow trello.move-card. */
 const setupOf = (title) => ({
@@ -35,13 +35,13 @@ const madeAt = (id) => {
  * description. A board that can't be read is said, the others go on. Reads only.
  */
 export async function handler(_event, context) {
-  const t = tFor(context.language);
+  const t = sayFor(context.zeff, context.language);
   const at = new Date().toISOString();
   const creds = credentialsOf(context.secrets);
-  if (!creds) return { ok: false, authFailed: false, message: t("Trello: no key or token yet — set them in the Trello plugin's settings."), at, boards: [] };
+  if (!creds) return { ok: false, authFailed: false, message: await t("Trello: no key or token yet — set them in the Trello plugin's settings."), at, boards: [] };
   const named = boardsOf(context.secrets.TRELLO_BOARDS);
-  if (!named.length) return { ok: true, authFailed: false, message: t("No boards named — add their links in the Trello plugin's settings."), at, boards: [] };
-  const api = trello(creds);
+  if (!named.length) return { ok: true, authFailed: false, message: await t("No boards named — add their links in the Trello plugin's settings."), at, boards: [] };
+  const api = trello(creds, context.zeff);
   const boards = [];
   const failed = [];
   try {
@@ -81,10 +81,10 @@ export async function handler(_event, context) {
       }
     }
   } catch (e) {
-    if (e instanceof AuthError) return { ok: false, authFailed: true, message: t("Trello: the token was refused (401: expired or revoked?) — make a new one."), at, boards: [] };
-    if (e instanceof RateError) return { ok: false, authFailed: false, message: t("Trello's rate limit is reached — next run."), at, boards };
+    if (e instanceof AuthError) return { ok: false, authFailed: true, message: await t("Trello: the token was refused (401: expired or revoked?) — make a new one."), at, boards: [] };
+    if (e instanceof RateError) return { ok: false, authFailed: false, message: await t("Trello's rate limit is reached — next run."), at, boards };
     throw e;
   }
-  const message = [t("{n} boards mirrored.", { n: boards.length }), failed.length ? t("Trello couldn't read {boards}: {error}", { boards: failed.map((f) => f.part).join(", "), error: failed[0].error }) : ""].filter(Boolean).join(" ");
+  const message = [await t("{n} boards mirrored.", { n: boards.length }), failed.length ? await t("Trello couldn't read {boards}: {error}", { boards: failed.map((f) => f.part).join(", "), error: failed[0].error }) : ""].filter(Boolean).join(" ");
   return { ok: !failed.length, authFailed: false, message, at, boards };
 }

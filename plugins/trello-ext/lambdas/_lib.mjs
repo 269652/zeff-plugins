@@ -38,8 +38,8 @@ const STRINGS = {
   },
 };
 
-/** A text in the person's language (German, Spanish, else English), {placeholders} filled. */
-export const tFor = (lang) => (key, vars = {}) => (STRINGS[String(lang ?? "").slice(0, 2)]?.[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
+/** A text in the person's language (German, Spanish, else English), {placeholders} filled — said by the building block kit.text.say of kit-core, from this plugin's own table. */
+export const sayFor = (zeff, lang) => async (key, vars = {}) => (await zeff.call("lambda.invoke", { name: "kit.text.say", event: { strings: STRINGS, lang, key, vars } })).text;
 
 /** Trello turned the key or token away (401). */
 export class AuthError extends Error {}
@@ -55,7 +55,7 @@ export function credentialsOf(secrets) {
 }
 
 /** The REST client: GET, and PUT for the one write (a card moved). */
-export function trello({ key, token }) {
+export function trello({ key, token }, zeff) {
   const call = async (method, path, body) => {
     const r = await fetch(`${API}${path}`, {
       method,
@@ -66,10 +66,12 @@ export function trello({ key, token }) {
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    if (r.status === 401) throw new AuthError(`Trello 401: ${(await r.text().catch(() => "")).slice(0, 120)}`);
-    if (r.status === 429) throw new RateError("Trello 429");
-    if (!r.ok) throw new Error(`Trello ${r.status}: ${(await r.text().catch(() => "")).slice(0, 200)}`);
-    return r.status === 204 ? null : r.json();
+    if (r.ok) return r.status === 204 ? null : r.json();
+    // What a refused answer means is the building block kit.http.classify's (kit-core): sign in again, a rate limit, or an error.
+    const what = await zeff.call("lambda.invoke", { name: "kit.http.classify", event: { status: r.status, headers: { "retry-after": r.headers.get("retry-after") ?? undefined } } });
+    if (what.kind === "auth") throw new AuthError(`Trello 401: ${(await r.text().catch(() => "")).slice(0, 120)}`);
+    if (what.kind === "rate") throw new RateError(`Trello ${r.status}`);
+    throw new Error(`Trello ${r.status}: ${(await r.text().catch(() => "")).slice(0, 200)}`);
   };
   return { get: (path) => call("GET", path), put: (path, body) => call("PUT", path, body) };
 }

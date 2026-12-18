@@ -1,0 +1,711 @@
+[
+  {
+    "name": "status without a key says so and lists no boards",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.status"
+    },
+    "event": {},
+    "tape": {
+      "fetches": [],
+      "calls": [
+        {
+          "name": "store.query",
+          "input": {
+            "store": "trello-ext.boards",
+            "limit": 500,
+            "offset": 0
+          },
+          "value": {
+            "rows": [],
+            "total": 0
+          }
+        }
+      ]
+    },
+    "expect": {
+      "result": {
+        "credentialsSet": false,
+        "boardsSet": false,
+        "boards": []
+      }
+    }
+  },
+  {
+    "name": "status with a key and mirrored boards lists them",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.status"
+    },
+    "event": {},
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [],
+      "calls": [
+        {
+          "name": "store.query",
+          "input": {
+            "store": "trello-ext.boards",
+            "limit": 500,
+            "offset": 0
+          },
+          "value": {
+            "rows": [
+              {
+                "part": "AbCd1234",
+                "title": "Roadmap",
+                "url": "u",
+                "database": 5,
+                "synced_at": "t"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    "expect": {
+      "result": {
+        "credentialsSet": true,
+        "boardsSet": true,
+        "boards": [
+          {
+            "part": "AbCd1234",
+            "title": "Roadmap"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "boards without a key says so",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.boards"
+    },
+    "event": {},
+    "expect": {
+      "result": {
+        "ok": false,
+        "authFailed": false,
+        "message": "Trello: no key or token yet — set them in the Trello plugin's settings.",
+        "boards": []
+      }
+    }
+  },
+  {
+    "name": "boards with no board named says so",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.boards"
+    },
+    "event": {},
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678"
+    },
+    "expect": {
+      "result": {
+        "ok": true,
+        "message": "No boards named — add their links in the Trello plugin's settings.",
+        "boards": []
+      }
+    }
+  },
+  {
+    "name": "a board is mirrored with its lists, cards, labels and members",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.boards"
+    },
+    "event": {},
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name,url,shortLink,closed",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAiLCJ1cmwiOiJodHRwczovL3RyZWxsby5jb20vYi9BYkNkMTIzNC9yb2FkbWFwIn0="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/members?fields=username,fullName",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJtMSIsInVzZXJuYW1lIjoiYWRhIiwiZnVsbE5hbWUiOiJBZGEgTC4ifV0="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/cards?filter=open&fields=name,idList,shortUrl,url,due,dueComplete,labels,idMembers,dateLastActivity,desc,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiI1ZjFhMmIzYzRkNWU2ZjdhOGI5YzBkMWUiLCJuYW1lIjoiV3JpdGUgdGhlIHBsYW4iLCJpZExpc3QiOiJsMSIsInNob3J0VXJsIjoiaHR0cHM6Ly90cmVsbG8uY29tL2MveCIsImR1ZSI6IjIwMjYtMDMtMDFUMTA6MDA6MDBaIiwiZHVlQ29tcGxldGUiOmZhbHNlLCJsYWJlbHMiOlt7Im5hbWUiOiJ1cmdlbnQifV0sImlkTWVtYmVycyI6WyJtMSJdLCJkYXRlTGFzdEFjdGl2aXR5IjoiMjAyNi0wMi0wMVQwMDowMDowMFoiLCJkZXNjIjoiUGxhbiBpdCIsInBvcyI6MX0seyJpZCI6IjVmMWEyYjNjNGQ1ZTZmN2E4YjljMGQxZiIsIm5hbWUiOiJBcmNoaXZlZCBsaXN0IGNhcmQiLCJpZExpc3QiOiJnb25lIiwicG9zIjoyfV0="
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "result": {
+        "ok": true,
+        "authFailed": false,
+        "message": "1 boards mirrored.",
+        "boards": [
+          {
+            "part": "AbCd1234",
+            "title": "Roadmap",
+            "columns": [
+              "To do",
+              "Done"
+            ],
+            "records": [
+              {
+                "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+                "title": "Write the plan",
+                "cells": {
+                  "list": "To do",
+                  "labels": [
+                    "urgent"
+                  ],
+                  "members": "Ada L.",
+                  "due": "2026-03-01"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "a refused token says to sign in again",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.boards"
+    },
+    "event": {},
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name,url,shortLink,closed",
+          "status": 401,
+          "headers": {},
+          "body": "aW52YWxpZCB0b2tlbg=="
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "result": {
+        "ok": false,
+        "authFailed": true,
+        "message": "Trello: the token was refused (401: expired or revoked?) — make a new one."
+      }
+    }
+  },
+  {
+    "name": "a rate limit says next run and keeps what was read",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.boards"
+    },
+    "event": {},
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name,url,shortLink,closed",
+          "status": 429,
+          "headers": {},
+          "body": "c2xvdyBkb3du"
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "result": {
+        "ok": false,
+        "authFailed": false,
+        "message": "Trello's rate limit is reached — next run."
+      }
+    }
+  },
+  {
+    "name": "a board that can't be read is named, not fatal",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.boards"
+    },
+    "event": {},
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name,url,shortLink,closed",
+          "status": 404,
+          "headers": {},
+          "body": "bm90IGZvdW5k"
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "result": {
+        "ok": false,
+        "message": "0 boards mirrored. Trello couldn't read AbCd1234: Trello 404: not found"
+      }
+    }
+  },
+  {
+    "name": "move needs a key",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done"
+    },
+    "expect": {
+      "ok": false,
+      "error": "no key or token yet"
+    }
+  },
+  {
+    "name": "move needs part, key and column",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "no"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "expect": {
+      "ok": false,
+      "error": "part, key and column are needed."
+    }
+  },
+  {
+    "name": "a card is moved to another list",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAifQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e?fields=idBoard,idList",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZEJvYXJkIjoiYjEiLCJpZExpc3QiOiJsMSJ9"
+        },
+        {
+          "method": "PUT",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e",
+          "status": 200,
+          "headers": {},
+          "body": "e30="
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "result": {
+        "ok": true,
+        "message": "Moved to “Done” on Trello."
+      }
+    }
+  },
+  {
+    "name": "a card already in that list is not moved again",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAifQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e?fields=idBoard,idList",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZEJvYXJkIjoiYjEiLCJpZExpc3QiOiJsMiJ9"
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "result": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "name": "a list the board lacks is named",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Later"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAifQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e?fields=idBoard,idList",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZEJvYXJkIjoiYjEiLCJpZExpc3QiOiJsMSJ9"
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "ok": false,
+      "error": "has no list “Later”"
+    }
+  },
+  {
+    "name": "a card of another board is refused",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAifQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e?fields=idBoard,idList",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZEJvYXJkIjoib3RoZXIiLCJpZExpc3QiOiJsMSJ9"
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "ok": false,
+      "error": "isn't on this board any more"
+    }
+  },
+  {
+    "name": "a token that may only read is told so",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAifQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e?fields=idBoard,idList",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZEJvYXJkIjoiYjEiLCJpZExpc3QiOiJsMSJ9"
+        },
+        {
+          "method": "PUT",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e",
+          "status": 401,
+          "headers": {},
+          "body": "dW5hdXRob3JpemVk"
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "ok": false,
+      "error": "the token may only read"
+    }
+  },
+  {
+    "name": "another refusal says what Trello said",
+    "part": {
+      "kind": "lambda",
+      "name": "trello.move"
+    },
+    "event": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done"
+    },
+    "secrets": {
+      "TRELLO_KEY": "key12345678",
+      "TRELLO_TOKEN": "token12345678",
+      "TRELLO_BOARDS": "https://trello.com/b/AbCd1234/roadmap"
+    },
+    "tape": {
+      "fetches": [
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/AbCd1234?fields=name",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZCI6ImIxIiwibmFtZSI6IlJvYWRtYXAifQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/boards/b1/lists?filter=open&fields=name,pos",
+          "status": 200,
+          "headers": {},
+          "body": "W3siaWQiOiJsMSIsIm5hbWUiOiJUbyBkbyIsInBvcyI6MX0seyJpZCI6ImwyIiwibmFtZSI6IkRvbmUiLCJwb3MiOjJ9XQ=="
+        },
+        {
+          "method": "GET",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e?fields=idBoard,idList",
+          "status": 200,
+          "headers": {},
+          "body": "eyJpZEJvYXJkIjoiYjEiLCJpZExpc3QiOiJsMSJ9"
+        },
+        {
+          "method": "PUT",
+          "url": "https://api.trello.com/1/cards/5f1a2b3c4d5e6f7a8b9c0d1e",
+          "status": 500,
+          "headers": {},
+          "body": "Ym9vbQ=="
+        }
+      ],
+      "calls": []
+    },
+    "expect": {
+      "ok": false,
+      "error": "Trello refused the move: Trello 500: boom"
+    }
+  },
+  {
+    "name": "the sync flow without a key goes through its steps",
+    "part": {
+      "kind": "flow",
+      "name": "trello.sync-boards"
+    },
+    "input": {},
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "the move flow without a key fails the way the move does",
+    "part": {
+      "kind": "flow",
+      "name": "trello.move-card"
+    },
+    "input": {
+      "part": "AbCd1234",
+      "key": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "column": "Done",
+      "row": 1
+    },
+    "expect": {
+      "ok": false,
+      "error": "no key or token yet"
+    }
+  },
+  {
+    "name": "the page tells that no key is set",
+    "part": {
+      "kind": "block",
+      "name": "trello.page"
+    },
+    "data": {
+      "s": {
+        "credentialsSet": false,
+        "boardsSet": false,
+        "boards": []
+      }
+    },
+    "expect": {
+      "ok": true,
+      "contains": [
+        "No key and token set yet."
+      ],
+      "notContains": [
+        "A key and a token are set."
+      ]
+    }
+  },
+  {
+    "name": "the page tells that a key is set and lists the boards",
+    "part": {
+      "kind": "block",
+      "name": "trello.page"
+    },
+    "data": {
+      "s": {
+        "credentialsSet": true,
+        "boardsSet": true,
+        "boards": [
+          {
+            "part": "AbCd1234",
+            "title": "Roadmap",
+            "url": "https://trello.com/b/AbCd1234",
+            "database": 5,
+            "syncedAt": "2026-02-01"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": true,
+      "contains": [
+        "A key and a token are set."
+      ]
+    }
+  }
+]

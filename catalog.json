@@ -2810,7 +2810,7 @@
     {
       "id": "trello-ext",
       "name": "Trello",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Your Trello boards as boards in Zeff's Workspace, with Trello's lists in Trello's order: each card with its labels, members, due date, description and link. Drag a card into another list to move it on Trello.",
       "keywords": [
         "trello",
@@ -2853,9 +2853,9 @@
         ],
         "settings": 3
       },
-      "files": 12,
-      "size": 32341,
-      "hash": "daf945d53d3ee214c76dd98de26e8a4d127dd537ff1e6d2fc14217a014d15544",
+      "files": 13,
+      "size": 51967,
+      "hash": "2d6aa4d7e80db51206fe552719a7ada7f1f7bb3fbb2de2f5a7aa1041c6ccfec5",
       "readme": "Your **Trello boards** as boards in Zeff's Workspace, with Trello's lists in Trello's order. Each card is a row with its labels,\nmembers, due date, description (its page) and a link to it. Drag a card into another list and it is moved on Trello. That is the\nonly thing Zeff writes to Trello. Built from Zeff's kit only: a package (a page and two flows), three lambdas and one store. Nothing\nin Zeff's kernel knows Trello.\n\n**Setting it up**"
     },
     {

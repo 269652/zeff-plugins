@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "trello-ext",
   "name": "Trello",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Your Trello boards as boards in Zeff's Workspace, with Trello's lists in Trello's order: each card with its labels, members, due date, description and link. Drag a card into another list to move it on Trello.",
   "author": "Zeff",
   "keywords": [
@@ -17,6 +17,10 @@
   "icon": "📋",
   "apiVersion": 1,
   "permissions": [],
+  "uses": {
+    "kit-core": "^1.0.0"
+  },
+  "tests": "tests.json",
   "contributes": {
     "lambdas": "lambdas",
     "workspacePackages": [
@@ -53,11 +57,26 @@
         "name": "boards",
         "key": "part",
         "columns": [
-          { "name": "part", "type": "text" },
-          { "name": "title", "type": "text" },
-          { "name": "url", "type": "text" },
-          { "name": "database", "type": "integer" },
-          { "name": "synced_at", "type": "text" }
+          {
+            "name": "part",
+            "type": "text"
+          },
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "type": "text"
+          },
+          {
+            "name": "database",
+            "type": "integer"
+          },
+          {
+            "name": "synced_at",
+            "type": "text"
+          }
         ]
       }
     ]
