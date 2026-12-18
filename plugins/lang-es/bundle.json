@@ -9793,5 +9793,6 @@
   "Continued by you despite ✗ — its open points go to the next steps as known gaps.": "Continuado por ti a pesar de ✗: sus puntos abiertos pasan a los siguientes pasos como carencias conocidas.",
   "Continued — the next steps run.": "Continuado: los siguientes pasos se ejecutan.",
   "Count it as done with its gaps: the next steps run (check, Jira comment, screenshots) and take its open points along as known gaps": "Contarlo como hecho con sus carencias: los siguientes pasos se ejecutan (comprobación, comentario en Jira, capturas) y llevan sus puntos abiertos como carencias conocidas",
-  "Continue anyway": "Continuar de todos modos"
+  "Continue anyway": "Continuar de todos modos",
+  "Sent back by “{check}”: {n} point(s) missing in the setup — set up, then checked again.": "Devuelto por «{check}»: faltan {n} punto(s) en la configuración; se configura y luego se vuelve a comprobar."
 }
