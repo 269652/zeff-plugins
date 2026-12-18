@@ -10005,5 +10005,7 @@
   "{n} still fail": "{n} schlagen noch fehl",
   "{n} with the developer": "{n} beim Entwickler",
   "{n} proposals wait for you": "{n} Vorschläge warten auf dich",
-  "{n} changed, no check": "{n} geändert, ohne Prüfung"
+  "{n} changed, no check": "{n} geändert, ohne Prüfung",
+  "Sending … the card shows when it is there.": "Wird gesendet … die Karte zeigt, wenn es da ist.",
+  "Sending failed:": "Senden fehlgeschlagen:"
 }

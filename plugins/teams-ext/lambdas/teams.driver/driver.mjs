@@ -339,10 +339,13 @@ async function teamsSend({ to, text, dryRun = false }) {
     const page = await teamsPage(browser);
     const who = await page.evaluate(findPerson, { name });
     if (who.error) throw new Error(who.error);
+    // (on the tab's own address: the old one, teams.microsoft.com/_#/…, sent Teams through a redirect and a reload of the whole app — a
+    // minute or two for one message)
+    const base = new URL(page.url()).origin;
     const route = who.convId
-      ? `https://teams.microsoft.com/_#/l/chat/${encodeURIComponent(who.convId)}/conversations`
+      ? `${base}/l/chat/${encodeURIComponent(who.convId)}/conversations`
       : who.upn
-        ? `https://teams.microsoft.com/_#/l/chat/0/0?users=${encodeURIComponent(who.upn)}`
+        ? `${base}/l/chat/0/0?users=${encodeURIComponent(who.upn)}`
         : null;
     if (!route) throw new Error(`There's no chat and no address for ${who.displayName}.`);
     debug(`opening ${who.convId ? "the chat" : "a new chat"} with ${who.displayName}`);

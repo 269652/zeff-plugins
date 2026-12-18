@@ -9782,5 +9782,7 @@
   "{n} still fail": "{n} siguen fallando",
   "{n} with the developer": "{n} con el desarrollador",
   "{n} proposals wait for you": "{n} propuestas te esperan",
-  "{n} changed, no check": "{n} cambiados, sin comprobación"
+  "{n} changed, no check": "{n} cambiados, sin comprobación",
+  "Sending … the card shows when it is there.": "Enviando … la tarjeta muestra cuando ha llegado.",
+  "Sending failed:": "El envío falló:"
 }
