@@ -9788,5 +9788,10 @@
   "Pushing …": "Haciendo push …",
   "Pushing … the card shows when it is there.": "Haciendo push … la tarjeta muestra cuando ha llegado.",
   "Push the {n} new commit(s) to GitLab": "Hacer push de los {n} commit(s) nuevos a GitLab",
-  "Wrong system — nothing was set up: {why}. Put the test system's address right, then run the step again.": "Sistema equivocado — no se configuró nada: {why}. Corrige la dirección del sistema de pruebas y vuelve a ejecutar el paso."
+  "Wrong system — nothing was set up: {why}. Put the test system's address right, then run the step again.": "Sistema equivocado — no se configuró nada: {why}. Corrige la dirección del sistema de pruebas y vuelve a ejecutar el paso.",
+  "Only a step that ended with ✗ can be continued anyway.": "Solo un paso que terminó con ✗ puede continuarse de todos modos.",
+  "Continued by you despite ✗ — its open points go to the next steps as known gaps.": "Continuado por ti a pesar de ✗: sus puntos abiertos pasan a los siguientes pasos como carencias conocidas.",
+  "Continued — the next steps run.": "Continuado: los siguientes pasos se ejecutan.",
+  "Count it as done with its gaps: the next steps run (check, Jira comment, screenshots) and take its open points along as known gaps": "Contarlo como hecho con sus carencias: los siguientes pasos se ejecutan (comprobación, comentario en Jira, capturas) y llevan sus puntos abiertos como carencias conocidas",
+  "Continue anyway": "Continuar de todos modos"
 }
