@@ -9784,5 +9784,8 @@
   "{n} proposals wait for you": "{n} propuestas te esperan",
   "{n} changed, no check": "{n} cambiados, sin comprobación",
   "Sending … the card shows when it is there.": "Enviando … la tarjeta muestra cuando ha llegado.",
-  "Sending failed:": "El envío falló:"
+  "Sending failed:": "El envío falló:",
+  "Pushing …": "Haciendo push …",
+  "Pushing … the card shows when it is there.": "Haciendo push … la tarjeta muestra cuando ha llegado.",
+  "Push the {n} new commit(s) to GitLab": "Hacer push de los {n} commit(s) nuevos a GitLab"
 }

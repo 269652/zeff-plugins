@@ -10007,5 +10007,8 @@
   "{n} proposals wait for you": "{n} Vorschläge warten auf dich",
   "{n} changed, no check": "{n} geändert, ohne Prüfung",
   "Sending … the card shows when it is there.": "Wird gesendet … die Karte zeigt, wenn es da ist.",
-  "Sending failed:": "Senden fehlgeschlagen:"
+  "Sending failed:": "Senden fehlgeschlagen:",
+  "Pushing …": "Wird gepusht …",
+  "Pushing … the card shows when it is there.": "Wird gepusht … die Karte zeigt, wenn es da ist.",
+  "Push the {n} new commit(s) to GitLab": "Die {n} neuen Commit(s) zu GitLab pushen"
 }
