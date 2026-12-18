@@ -9964,5 +9964,11 @@
   "Pin — always first": "Anheften — immer zuerst",
   "Hide here": "Hier ausblenden",
   "It fits here now.": "Es passt gerade hierher.",
-  "Less": "Weniger"
+  "Less": "Weniger",
+  "Asking the remote … push and merge wait for its answer": "Frage den Server … Push und Merge warten auf seine Antwort",
+  "{host} can't be reached — the VPN or the network?": "{host} ist nicht erreichbar — VPN oder Netzwerk?",
+  "outdated — from before the latest changes": "veraltet — von vor den letzten Änderungen",
+  "{host} doesn't answer — no push, no merge request until it does": "{host} antwortet nicht — kein Push, kein Merge Request, bis er es tut",
+  "{host} doesn't answer — not until it does": "{host} antwortet nicht — erst, wenn er es tut",
+  "Asking the remote …": "Frage den Server …"
 }

@@ -752,7 +752,9 @@ const signInSaid = (base, opened) => {
  */
 async function inGitlab(base, fn, arg, { open = true, launch = open, tool = "gitlab" } = {}) {
   const signIn = signInSaid(base, open);
-  const quick = typeof kit.evaluateInTab === "function" ? await kit.evaluateInTab(CDP, { origin: originOf(base), skip: isSignIn }, fn, arg) : null;
+  // (an open GitLab tab — or, when it may be opened, one opened by Chrome itself: a second, not the long way's minutes behind a sync's lock)
+  const quick = typeof kit.evaluateInTab === "function" ? await kit.evaluateInTab(CDP, { origin: originOf(base), skip: isSignIn, ...(open ? { openUrl: `${base}/` } : {}) }, fn, arg) : null;
+  if (quick?.refused) return { r: { signin: true }, url: quick.url, signIn };
   if (quick) {
     debug(`${tool}: in the open GitLab tab`);
     return { r: quick.value ?? {}, url: quick.url, signIn };
