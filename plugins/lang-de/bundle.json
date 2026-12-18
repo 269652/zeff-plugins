@@ -9999,5 +9999,11 @@
   "No fixes yet — a repair that changes something shows up here.": "Noch keine Korrekturen — eine Reparatur, die etwas ändert, erscheint hier.",
   "The fix is on again.": "Die Korrektur ist wieder an.",
   "The fix is off — what it changed is taken back until you switch it on.": "Die Korrektur ist aus — ihre Änderung ist zurückgenommen, bis du sie einschaltest.",
-  "The fix is removed.": "Die Korrektur ist entfernt."
+  "The fix is removed.": "Die Korrektur ist entfernt.",
+  "group {at}": "Gruppe {at}",
+  "{n} work now": "{n} gehen jetzt",
+  "{n} still fail": "{n} schlagen noch fehl",
+  "{n} with the developer": "{n} beim Entwickler",
+  "{n} proposals wait for you": "{n} Vorschläge warten auf dich",
+  "{n} changed, no check": "{n} geändert, ohne Prüfung"
 }

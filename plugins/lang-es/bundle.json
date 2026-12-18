@@ -9776,5 +9776,11 @@
   "No fixes yet — a repair that changes something shows up here.": "Aún no hay correcciones: aquí aparece cada reparación que cambia algo.",
   "The fix is on again.": "La corrección está activa de nuevo.",
   "The fix is off — what it changed is taken back until you switch it on.": "La corrección está apagada: su cambio queda deshecho hasta que la enciendas.",
-  "The fix is removed.": "La corrección se quitó."
+  "The fix is removed.": "La corrección se quitó.",
+  "group {at}": "grupo {at}",
+  "{n} work now": "{n} funcionan ahora",
+  "{n} still fail": "{n} siguen fallando",
+  "{n} with the developer": "{n} con el desarrollador",
+  "{n} proposals wait for you": "{n} propuestas te esperan",
+  "{n} changed, no check": "{n} cambiados, sin comprobación"
 }
