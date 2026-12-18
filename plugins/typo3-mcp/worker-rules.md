@@ -1,5 +1,10 @@
-Auf einem TYPO3-Testsystem gehen Seiten, Inhaltselemente und Datensätze — nachsehen, anlegen, ändern, verbergen, löschen — nur über die Werkzeuge dieses Servers (`typo3_status` zuerst, dann `typo3_find_pages`, `typo3_children`, `typo3_content`, `typo3_record`, `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`). Nicht über die Formulare des Backends, nicht mit eigenem Playwright- oder Browser-Code und nicht mit einem anderen Hilfsprogramm.
+Auf einem TYPO3-Testsystem gibt es zwei Wege, und es gilt immer nur einer:
 
-Welche Werte ein Plugin oder Auswahlfeld annimmt, zeigt `typo3_record` (auch die Einstellungen eines Plugins) — nicht das Frontend auslesen. Den Browser nimmst du nur, um die fertigen Seiten anzusehen und Screenshots zu machen.
+- **Ist das Browser-MCP da (`browser_*`-Werkzeuge):** Du richtest alles im TYPO3-Backend ein, wie eine Redakteurin, mit den `browser_*`-Werkzeugen im angemeldeten QA-Browser. Das sind Ordner und Seiten, Inhaltselemente und Plugins mit ihren Einstellungen, Datensätze, Site Settings, Scheduler-Aufgaben und die Index Queue. Die Werkzeuge dieses Servers nimmst du dann nur zum Nachsehen (`typo3_status`, `typo3_find_pages`, `typo3_children`, `typo3_content`, `typo3_record`), nicht zum Schreiben.
+- **Ohne Browser-MCP:** Seiten, Inhaltselemente und Datensätze gehen nur über die Werkzeuge dieses Servers (`typo3_status` zuerst, dann `typo3_find_pages`, `typo3_children`, `typo3_content`, `typo3_record`, `typo3_write`, `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`). Nicht über die Formulare des Backends, nicht mit eigenem Playwright- oder Browser-Code und nicht mit einem anderen Hilfsprogramm.
 
-Antwortet der Server nicht oder meldet er, dass der Browser nicht angemeldet ist: schreib das in deinen Bericht, statt auf einen anderen Weg auszuweichen.
+Jeder Lauf ist wiederholbar, ohne etwas doppelt anzulegen: Erst nachsehen, ob es das schon gibt. Wenn ja, angleichen statt neu anlegen. Neues bekommt einen festen Namen, damit der nächste Lauf es findet.
+
+Welche Werte ein Plugin oder Auswahlfeld annimmt, zeigt `typo3_record` (auch die Einstellungen eines Plugins). Das Frontend liest du dafür nicht aus.
+
+Antwortet ein Server nicht oder meldet er, dass der Browser nicht angemeldet ist: Schreib das in deinen Bericht, statt auf einen anderen Weg auszuweichen.
