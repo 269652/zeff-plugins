@@ -9974,5 +9974,13 @@
   "Fix all ({n})": "Alle beheben ({n})",
   "The AI is at {n} problems …": "Die KI ist an {n} Problemen …",
   "The AI is at {n} problems … ({steps} steps)": "Die KI ist an {n} Problemen … ({steps} Schritte)",
-  "All open problems to the AI in one session — it looks at them together, repairs what they share once, and says for each what it did; you can take it back": "Alle offenen Probleme in einer Sitzung an die KI — sie sieht sie zusammen, behebt eine gemeinsame Ursache einmal und sagt zu jedem, was sie getan hat; du kannst es zurücknehmen"
+  "All open problems to the AI in one session — it looks at them together, repairs what they share once, and says for each what it did; you can take it back": "Alle offenen Probleme in einer Sitzung an die KI — sie sieht sie zusammen, behebt eine gemeinsame Ursache einmal und sagt zu jedem, was sie getan hat; du kannst es zurücknehmen",
+  "The AI is repairing {n} problems": "Die KI behebt {n} Probleme",
+  "Fix all stopped": "„Alle beheben“ wurde abgebrochen",
+  "Fix all is done": "„Alle beheben“ ist fertig",
+  "Each problem checked first: does it still fail?": "Erst jedes Problem geprüft: tritt es noch auf?",
+  "The AI looks into them together and repairs": "Die KI sieht sie sich zusammen an und behebt sie",
+  "Each problem checked again: does it work now?": "Jedes Problem noch einmal geprüft: geht es jetzt?",
+  "before": "vorher",
+  "after": "nachher"
 }
