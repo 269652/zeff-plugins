@@ -1167,7 +1167,7 @@
     {
       "id": "introspection-ext",
       "name": "Self Improvement",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "Zeff improving itself, with you — in the menu as Self Improvement. The AI pitches ideas from how you use Zeff (what you never open, what fails, what is slow, what you click again and again) and repairs for what stands in the way; you say your own. Take one on: Zeff pitches what it would build, you refine it together, and its assistant builds it on trial — try it, steer it with what should be different, then keep it or roll the whole trial back with one click. It reads only names and counts; nothing is built or changed without your click.",
       "keywords": [
         "usage",
@@ -1196,7 +1196,7 @@
           {
             "name": "Self Improvement",
             "icon": "🌱",
-            "version": "1.3.3",
+            "version": "1.3.4",
             "pages": 1,
             "databases": 1
           }
@@ -1254,8 +1254,8 @@
         ]
       },
       "files": 9,
-      "size": 130640,
-      "hash": "9b5268f72bf10f425fd1feba4e8e72f97bc90bd485c83a0224c78b4cc0995602",
+      "size": 135114,
+      "hash": "a9249ee7e9d526785c77afbd388e0ab80ab24fa035491a5444db0ebe10d72a2a",
       "readme": "Zeff improving itself, with you. It looks at how you use it and says what could be better: what you never open, what fails,\nwhat makes you wait, what you click by hand day after day. And it builds what you need: say it, or pick a suggestion — Zeff\n**pitches** what it would build, you **refine** it together, and Zeff's assistant builds it **on trial**. You try it, **steer** it\nwith what should be different, then **keep** it or **roll** the whole trial **back** with one click. Nothing in your Zeff is built\nor changed without your click."
     },
     {

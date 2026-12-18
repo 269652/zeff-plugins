@@ -32,6 +32,9 @@ Everything in it can be changed like anything else you built yourself. What it p
   Closed once, it stays closed.
 - **Something you need?** at the top of the page: say in your words what you would like Zeff to do, or do better.
 - **On trial**, at the top of the page: what is in your Zeff to try right now, until you keep it or roll it back.
+- **Repairs — a benchmark from real use**: how the repairs of real problems went in the chosen period (by Zeff or started by
+  you): red before, green after, kept, verified, came back, by kind of part. **Download the benchmark** saves it as JSON
+  (Zeff's `rsi.report`: anonymous — kinds, classes of errors, counts and times, no names or texts) to publish it.
 
 ## Pitch, refine, try, steer — then keep or roll back
 

@@ -142,5 +142,19 @@
   "{0}× · {1} days": "{0}× · {1} Tage",
   "{0}× back and forth": "{0}× hin und her",
   "taken back right after, {0}×": "gleich danach rückgängig gemacht, {0}×",
-  "failed and started again, {0}×": "fehlgeschlagen und neu gestartet, {0}×"
+  "failed and started again, {0}×": "fehlgeschlagen und neu gestartet, {0}×",
+  "How Zeff's repairs of real problems went — a benchmark you can publish": "Wie Zeffs Reparaturen echter Probleme ausgingen — ein Benchmark zum Veröffentlichen",
+  "Repairs — a benchmark from real use": "Reparaturen — ein Benchmark aus echter Nutzung",
+  "{0} repairs · {1} verified · {2} rolled back · {3} came back · {4} flagged by the guard": "{0} Reparaturen · {1} bestätigt · {2} zurückgerollt · {3} wiedergekommen · {4} vom Wächter gemeldet",
+  "Kind": "Art",
+  "Repairs": "Reparaturen",
+  "Red before": "Vorher rot",
+  "Green after": "Danach grün",
+  "Kept": "Behalten",
+  "Verified": "Bestätigt",
+  "Came back": "Wiedergekommen",
+  "No repair in this time yet. Every repair of a real problem — by Zeff or started by you — is noted here, anonymous.": "In dieser Zeit noch keine Reparatur. Jede Reparatur eines echten Problems — von Zeff oder von dir gestartet — wird hier anonym notiert.",
+  "Download the benchmark": "Benchmark herunterladen",
+  "Copy": "Kopieren",
+  "Anonymous: kinds, classes of errors, counts and times — no names, no texts. Look at it before you publish it.": "Anonym: Arten, Fehlerklassen, Zahlen und Zeiten — keine Namen, keine Texte. Sieh ihn dir an, bevor du ihn veröffentlichst."
 }
