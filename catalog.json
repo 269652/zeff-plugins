@@ -2522,7 +2522,7 @@
     {
       "id": "teams-ext",
       "name": "Teams",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Reads your Teams mentions and 1:1 messages into Zeff from Teams in the account's automation Chrome — its own cache, read-only. Replies are sent through the same scraper. Its scraper is a lambda you (or the AI) can mend when Teams changes. (Reading Teams through Microsoft's API with your sign-in is still Zeff's — switch only when it is the automation Chrome.)",
       "keywords": [
         "teams",
@@ -2564,9 +2564,9 @@
           "teams.driver"
         ]
       },
-      "files": 6,
-      "size": 34702,
-      "hash": "900de7cd370cb11f4444ca919039d7d97a3bb6408cf8575f2b848acb58c3caca",
+      "files": 7,
+      "size": 40463,
+      "hash": "93bbdd9e5b8fa7977b88e1a9c6f3b780c4f97ecbd2f77e9b491a5031354cf288",
       "readme": "Reads your Teams mentions and 1:1 messages into Zeff from Teams in the account's automation Chrome — its own cache, read-only. Replies are sent through the same scraper. Its scraper is a lambda you (or the AI) can mend when Teams changes. (Reading Teams through Microsoft's API with your sign-in is still Zeff's — switch only when it is the automation Chrome.)"
     },
     {

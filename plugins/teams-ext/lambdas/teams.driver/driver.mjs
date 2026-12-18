@@ -20,6 +20,8 @@
  *                                           ONLY writing tool — run on your click in Zeff.
  */
 import { connectToChrome, ChromeConnectError, withTabLock } from "zeff:chrome";
+import * as kit from "zeff:chrome";
+import { sendDirect } from "./send-direct.mjs";
 
 const CDP = process.env.TEAMS_CDP_ENDPOINT || process.env.CHRONO_CDP_ENDPOINT || "http://127.0.0.1:9222";
 const TEAMS_URL = "https://teams.microsoft.com/v2/";
@@ -338,6 +340,12 @@ async function teamsSend({ to, text, dryRun = false }) {
   const body = String(text || "").replace(/\r\n/g, "\n").trim();
   if (!name) throw new Error("An wen? (to fehlt)");
   if (!body && !dryRun) throw new Error("Kein Text.");
+  // The quick way first: posted by Teams' own chat service from its tab, a third of a second (send-direct.mjs) — only for a chat that
+  // exists already; none (a first message), no Teams tab answering: the long way below, on screen.
+  if (!dryRun) {
+    const quick = await sendDirect(kit, CDP, { to: name, text: body });
+    if (quick) return JSON.stringify(quick);
+  }
   const browser = await connect(false);
   try {
     const page = await teamsPage(browser);
