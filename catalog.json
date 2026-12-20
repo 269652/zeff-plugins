@@ -3029,7 +3029,7 @@
     {
       "id": "voice-ext",
       "name": "Voice",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Talk to Zeff instead of clicking: 🎙 in the header, say what to do — it opens pages and apps, shows one in a panel beside you to review and act on, and points at and presses buttons for you with a cursor you can follow. What you say is written out on this machine (Whisper); a button that sends or books something outside Zeff is pressed only after your yes. Built of the kit: a header item, a block, a chat with only the screen tools.",
       "keywords": [
         "voice",
@@ -3051,7 +3051,7 @@
           {
             "name": "Voice",
             "icon": "🎙️",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "pages": 1,
             "databases": 1
           }
@@ -3065,8 +3065,8 @@
         ]
       },
       "files": 7,
-      "size": 17007,
-      "hash": "16a44fa7c894d4b2636ad66e51ef4db6bc25ea4d535c14770b71dc580274f469",
+      "size": 17063,
+      "hash": "d56d1bfefe905a0b0d5747a4c67cc476f344470e24b402415719af82610d0723",
       "readme": "Talk to Zeff instead of clicking. 🎙 in the header → **Speak** → say what to do. It is written out on this machine (faster-whisper via\n`/api/speech`, nothing leaves it) and goes to the plugin's chat, which does it on your screen with the screen tools: opens a page\n(`screen_go`), shows one in a panel beside you (`screen_spotlight`), reads what is on screen, and moves a ghost cursor to a button to\npoint at it or press it. A button that sends or books something outside Zeff is only pointed at until you say yes."
     },
     {
