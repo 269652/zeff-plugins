@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "proactive-ext",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "Quick steps",
   "description": "A strip under the header with what you usually do next, read from what you did.",
   "icon": "✨",
@@ -16,27 +16,72 @@
         "type": "doc",
         "content": [
           {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "What is this?"
+              }
+            ]
+          },
+          {
             "type": "paragraph",
             "content": [
               {
                 "type": "text",
-                "text": "Under the header, on every page, Zeff shows where you usually go from there — read from the pages you opened, nothing else. At the start of a sitting it offers where you stopped (↩). × hides the strip for a day."
+                "text": "A thin strip right under the header, on every page: “✨ Next:” and a few buttons. They are the pages you usually open next from where you are — one click instead of looking for them. When you sit down again after a break, the first button (↩) takes you back to where you stopped."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Zeff learns this only from which pages you open and when. Nothing you write or read on them is used. × on the right of the strip hides it for a day."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "What it has learned so far"
               }
             ]
           },
           {
             "type": "zeffBlock",
             "attrs": {
-              "block": "proactive.bar",
-              "params": "{\"path\":\"/\"}"
+              "block": "proactive.learned",
+              "params": "{}"
             }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Smarter buttons with AI (optional)"
+              }
+            ]
           },
           {
             "type": "paragraph",
             "content": [
               {
                 "type": "text",
-                "text": "With an AI set up, a small model picks and names the most helpful of them for right now (Settings → AI → Quick steps: a small or local model is enough). It only picks among the pages above — it never makes up an address or does anything itself — and is asked at most once per page and hour."
+                "text": "If you allow it, a small AI model picks the most helpful of those pages for right now and names them by what you would do there (“Plan the day” instead of “Board”). It only chooses among your pages, can't do anything itself and is asked at most once per page and hour. To switch it on: open “Quick steps: a small model's picks” below and allow it to use the AI. A small or local model is enough (Settings → AI → Quick steps)."
               }
             ]
           }
@@ -154,6 +199,16 @@
           }
         ],
         "template": "<data name=\"t\" do=\"trail.next\" with='{\"path\": {{ props.path | tojson }}, \"max\": 4}'/>\n<data name=\"ai\" flow=\"proactive.ideas\" with='{\"path\": {{ props.path | tojson }}}'/>\n{{#if data.ai.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.ai.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ label | truncate(40) }}\" tip=\"{{ why ? why : title }}\" variant=chip/>\n  {{/each}}\n</row>\n{{#else}}\n{{#if data.t.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.t.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ title | truncate(40) }}\" tip=\"{{ kind == 'resume' ? 'Where you stopped last time' : 'You usually go here next' }}\" variant=chip/>\n  {{/each}}\n</row>\n{{/if}}\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "proactive.learned",
+        "title": "What Quick steps has learned",
+        "description": "The pages you open most (trail.next's often), as buttons — or that it needs a few days first.",
+        "icon": "✨",
+        "params": [],
+        "template": "<data name=\"t\" do=\"trail.next\" with='{\"path\": \"/quick-steps-overview\", \"max\": 1}'/>\n{{#if data.t.often}}\n<row gap=1 wrap=true>\n  {{#each data.t.often}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ title | truncate(40) }}\" tip=\"Opened {{ n }} times lately\" variant=chip/>\n  {{/each}}\n</row>\n{{#else}}\n<text tone=muted>Nothing yet — Zeff needs a few days of you using it. Pages you open twice or more show up here, and in the strip.</text>\n{{/if}}\n"
       }
     }
   ]

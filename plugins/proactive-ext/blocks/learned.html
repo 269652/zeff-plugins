@@ -1,0 +1,10 @@
+<data name="t" do="trail.next" with='{"path": "/quick-steps-overview", "max": 1}'/>
+{{#if data.t.often}}
+<row gap=1 wrap=true>
+  {{#each data.t.often}}
+  <button action="url" href="{{ href }}" label="{{ title | truncate(40) }}" tip="Opened {{ n }} times lately" variant=chip/>
+  {{/each}}
+</row>
+{{#else}}
+<text tone=muted>Nothing yet — Zeff needs a few days of you using it. Pages you open twice or more show up here, and in the strip.</text>
+{{/if}}
