@@ -1,0 +1,55 @@
+{
+  "name": "proactive.ideas",
+  "title": "Quick steps: a small model's picks",
+  "description": "What would help right now, picked and named by the AI task proactive-ext.anticipate (Settings → AI: give it a small or local model) — only among the pages trail.next knows: where you usually go from here, where you stopped, what you open most. Asked at most once per page and hour (the task is idempotent and the prompt names the hour). Without the AI, or when it fails: no picks — the bar shows trail.next's own.",
+  "inputs": [{ "name": "path", "type": "text", "required": true }],
+  "requested": { "ai": true },
+  "nodes": [
+    { "id": "t", "kind": "action", "action": "trail.next", "input": { "path": "{{ input.path }}", "max": 6 } },
+    {
+      "id": "c",
+      "kind": "script",
+      "code": "const t = steps.t || {};\nconst here = t.here || { href: flowInput.path, title: flowInput.path };\nconst seen = new Set([here.href]);\nconst list = [];\nfor (const s of [...(t.steps || []), ...(t.often || [])]) {\n  if (!s.href || seen.has(s.href)) continue;\n  seen.add(s.href);\n  list.push({ href: s.href, title: s.title, kind: s.kind, n: s.n });\n}\nconst cands = list.slice(0, 10);\nconst why = (s) => s.kind === 'resume' ? 'where they stopped last time' : s.kind === 'next' ? 'usually opened next from here (' + s.n + ' times)' : 'opened ' + s.n + ' times lately';\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst prompt = [\n  'You help someone using Zeff, the app where they keep their work. Suggest the quick steps that would help them most right now.',\n  'They are at: ' + here.title + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + env.hour + ' o\\'clock.',\n  'Pages they could go to (address — title — why it is a candidate):',\n  ...cands.map((s) => '- ' + s.href + ' — ' + s.title + ' — ' + why(s)),\n  'Pick at most 3, the most helpful first; leave out what would not help now. Use only the addresses listed above.',\n  'label: 2 to 4 words saying what they would do there (not only the page name), in the language of the titles. why: one short sentence.',\n].join('\\n');\nreturn { list: cands, ask: cands.length >= 2, prompt };"
+    },
+    {
+      "id": "maybe",
+      "kind": "if",
+      "when": "steps.c.ask",
+      "then": [
+        {
+          "id": "ai",
+          "kind": "action",
+          "action": "ai.json",
+          "onError": "continue",
+          "input": {
+            "prompt": "{{ steps.c.prompt }}",
+            "task": "proactive-ext.anticipate",
+            "minutes": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "properties": { "href": { "type": "string", "description": "One of the addresses listed" }, "label": { "type": "string" }, "why": { "type": "string" } },
+                    "required": ["href", "label"]
+                  }
+                }
+              },
+              "required": ["steps"]
+            }
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "id": "out",
+      "kind": "script",
+      "code": "const list = (steps.c && steps.c.list) || [];\nconst said = steps.ai && Array.isArray(steps.ai.steps) ? steps.ai.steps : [];\nconst picked = [];\nfor (const s of said) {\n  const c = list.find((x) => s && x.href === s.href);\n  if (!c || picked.some((p) => p.href === c.href)) continue;\n  picked.push({ href: c.href, title: c.title, kind: c.kind, label: String(s.label || c.title).slice(0, 40), why: String(s.why || '').slice(0, 160) });\n  if (picked.length >= 3) break;\n}\nreturn { steps: picked, count: picked.length };"
+    }
+  ],
+  "output": "{{ steps.out }}"
+}

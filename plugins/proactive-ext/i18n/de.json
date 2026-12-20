@@ -1,5 +1,7 @@
 {
   "Quick steps": "Schnelle Schritte",
+  "Quick steps: a small model's picks": "Schnelle Schritte: die Auswahl eines kleinen Modells",
+  "With an AI set up, a small model picks and names the most helpful of them for right now (Settings → AI → Quick steps: a small or local model is enough). It only picks among the pages above — it never makes up an address or does anything itself — and is asked at most once per page and hour.": "Ist eine KI eingerichtet, wählt ein kleines Modell daraus das Hilfreichste für den Moment und benennt es (Einstellungen → KI → Schnelle Schritte: ein kleines oder lokales Modell reicht). Es wählt nur unter diesen Seiten — es erfindet keine Adresse und tut selbst nichts — und wird höchstens einmal pro Seite und Stunde gefragt.",
   "✨ Next:": "✨ Weiter:",
   "Where you stopped last time": "Wo du zuletzt aufgehört hast",
   "You usually go here next": "Hierhin gehst du meistens als Nächstes",

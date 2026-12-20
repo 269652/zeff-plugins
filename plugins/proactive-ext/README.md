@@ -4,6 +4,10 @@ A thin strip under Zeff's header, on every page: where you usually go next from 
 where you stopped (↩). × hides it for a day.
 
 - **Read from what you did, nothing else.** The view action `trail.next` reads the pages you opened (their addresses and times, kept in
-  Zeff) and weighs the recent ones and those at this time of day more. A step needs to have happened twice. No AI, nothing leaves Zeff.
+  Zeff) and weighs the recent ones and those at this time of day more. A step needs to have happened twice. This part asks no AI.
+- **A small model, when there is an AI.** The flow `proactive.ideas` gives the AI task `proactive-ext.anticipate` (Settings → AI: a
+  small or local model is enough) the page you are at, the hour and the candidates from `trail.next`; it picks at most 3 and names
+  them. Only listed addresses are kept — it can't make one up and has no tools. The task is idempotent and the prompt names the
+  hour: one question per page and hour at most. Without an AI, or when it fails, the bar shows `trail.next`'s steps.
 - **Built of the kit.** The manifest slot `bars` draws the block `proactive.bar` (in `proactive.package.json`, written from
-  `blocks/bar.html` by `build.mjs`) with the param `path`. The page *Quick steps* explains it.
+  `blocks/bar.html` and `flows/ideas.json` by `build.mjs`) with the param `path`. The page *Quick steps* explains it.

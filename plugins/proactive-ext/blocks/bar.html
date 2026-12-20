@@ -1,4 +1,13 @@
 <data name="t" do="trail.next" with='{"path": {{ props.path | tojson }}, "max": 4}'/>
+<data name="ai" flow="proactive.ideas" with='{"path": {{ props.path | tojson }}}'/>
+{{#if data.ai.count}}
+<row gap=1 align=center wrap=false>
+  <small>✨ Next:</small>
+  {{#each data.ai.steps}}
+  <button action="url" href="{{ href }}" label="{{ kind == 'resume' ? '↩ ' : '' }}{{ label | truncate(40) }}" tip="{{ why ? why : title }}" variant=chip/>
+  {{/each}}
+</row>
+{{#else}}
 {{#if data.t.count}}
 <row gap=1 align=center wrap=false>
   <small>✨ Next:</small>
@@ -6,4 +15,5 @@
   <button action="url" href="{{ href }}" label="{{ kind == 'resume' ? '↩ ' : '' }}{{ title | truncate(40) }}" tip="{{ kind == 'resume' ? 'Where you stopped last time' : 'You usually go here next' }}" variant=chip/>
   {{/each}}
 </row>
+{{/if}}
 {{/if}}

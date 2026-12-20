@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "proactive-ext",
   "name": "Quick steps",
-  "version": "0.1.0",
-  "description": "A thin strip under the header with what you usually do next from the page you are at — and, when you sit down again, where you stopped. Read from the pages you opened (names and numbers, no AI, nothing leaves Zeff). One block of the view language.",
+  "version": "0.2.0",
+  "description": "A thin strip under the header with what you usually do next from the page you are at — and, when you sit down again, where you stopped. Read from the pages you opened. With an AI set up, a small model (a local one is enough) picks and names the most helpful for right now — only among those pages, at most once per page and hour. One block of the view language and one flow.",
   "author": "Zeff",
   "keywords": ["proactive", "next step", "navigation", "habits", "quick buttons"],
   "category": "app",
@@ -13,6 +13,7 @@
   "contributes": {
     "workspacePackages": ["proactive.package.json"],
     "locales": { "de": "i18n/de.json" },
-    "bars": [{ "id": "next", "block": "proactive.bar" }]
+    "bars": [{ "id": "next", "block": "proactive.bar" }],
+    "aiTasks": [{ "id": "anticipate", "label": "Quick steps", "what": "Picks and names the quick steps under the header — among the pages you usually go to next or open most. Short and frequent: a small or local model is enough.", "idempotent": true }]
   }
 }
