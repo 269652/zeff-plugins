@@ -1,0 +1,79 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "chat-ext",
+  "name": "Chat",
+  "version": "0.1.0",
+  "description": "Talk to Zeff like in ChatGPT: it answers, looks things up and builds what you need right in the conversation — a form that fills a table, a tracker, a gallery, a calculator. Keep any of them as an app. Built of the kit: a package with an app view, a plugin chat that keeps its conversation (and what it built) in a database.",
+  "author": "Zeff",
+  "keywords": [
+    "chat",
+    "assistant",
+    "ai",
+    "generative ui",
+    "apps on the fly",
+    "widgets"
+  ],
+  "category": "ai",
+  "icon": "💬",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "chats": [
+      {
+        "id": "assistant",
+        "title": "Chat",
+        "rules": "assistant.md",
+        "tools": [
+          "web_search",
+          "web_fetch",
+          "workspace_search",
+          "workspace_query_database",
+          "workspace_read_page",
+          "workspace_database_schema",
+          "workspace_widget",
+          "workspace_widget_docs",
+          "workspace_create_database",
+          "workspace_add_row",
+          "workspace_update_row",
+          "workspace_create_page",
+          "workspace_lambda_docs",
+          "workspace_save_lambda",
+          "workspace_lambdas",
+          "workspace_save_plugin",
+          "workspace_view_template_docs",
+          "workspace_kit_gap"
+        ],
+        "conversation": {
+          "database": "@chat-ext.i3",
+          "text": "Text",
+          "role": "Role",
+          "roles": {
+            "you": "you",
+            "agent": "assistant",
+            "system": "system"
+          },
+          "key": "Conversation",
+          "kind": "Kind",
+          "run": "Run",
+          "order": "Order",
+          "at": "At",
+          "shown": "Shown"
+        }
+      }
+    ],
+    "workspacePackages": [
+      "chat.package.json"
+    ],
+    "apps": [
+      {
+        "page": "@chat-ext.i2",
+        "label": "Chat",
+        "short": "Chat",
+        "hint": "Talk to Zeff — it builds what you need"
+      }
+    ],
+    "locales": {
+      "de": "i18n/de.json"
+    }
+  }
+}

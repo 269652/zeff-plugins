@@ -1,0 +1,39 @@
+<state name="conv" value="" keep="url"/><state name="n" value="0"/><state name="q" value=""/>
+<data name="m" do="db.query" with='{"database": "@chat-ext.i3", "where": {"Conversation": {{ state.conv | tojson }}}, "sort": "Run,Order", "limit": 2000, "n": {{ state.n | tojson }}}' when="{{ state.conv }}"/>
+<panes>
+<pane title="Chats" aside="{{ rows | count }}" width=260>
+<col gap=2>
+<button do="db.insert" with='{"database": "@chat-ext.i2", "title": "New chat"}' fill="conv=id" label="＋ New chat" variant=primary wide=true/>
+<list source="rows | reverse" empty="No chats yet.">
+<button action="state" state="conv" value="{{ id }}" label="{{ title | truncate(60) }}" variant="{{ toNumber(state.conv) == id ? 'primary' : 'quiet' }}" wide=true/>
+</list>
+<button action="state" state="conv" value="" label="⌂ Home" variant=quiet wide=true/>
+</col>
+</pane>
+<pane title="{{ state.conv ? 'Chat' : 'Home' }}">
+{{#each rows | where('id', state.conv)}}
+<col gap=3>
+<row gap=2 align=center wrap=false><col fill=true><heading level=2>{{ title }}</heading></col><button do="db.archive" with="row={{ id }}" then="conv=" label="Delete" variant=quiet confirm="Delete this chat?"/></row>
+{{#if not data.m.rows}}<text tone=muted>Ask anything — or say what you want to do: Zeff builds the form, the tracker, the scroller right here in the chat. ★ Keep as app makes it a page of its own.</text>{{/if}}
+<timeline source="data.m.rows" side="{{ Kind == 'message' ? (Role == 'you' ? 'right' : 'left') : 'center' }}" dot="{{ Role == 'you' ? 'indigo' : 'zinc' }}">
+{{#if Kind == 'message'}}<box tone="{{ Role == 'you' ? 'accent' : 'plain' }}"><markdown value="{{ Text }}"/></box>{{#else}}<embed value="{{ Shown }}" keep="@chat-ext.i4"/>{{/if}}
+</timeline>
+<chat chat="chat-ext.assistant" key="{{ id }}" title="Chat: {{ title | truncate(60) }}" placeholder="Message Zeff …" write=true bump="n"/>
+</col>
+{{/each}}
+{{#if not state.conv}}
+<col gap=4>
+<heading level=1>What do you want to do?</heading>
+<text tone=muted>Talk to Zeff like to a colleague. When you need to do something — enter data, track a habit, compare, browse — it builds the right little app for it, right in the chat.</text>
+<button do="db.insert" with='{"database": "@chat-ext.i2", "title": "New chat"}' fill="conv=id" label="＋ Start a chat" variant=primary/>
+<adaptive name="chat.home" max=6 layout="grid" empty=""></adaptive>
+{{#if rows}}<section title="Recent chats" aside="{{ rows | count }}">
+<list source="rows | reverse | limit(8)">
+<button action="state" state="conv" value="{{ id }}" label="{{ title | truncate(80) }}" variant=quiet wide=true/>
+</list>
+</section>{{/if}}
+<small><muted>Apps you kept are under Chat → Apps in the page tree.</muted></small>
+</col>
+{{/if}}
+</pane>
+</panes>

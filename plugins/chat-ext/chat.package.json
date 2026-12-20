@@ -1,0 +1,189 @@
+{
+  "format": 1,
+  "id": "chat-ext",
+  "name": "Chat",
+  "icon": "💬",
+  "version": "0.1.0",
+  "description": "Talk to Zeff like in ChatGPT — and when you need to do something, it builds the right little app for it right in the chat: a form for a table, a tracker, a gallery. Keep any of them as an app.",
+  "plugins": [],
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Chat",
+      "icon": "💬",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Your chats with Zeff are in Chats; the apps you kept from them are under Apps."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Chats",
+      "icon": "💬",
+      "schema": {
+        "titleName": "Chat",
+        "properties": [],
+        "views": [
+          {
+            "id": "app",
+            "name": "Chat",
+            "type": "app",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": [],
+            "app": "template",
+            "template": "<state name=\"conv\" value=\"\" keep=\"url\"/><state name=\"n\" value=\"0\"/><state name=\"q\" value=\"\"/>\n<data name=\"m\" do=\"db.query\" with='{\"database\": \"@chat-ext.i3\", \"where\": {\"Conversation\": {{ state.conv | tojson }}}, \"sort\": \"Run,Order\", \"limit\": 2000, \"n\": {{ state.n | tojson }}}' when=\"{{ state.conv }}\"/>\n<panes>\n<pane title=\"Chats\" aside=\"{{ rows | count }}\" width=260>\n<col gap=2>\n<button do=\"db.insert\" with='{\"database\": \"@chat-ext.i2\", \"title\": \"New chat\"}' fill=\"conv=id\" label=\"＋ New chat\" variant=primary wide=true/>\n<list source=\"rows | reverse\" empty=\"No chats yet.\">\n<button action=\"state\" state=\"conv\" value=\"{{ id }}\" label=\"{{ title | truncate(60) }}\" variant=\"{{ toNumber(state.conv) == id ? 'primary' : 'quiet' }}\" wide=true/>\n</list>\n<button action=\"state\" state=\"conv\" value=\"\" label=\"⌂ Home\" variant=quiet wide=true/>\n</col>\n</pane>\n<pane title=\"{{ state.conv ? 'Chat' : 'Home' }}\">\n{{#each rows | where('id', state.conv)}}\n<col gap=3>\n<row gap=2 align=center wrap=false><col fill=true><heading level=2>{{ title }}</heading></col><button do=\"db.archive\" with=\"row={{ id }}\" then=\"conv=\" label=\"Delete\" variant=quiet confirm=\"Delete this chat?\"/></row>\n{{#if not data.m.rows}}<text tone=muted>Ask anything — or say what you want to do: Zeff builds the form, the tracker, the scroller right here in the chat. ★ Keep as app makes it a page of its own.</text>{{/if}}\n<timeline source=\"data.m.rows\" side=\"{{ Kind == 'message' ? (Role == 'you' ? 'right' : 'left') : 'center' }}\" dot=\"{{ Role == 'you' ? 'indigo' : 'zinc' }}\">\n{{#if Kind == 'message'}}<box tone=\"{{ Role == 'you' ? 'accent' : 'plain' }}\"><markdown value=\"{{ Text }}\"/></box>{{#else}}<embed value=\"{{ Shown }}\" keep=\"@chat-ext.i4\"/>{{/if}}\n</timeline>\n<chat chat=\"chat-ext.assistant\" key=\"{{ id }}\" title=\"Chat: {{ title | truncate(60) }}\" placeholder=\"Message Zeff …\" write=true bump=\"n\"/>\n</col>\n{{/each}}\n{{#if not state.conv}}\n<col gap=4>\n<heading level=1>What do you want to do?</heading>\n<text tone=muted>Talk to Zeff like to a colleague. When you need to do something — enter data, track a habit, compare, browse — it builds the right little app for it, right in the chat.</text>\n<button do=\"db.insert\" with='{\"database\": \"@chat-ext.i2\", \"title\": \"New chat\"}' fill=\"conv=id\" label=\"＋ Start a chat\" variant=primary/>\n<adaptive name=\"chat.home\" max=6 layout=\"grid\" empty=\"\"></adaptive>\n{{#if rows}}<section title=\"Recent chats\" aside=\"{{ rows | count }}\">\n<list source=\"rows | reverse | limit(8)\">\n<button action=\"state\" state=\"conv\" value=\"{{ id }}\" label=\"{{ title | truncate(80) }}\" variant=quiet wide=true/>\n</list>\n</section>{{/if}}\n<small><muted>Apps you kept are under Chat → Apps in the page tree.</muted></small>\n</col>\n{{/if}}\n</pane>\n</panes>"
+          }
+        ]
+      }
+    },
+    {
+      "id": "i3",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Chat messages",
+      "icon": "🗨️",
+      "schema": {
+        "titleName": "Message",
+        "properties": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "text"
+          },
+          {
+            "id": "conversation",
+            "name": "Conversation",
+            "type": "text"
+          },
+          {
+            "id": "role",
+            "name": "Role",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "you",
+                "color": "indigo"
+              },
+              {
+                "id": "o1",
+                "name": "assistant",
+                "color": "gray"
+              },
+              {
+                "id": "o2",
+                "name": "system",
+                "color": "gray"
+              }
+            ]
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "message",
+                "color": "gray"
+              },
+              {
+                "id": "o1",
+                "name": "widget",
+                "color": "violet"
+              },
+              {
+                "id": "o2",
+                "name": "tickets",
+                "color": "blue"
+              },
+              {
+                "id": "o3",
+                "name": "mod",
+                "color": "orange"
+              },
+              {
+                "id": "o4",
+                "name": "lambda",
+                "color": "green"
+              }
+            ]
+          },
+          {
+            "id": "run",
+            "name": "Run",
+            "type": "number"
+          },
+          {
+            "id": "order",
+            "name": "Order",
+            "type": "number"
+          },
+          {
+            "id": "at",
+            "name": "At",
+            "type": "text"
+          },
+          {
+            "id": "shown",
+            "name": "Shown",
+            "type": "text"
+          }
+        ],
+        "views": [
+          {
+            "id": "table",
+            "name": "All messages",
+            "type": "table",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": [
+              "shown"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i4",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Apps",
+      "icon": "🧩",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "What you kept from your chats: each a page of its own."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
