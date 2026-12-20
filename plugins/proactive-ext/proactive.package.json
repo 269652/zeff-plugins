@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "proactive-ext",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "name": "Quick steps",
   "description": "A strip under the header with what you usually do next, read from what you did.",
   "icon": "✨",
@@ -198,7 +198,7 @@
             "help": "The address you are at"
           }
         ],
-        "template": "<data name=\"t\" do=\"trail.next\" with='{\"path\": {{ props.path | tojson }}, \"max\": 4}'/>\n<data name=\"ai\" flow=\"proactive.ideas\" with='{\"path\": {{ props.path | tojson }}}'/>\n{{#if data.ai.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.ai.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ label | truncate(40) }}\" tip=\"{{ why ? why : title }}\" variant=chip/>\n  {{/each}}\n</row>\n{{#else}}\n{{#if data.t.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.t.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ title | truncate(40) }}\" tip=\"{{ kind == 'resume' ? 'Where you stopped last time' : 'You usually go here next' }}\" variant=chip/>\n  {{/each}}\n</row>\n{{/if}}\n{{/if}}\n"
+        "template": "<data name=\"t\" do=\"trail.next\" with='{\"path\": {{ props.path | tojson }}, \"max\": 4}' hold=\"path\"/>\n<data name=\"ai\" flow=\"proactive.ideas\" with='{\"path\": {{ props.path | tojson }}}'/>\n{{#if data.ai_status == 'ok' and data.ai.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.ai.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ label | truncate(40) }}\" tip=\"{{ why ? why : title }}\" variant=chip/>\n  {{/each}}\n</row>\n{{#else}}\n{{#if data.t.count or data.t_last.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.t.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ title | truncate(40) }}\" tip=\"{{ kind == 'resume' ? 'Where you stopped last time' : 'You usually go here next' }}\" variant=chip/>\n  {{/each}}\n</row>\n{{/if}}\n{{/if}}\n"
       }
     },
     {

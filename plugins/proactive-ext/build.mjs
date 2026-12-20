@@ -15,7 +15,7 @@ const use = (block, params = {}) => ({ type: "zeffBlock", attrs: { block, params
 const pkg = {
   format: 1,
   id: "proactive-ext",
-  version: "0.2.1",
+  version: "0.2.2",
   name: "Quick steps",
   description: "A strip under the header with what you usually do next, read from what you did.",
   icon: "✨",

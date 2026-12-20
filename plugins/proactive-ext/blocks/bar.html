@@ -1,6 +1,6 @@
-<data name="t" do="trail.next" with='{"path": {{ props.path | tojson }}, "max": 4}'/>
+<data name="t" do="trail.next" with='{"path": {{ props.path | tojson }}, "max": 4}' hold="path"/>
 <data name="ai" flow="proactive.ideas" with='{"path": {{ props.path | tojson }}}'/>
-{{#if data.ai.count}}
+{{#if data.ai_status == 'ok' and data.ai.count}}
 <row gap=1 align=center wrap=false>
   <small>✨ Next:</small>
   {{#each data.ai.steps}}
@@ -8,7 +8,7 @@
   {{/each}}
 </row>
 {{#else}}
-{{#if data.t.count}}
+{{#if data.t.count or data.t_last.count}}
 <row gap=1 align=center wrap=false>
   <small>✨ Next:</small>
   {{#each data.t.steps}}

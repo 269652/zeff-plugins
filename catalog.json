@@ -2382,7 +2382,7 @@
     {
       "id": "proactive-ext",
       "name": "Quick steps",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "A thin strip under the header with what you usually do next from the page you are at — and, when you sit down again, where you stopped. Read from the pages you opened. With an AI set up, a small model (a local one is enough) picks and names the most helpful for right now — only among those pages, at most once per page and hour. One block of the view language and one flow.",
       "keywords": [
         "proactive",
@@ -2403,7 +2403,7 @@
           {
             "name": "Quick steps",
             "icon": "✨",
-            "version": "0.2.1",
+            "version": "0.2.2",
             "pages": 1
           }
         ],
@@ -2419,8 +2419,8 @@
         ]
       },
       "files": 8,
-      "size": 25227,
-      "hash": "4065634e691e1c1c169635feb248115ece9b77b77202f03f9c84474109a2cbcc",
+      "size": 25349,
+      "hash": "4dcce66a6753d82194110dfe3cb8b7a1eb9069da27d77d071f5d618e457a30d6",
       "readme": "A thin strip under Zeff's header, on every page: where you usually go next from the page you are at, and — when you sit down again —\nwhere you stopped (↩). × hides it for a day."
     },
     {
