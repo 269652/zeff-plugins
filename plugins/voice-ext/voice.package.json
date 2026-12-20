@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "voice-ext",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "Voice",
   "description": "Talk to Zeff: 🎙 in the header — it opens pages, shows one beside you, points at and presses buttons for you.",
   "icon": "🎙️",
@@ -186,7 +186,7 @@
             "help": "The address you are at"
           }
         ],
-        "template": "<state name=\"said\" value=\"\"/><state name=\"n\" value=\"0\"/>\n<data name=\"m\" do=\"db.query\" with='{\"database\": \"@voice-ext.i2\", \"where\": {\"Conversation\": \"voice-{{ today() }}\"}, \"sort\": \"Run,Order\", \"limit\": 400, \"n\": {{ state.n | tojson }}}'/>\n<col gap=2>\n<row gap=2 align=center wrap=false><voice bind=\"said\" emit=\"heard\" hints=\"Zeff, Todos, Workspace, Board, Ticket, Tickets, Kanban, Agent\" label=\"Speak\" tip=\"Say what to do\" wake=true/><col fill=true><small><muted>Say what to do — “open my todos”, “show the ticket board beside me”, “press Approve”.</muted></small></col></row>\n<on event=\"heard\" action=\"say\" chat=\"voice-ext.voice\" key=\"voice-{{ today() }}\" title=\"Voice\" text=\"{{ state.said }} — (I am on {{ props.path }})\"/>\n<timeline source=\"data.m.rows | where('Kind', 'message') | reverse | limit(6) | reverse\" side=\"{{ Role == 'you' ? 'right' : 'left' }}\" dot=\"{{ Role == 'you' ? 'indigo' : 'zinc' }}\">\n<box tone=\"{{ Role == 'you' ? 'accent' : 'plain' }}\"><markdown value=\"{{ Text }}\"/></box>\n</timeline>\n<chat chat=\"voice-ext.voice\" key=\"voice-{{ today() }}\" title=\"Voice\" placeholder=\"… or type it\" write=true bump=\"n\"/>\n</col>\n"
+        "template": "<state name=\"said\" value=\"\"/><state name=\"n\" value=\"0\"/>\n<data name=\"m\" do=\"db.query\" with='{\"database\": \"@voice-ext.i2\", \"where\": {\"Conversation\": \"voice-{{ today() }}\"}, \"sort\": \"Run,Order\", \"limit\": 400, \"n\": {{ state.n | tojson }}}'/>\n<col gap=2>\n<row gap=2 align=center wrap=false><voice bind=\"said\" emit=\"heard\" hints=\"Zeff, Todos, Workspace, Board, Ticket, Tickets, Kanban, Agent\" label=\"Speak\" tip=\"Say what to do\" wake=true/><col fill=true><small><muted>Say what to do — “open my todos”, “show the ticket board beside me”, “press Approve”.</muted></small></col></row>\n<on event=\"heard\" action=\"say\" chat=\"voice-ext.voice\" key=\"voice-{{ today() }}\" title=\"Voice\" text=\"{{ state.said }} — (I am on {{ props.path }})\"/>\n<timeline source=\"data.m.rows | where('Kind', 'message') | reverse | limit(6) | reverse\" side=\"{{ Role == 'you' ? 'right' : 'left' }}\" dot=\"{{ Role == 'you' ? 'indigo' : 'zinc' }}\">\n<box tone=\"{{ Role == 'you' ? 'accent' : 'plain' }}\"><markdown value=\"{{ Text }}\"/></box>\n</timeline>\n<speak text=\"{{ data.m.rows | where('Kind', 'message') | where('Role', 'assistant') | pluck('Text') | last }}\" auto=true label=\"Listen\"/>\n<chat chat=\"voice-ext.voice\" key=\"voice-{{ today() }}\" title=\"Voice\" placeholder=\"… or type it\" write=true bump=\"n\"/>\n</col>\n"
       }
     }
   ]

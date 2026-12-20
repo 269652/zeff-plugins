@@ -6,5 +6,6 @@
 <timeline source="data.m.rows | where('Kind', 'message') | reverse | limit(6) | reverse" side="{{ Role == 'you' ? 'right' : 'left' }}" dot="{{ Role == 'you' ? 'indigo' : 'zinc' }}">
 <box tone="{{ Role == 'you' ? 'accent' : 'plain' }}"><markdown value="{{ Text }}"/></box>
 </timeline>
+<speak text="{{ data.m.rows | where('Kind', 'message') | where('Role', 'assistant') | pluck('Text') | last }}" auto=true label="Listen"/>
 <chat chat="voice-ext.voice" key="voice-{{ today() }}" title="Voice" placeholder="… or type it" write=true bump="n"/>
 </col>
