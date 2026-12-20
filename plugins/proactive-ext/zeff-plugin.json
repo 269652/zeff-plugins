@@ -1,0 +1,18 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "proactive-ext",
+  "name": "Quick steps",
+  "version": "0.1.0",
+  "description": "A thin strip under the header with what you usually do next from the page you are at — and, when you sit down again, where you stopped. Read from the pages you opened (names and numbers, no AI, nothing leaves Zeff). One block of the view language.",
+  "author": "Zeff",
+  "keywords": ["proactive", "next step", "navigation", "habits", "quick buttons"],
+  "category": "app",
+  "icon": "✨",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "workspacePackages": ["proactive.package.json"],
+    "locales": { "de": "i18n/de.json" },
+    "bars": [{ "id": "next", "block": "proactive.bar" }]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "proactive-ext",
+  "version": "0.1.0",
+  "name": "Quick steps",
+  "description": "A strip under the header with what you usually do next, read from what you did.",
+  "icon": "✨",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Quick steps",
+      "icon": "✨",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Under the header, on every page, Zeff shows where you usually go from there — read from the pages you opened, nothing else. At the start of a sitting it offers where you stopped (↩). × hides the strip for a day."
+              }
+            ]
+          },
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "proactive.bar",
+              "params": "{\"path\":\"/\"}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "proactive.bar",
+        "title": "Quick steps",
+        "description": "Where you usually go from the page you are at (trail.next): a chip for each, ↩ for where you stopped last time. Draws nothing until there is a habit.",
+        "icon": "✨",
+        "params": [
+          {
+            "name": "path",
+            "type": "text",
+            "required": true,
+            "help": "The address you are at"
+          }
+        ],
+        "template": "<data name=\"t\" do=\"trail.next\" with='{\"path\": {{ props.path | tojson }}, \"max\": 4}'/>\n{{#if data.t.count}}\n<row gap=1 align=center wrap=false>\n  <small>✨ Next:</small>\n  {{#each data.t.steps}}\n  <button action=\"url\" href=\"{{ href }}\" label=\"{{ kind == 'resume' ? '↩ ' : '' }}{{ title | truncate(40) }}\" tip=\"{{ kind == 'resume' ? 'Where you stopped last time' : 'You usually go here next' }}\" variant=chip/>\n  {{/each}}\n</row>\n{{/if}}\n"
+      }
+    }
+  ]
+}

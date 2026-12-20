@@ -1,0 +1,9 @@
+<data name="t" do="trail.next" with='{"path": {{ props.path | tojson }}, "max": 4}'/>
+{{#if data.t.count}}
+<row gap=1 align=center wrap=false>
+  <small>✨ Next:</small>
+  {{#each data.t.steps}}
+  <button action="url" href="{{ href }}" label="{{ kind == 'resume' ? '↩ ' : '' }}{{ title | truncate(40) }}" tip="{{ kind == 'resume' ? 'Where you stopped last time' : 'You usually go here next' }}" variant=chip/>
+  {{/each}}
+</row>
+{{/if}}
