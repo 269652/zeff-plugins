@@ -14,7 +14,7 @@ const select = (id, name, options) => ({ id, name, type: "select", options: opti
 const pkg = {
   format: 1,
   id: "voice-ext",
-  version: "0.1.3",
+  version: "0.1.4",
   name: "Voice",
   description: "Talk to Zeff: 🎙 in the header — it opens pages, shows one beside you, points at and presses buttons for you.",
   icon: "🎙️",
