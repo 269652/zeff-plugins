@@ -1,0 +1,19 @@
+<data name="m" flow="mind.think" with='{"path": {{ props.path | tojson }}}'/>
+{{#if not data.m}}
+<row gap=2 align=center><spinner/><muted>Thinking about what you are doing …</muted></row>
+{{#else}}
+<col gap=3>
+<small><muted>Right now</muted></small>
+<b>{{ data.m.focus }}</b>
+{{#if data.m.thought}}<box><text>💡 {{ data.m.thought }}</text></box>{{/if}}
+{{#if data.m.actions}}
+<row gap=1 wrap=true>
+  {{#each data.m.actions}}
+  <button action="url" href="{{ href }}" label="{{ label | truncate(40) }}" variant=chip/>
+  {{/each}}
+</row>
+{{/if}}
+{{#if not data.m.ai}}<small><muted>Without the AI it only sees where you are and what is due. To let it think along: open the page Mind → “Mind: what it thinks” and allow it to use the AI.</muted></small>{{/if}}
+<small><muted>It changes as you work. What it sent to the AI: Settings → AI.</muted></small>
+</col>
+{{/if}}

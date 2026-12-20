@@ -1,0 +1,16 @@
+{
+  "Mind": "Mind",
+  "Mind: what it thinks": "Mind: was es denkt",
+  "Mind: right now": "Mind: gerade jetzt",
+  "Thinking about what you are doing …": "Denkt darüber nach, was du gerade tust …",
+  "Right now": "Gerade jetzt",
+  "Without the AI it only sees where you are and what is due. To let it think along: open the page Mind → “Mind: what it thinks” and allow it to use the AI.": "Ohne KI sieht es nur, wo du bist und was fällig ist. Damit es mitdenkt: Öffne die Seite Mind → „Mind: was es denkt“ und erlaube ihm die KI.",
+  "It changes as you work. What it sent to the AI: Settings → AI.": "Es ändert sich, während du arbeitest. Was es an die KI geschickt hat: Einstellungen → KI.",
+  "What is this?": "Was ist das?",
+  "The 🧠 in the header. Click it, and it says what you seem to be doing right now, one thought that might help — a next step, something not to forget — and a few quick buttons. It is not a chat: it is one current state that changes as you work. When it has a thought, the 🧠 becomes 💡; a red dot means something is overdue.": "Das 🧠 in der Kopfzeile. Ein Klick darauf, und es sagt, was du gerade zu tun scheinst, einen Gedanken, der helfen könnte — einen nächsten Schritt, etwas, das du nicht vergessen solltest — und ein paar schnelle Knöpfe. Es ist kein Chat: Es ist ein aktueller Stand, der sich ändert, während du arbeitest. Hat es einen Gedanken, wird aus dem 🧠 ein 💡; ein roter Punkt heißt, dass etwas überfällig ist.",
+  "What it looks at": "Worauf es schaut",
+  "The page you are at, the pages you usually go to next, what is due today and what agents ask you — their titles, never what is written on a page. A small AI model (Haiku, or the one you choose in Settings → AI → Mind) thinks about that, at most once per page and quarter of an hour. Everything it sent is listed in Settings → AI. Its buttons only lead to your own pages and todos; it does nothing by itself.": "Die Seite, auf der du bist, die Seiten, zu denen du meistens als Nächstes gehst, was heute fällig ist und was Agenten dich fragen — deren Titel, nie, was auf einer Seite steht. Ein kleines KI-Modell (Haiku oder das, das du in Einstellungen → KI → Mind wählst) denkt darüber nach, höchstens einmal pro Seite und Viertelstunde. Alles, was es geschickt hat, steht in Einstellungen → KI. Seine Knöpfe führen nur zu deinen eigenen Seiten und Todos; von selbst tut es nichts.",
+  "Switching the AI on or off": "Die KI ein- oder ausschalten",
+  "It may use the AI once it is installed. To stop that, open “Mind: what it thinks” below and take the AI away; it then only shows where you are and what is due.": "Nach der Installation darf es die KI benutzen. Willst du das nicht, öffne unten „Mind: was es denkt“ und nimm ihm die KI weg; dann zeigt es nur, wo du bist und was fällig ist.",
+  "A quiet mind in the header: what you seem to be doing right now, a thought that helps, quick steps.": "Ein stiller Begleiter in der Kopfzeile: was du gerade zu tun scheinst, ein hilfreicher Gedanke, schnelle Schritte."
+}

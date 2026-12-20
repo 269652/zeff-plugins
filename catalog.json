@@ -1989,6 +1989,51 @@
       "readme": "Zeff's mail client as a plugin: your mails as a mail client, your chats as a chat, and one inbox across all channels. You read a\nconversation, reply or let the AI draft one, snooze a thread, archive it, and make new inboxes (Unread, From people, Important …)."
     },
     {
+      "id": "mind-ext",
+      "name": "Mind",
+      "version": "0.1.0",
+      "description": "A quiet mind in the header: 🧠 says what you seem to be doing right now, one thought that helps and a few quick steps — a current state that changes as you work, not a chat. A small AI model (Haiku by default) thinks from the page you are at, your usual next pages and what is due; its buttons only lead to your own pages and todos.",
+      "keywords": [
+        "mind",
+        "proactive",
+        "assistant",
+        "thoughts",
+        "quick actions",
+        "focus"
+      ],
+      "category": "ai",
+      "icon": "🧠",
+      "author": "Zeff",
+      "path": "plugins/mind-ext",
+      "requires": {
+        "apiVersion": 1
+      },
+      "adds": {
+        "apps": [
+          {
+            "name": "Mind",
+            "icon": "🧠",
+            "version": "0.1.0",
+            "pages": 1
+          }
+        ],
+        "pages": 1,
+        "flows": [
+          {
+            "name": "mind.think",
+            "title": "Mind: what it thinks"
+          }
+        ],
+        "aiTasks": [
+          "Mind"
+        ]
+      },
+      "files": 7,
+      "size": 24733,
+      "hash": "a0824c9342280e79b7824c69164e51bf363bd61c0f09a6c21bce60904ca3a8a5",
+      "readme": "🧠 in the header: what you seem to be doing right now, one thought that helps and a few quick steps. It's not a chat. It's one\ncurrent state that is replaced as you work. With a thought the button shows 💡, and a red dot means something is overdue.\n\n- **What it reads:**\n  - the page you are at, and the pages you usually go to next (`trail.next`);\n  - what is due today and what agents ask you (`todos.today`)."
+    },
+    {
       "id": "news-ext",
       "name": "News",
       "version": "0.4.0",
