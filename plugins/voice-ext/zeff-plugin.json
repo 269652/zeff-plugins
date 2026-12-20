@@ -1,0 +1,50 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "voice-ext",
+  "name": "Voice",
+  "version": "0.1.0",
+  "description": "Talk to Zeff instead of clicking: 🎙 in the header, say what to do — it opens pages and apps, shows one in a panel beside you to review and act on, and points at and presses buttons for you with a cursor you can follow. What you say is written out on this machine (Whisper); a button that sends or books something outside Zeff is pressed only after your yes. Built of the kit: a header item, a block, a chat with only the screen tools.",
+  "author": "Zeff",
+  "keywords": ["voice", "speech", "assistant", "hands-free", "accessibility", "whisper"],
+  "category": "ai",
+  "icon": "🎙️",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "workspacePackages": ["voice.package.json"],
+    "locales": { "de": "i18n/de.json" },
+    "headerItems": [{ "id": "talk", "icon": "🎙️", "label": "Voice", "block": "voice.panel" }],
+    "chats": [
+      {
+        "id": "voice",
+        "title": "Voice",
+        "rules": "voice.md",
+        "tools": [
+          "screen_go",
+          "screen_spotlight",
+          "screen_close",
+          "screen_read",
+          "screen_point",
+          "screen_press",
+          "screen_type",
+          "workspace_search",
+          "workspace_read_page",
+          "workspace_query_database"
+        ],
+        "only": true,
+        "conversation": {
+          "database": "@voice-ext.i2",
+          "text": "Text",
+          "role": "Role",
+          "roles": { "you": "you", "agent": "assistant", "system": "system" },
+          "key": "Conversation",
+          "kind": "Kind",
+          "run": "Run",
+          "order": "Order",
+          "at": "At",
+          "shown": "Shown"
+        }
+      }
+    ]
+  }
+}

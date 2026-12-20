@@ -1,0 +1,193 @@
+{
+  "format": 1,
+  "id": "voice-ext",
+  "version": "0.1.0",
+  "name": "Voice",
+  "description": "Talk to Zeff: 🎙 in the header — it opens pages, shows one beside you, points at and presses buttons for you.",
+  "icon": "🎙️",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Voice",
+      "icon": "🎙️",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "What is this?"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Click 🎙 in the header, then “Speak”, and say what to do: “open my todos”, “show me the ticket board beside me”, “press Approve”. Zeff writes out what you said on this machine (nothing leaves it), and does it on your screen — you see a cursor move to what it presses."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A button that sends or books something outside Zeff (Send, Book, Post …) is only pointed at: Zeff says what it will do and presses it only after you said yes."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "What you said today"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Each day is one conversation; they are kept in “Voice messages” below."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "i2",
+      "parent": "i1",
+      "kind": "database",
+      "title": "Voice messages",
+      "icon": "🗨️",
+      "schema": {
+        "titleName": "Message",
+        "properties": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "text"
+          },
+          {
+            "id": "conversation",
+            "name": "Conversation",
+            "type": "text"
+          },
+          {
+            "id": "role",
+            "name": "Role",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "you",
+                "color": "indigo"
+              },
+              {
+                "id": "o1",
+                "name": "assistant",
+                "color": "gray"
+              },
+              {
+                "id": "o2",
+                "name": "system",
+                "color": "gray"
+              }
+            ]
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "type": "select",
+            "options": [
+              {
+                "id": "o0",
+                "name": "message",
+                "color": "indigo"
+              },
+              {
+                "id": "o1",
+                "name": "widget",
+                "color": "gray"
+              },
+              {
+                "id": "o2",
+                "name": "embed",
+                "color": "gray"
+              }
+            ]
+          },
+          {
+            "id": "run",
+            "name": "Run",
+            "type": "number"
+          },
+          {
+            "id": "order",
+            "name": "Order",
+            "type": "number"
+          },
+          {
+            "id": "at",
+            "name": "At",
+            "type": "text"
+          },
+          {
+            "id": "shown",
+            "name": "Shown",
+            "type": "text"
+          }
+        ],
+        "views": [
+          {
+            "id": "table",
+            "name": "All messages",
+            "type": "table",
+            "filter": {
+              "op": "and",
+              "rules": []
+            },
+            "sorts": [],
+            "hidden": [
+              "shown"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "voice.panel",
+        "title": "Voice",
+        "description": "The 🎙 header item's panel: speak (written out on this machine), what was heard goes to the voice chat with the page you are at; its last answers.",
+        "icon": "🎙️",
+        "params": [
+          {
+            "name": "path",
+            "type": "text",
+            "required": true,
+            "help": "The address you are at"
+          }
+        ],
+        "template": "<state name=\"said\" value=\"\"/><state name=\"n\" value=\"0\"/>\n<data name=\"m\" do=\"db.query\" with='{\"database\": \"@voice-ext.i2\", \"where\": {\"Conversation\": \"voice-{{ today() }}\"}, \"sort\": \"Run,Order\", \"limit\": 400, \"n\": {{ state.n | tojson }}}'/>\n<col gap=2>\n<row gap=2 align=center wrap=false><voice bind=\"said\" emit=\"heard\" hints=\"Zeff, Todos, Workspace, Board, Ticket, Tickets, Kanban, Agent\" label=\"Speak\" tip=\"Say what to do\"/><col fill=true><small><muted>Say what to do — “open my todos”, “show the ticket board beside me”, “press Approve”.</muted></small></col></row>\n<on event=\"heard\" action=\"say\" chat=\"voice-ext.voice\" key=\"voice-{{ today() }}\" title=\"Voice\" text=\"{{ state.said }} — (I am on {{ props.path }})\"/>\n<timeline source=\"data.m.rows | where('Kind', 'message') | reverse | limit(6) | reverse\" side=\"{{ Role == 'you' ? 'right' : 'left' }}\" dot=\"{{ Role == 'you' ? 'indigo' : 'zinc' }}\">\n<box tone=\"{{ Role == 'you' ? 'accent' : 'plain' }}\"><markdown value=\"{{ Text }}\"/></box>\n</timeline>\n<chat chat=\"voice-ext.voice\" key=\"voice-{{ today() }}\" title=\"Voice\" placeholder=\"… or type it\" write=true bump=\"n\"/>\n</col>\n"
+      }
+    }
+  ]
+}

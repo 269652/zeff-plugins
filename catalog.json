@@ -3027,6 +3027,49 @@
       "readme": "An MCP server every code agent gets (`ext-typo3-mcp-typo3`): the tools `typo3_status`, `typo3_find_pages` (several titles at once),\n`typo3_page_info` (many uids at once: there or not, kind, title, path), `typo3_tree` (a subtree at once), `typo3_children`,\n`typo3_content`, `typo3_record` (only some fields, if asked), `typo3_write`, `typo3_set_pages_hidden` (several pages shown or hidden in one save), `typo3_hide_page`, `typo3_delete`, `typo3_clear_cache`."
     },
     {
+      "id": "voice-ext",
+      "name": "Voice",
+      "version": "0.1.0",
+      "description": "Talk to Zeff instead of clicking: 🎙 in the header, say what to do — it opens pages and apps, shows one in a panel beside you to review and act on, and points at and presses buttons for you with a cursor you can follow. What you say is written out on this machine (Whisper); a button that sends or books something outside Zeff is pressed only after your yes. Built of the kit: a header item, a block, a chat with only the screen tools.",
+      "keywords": [
+        "voice",
+        "speech",
+        "assistant",
+        "hands-free",
+        "accessibility",
+        "whisper"
+      ],
+      "category": "ai",
+      "icon": "🎙️",
+      "author": "Zeff",
+      "path": "plugins/voice-ext",
+      "requires": {
+        "apiVersion": 1
+      },
+      "adds": {
+        "apps": [
+          {
+            "name": "Voice",
+            "icon": "🎙️",
+            "version": "0.1.0",
+            "pages": 1,
+            "databases": 1
+          }
+        ],
+        "pages": 1,
+        "databases": [
+          "Voice messages"
+        ],
+        "chats": [
+          "Voice"
+        ]
+      },
+      "files": 7,
+      "size": 17007,
+      "hash": "16a44fa7c894d4b2636ad66e51ef4db6bc25ea4d535c14770b71dc580274f469",
+      "readme": "Talk to Zeff instead of clicking. 🎙 in the header → **Speak** → say what to do. It is written out on this machine (faster-whisper via\n`/api/speech`, nothing leaves it) and goes to the plugin's chat, which does it on your screen with the screen tools: opens a page\n(`screen_go`), shows one in a panel beside you (`screen_spotlight`), reads what is on screen, and moves a ghost cursor to a button to\npoint at it or press it. A button that sends or books something outside Zeff is only pointed at until you say yes."
+    },
+    {
       "id": "web-search-ext",
       "name": "Web search",
       "version": "1.0.0",
