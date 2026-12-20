@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "chat-ext",
   "name": "Chat",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Talk to Zeff like in ChatGPT: it answers, looks things up and builds what you need right in the conversation — a form that fills a table, a tracker, a gallery, a calculator. Keep any of them as an app. Built of the kit: a package with an app view, a plugin chat that keeps its conversation (and what it built) in a database.",
   "author": "Zeff",
   "keywords": [

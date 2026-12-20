@@ -430,7 +430,7 @@
     {
       "id": "chat-ext",
       "name": "Chat",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "description": "Talk to Zeff like in ChatGPT: it answers, looks things up and builds what you need right in the conversation — a form that fills a table, a tracker, a gallery, a calculator. Keep any of them as an app. Built of the kit: a package with an app view, a plugin chat that keeps its conversation (and what it built) in a database.",
       "keywords": [
         "chat",
@@ -467,8 +467,8 @@
         ]
       },
       "files": 6,
-      "size": 19606,
-      "hash": "1e17653b25233ceb2a507c7fb9f1283f97da2e2cb3949e08fba2824e32f2faa1",
+      "size": 19617,
+      "hash": "e2969451ca39af48cd628c9e656419881670c3a6418e997033bc392a0553c9c7",
       "readme": "Talk to Zeff like in ChatGPT — and when you need to *do* something, it builds the right little app for it right in the conversation:\na form that fills a table, a habit tracker, a gallery, a calculator. **★ Keep as app** makes any of them a page of its own (under\n*Chat → Apps*)."
     },
     {
