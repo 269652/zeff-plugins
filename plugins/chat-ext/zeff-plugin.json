@@ -48,7 +48,9 @@
           "workspace_flows",
           "workspace_update_page",
           "workspace_repro_test",
-          "workspace_test_report"
+          "workspace_test_report",
+          "workspace_update_database",
+          "workspace_run_tests"
         ],
         "only": true,
         "home": "@chat-ext.i4",
