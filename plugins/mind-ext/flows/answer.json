@@ -1,0 +1,138 @@
+{
+  "name": "mind.answer",
+  "title": "Mind: your answers",
+  "description": "What you answered Mind's question — by a click on one of its answers or by voice (the header's question card): into the voice conversation and Mind's stream; the answer's own reply is said, and what the answer means is done — a todo marked done (with a note: what was asked, what you said) or a page opened. An answer of its own is only heard: Mind responds to it when it thinks next. No AI here.",
+  "inputs": [
+    {
+      "name": "answer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "choice",
+      "type": "number"
+    },
+    {
+      "name": "path",
+      "type": "text"
+    }
+  ],
+  "requested": {
+    "todos": true,
+    "write": [
+      "@mind-ext.i3",
+      "@voice-ext.i2"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "action",
+      "action": "db.query",
+      "onError": "continue",
+      "input": {
+        "database": "@mind-ext.i3",
+        "where": {
+          "Day": "{{ env.today }}"
+        },
+        "limit": 400
+      }
+    },
+    {
+      "id": "v",
+      "kind": "action",
+      "action": "db.query",
+      "onError": "continue",
+      "input": {
+        "database": "@voice-ext.i2",
+        "where": {
+          "Conversation": "voice-{{ env.today }}"
+        },
+        "sort": "Run,Order",
+        "limit": 400
+      }
+    },
+    {
+      "id": "c",
+      "kind": "script",
+      "code": "const cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst mine = steps.s && Array.isArray(steps.s.rows) ? steps.s.rows.slice().sort((x, y) => String(x.At).localeCompare(String(y.At))) : [];\nconst conv = steps.v && Array.isArray(steps.v.rows) ? steps.v.rows.filter((r) => r.Kind === 'message') : [];\nconst ask = mine.filter((r) => r.Kind === 'ask').pop() || null;\nlet choices = [];\ntry { choices = ask && ask.Choices ? JSON.parse(ask.Choices) : []; } catch { choices = []; }\nif (!Array.isArray(choices)) choices = [];\nconst said = cut(flowInput.answer, 300);\nconst i = Number(flowInput.choice);\n// (the answer it was given by its number, else by its words; an answer of its own is only heard — Mind responds to it when it thinks next)\nconst picked = (Number.isInteger(i) && i >= 0 && choices[i]) || choices.find((x) => x && String(x.label).toLowerCase() === said.toLowerCase()) || null;\nconst last = conv.length ? conv[conv.length - 1] : null;\nconst order = last && typeof last.Order === 'number' ? last.Order + 1 : 1;\nconst run = last && typeof last.Run === 'number' ? { Run: last.Run } : {};\nconst day = env.today;\nconst later = new Date(Date.parse(env.now) + 1).toISOString();\nconst you = said ? { Text: said, Conversation: 'voice-' + day, Role: 'you', Kind: 'message', Order: order, At: env.now, ...run } : null;\nconst reply = picked && picked.reply ? { Text: cut(picked.reply, 160), Conversation: 'voice-' + day, Role: 'assistant', Kind: 'message', Order: order + 1, At: later, ...run } : null;\nconst page = cut(flowInput.path, 300);\nconst writes = picked ? [{ Text: said, Kind: 'heard', At: env.now, Page: page, Day: day }, ...(reply ? [{ Text: reply.Text, Kind: 'respond', At: later, Page: page, Day: day }] : [])] : [];\nconst done = picked && typeof picked.done === 'number' ? picked.done : null;\nconst note = 'Mind asked: “' + cut(ask && ask.Text, 160) + '” — you said: “' + said + '”';\nreturn { you, reply, writes, done, note, go: picked && typeof picked.open === 'string' && picked.open.startsWith('/') ? picked.open : '', picked: !!picked };"
+    },
+    {
+      "id": "heard",
+      "kind": "if",
+      "when": "steps.c.you",
+      "then": [
+        {
+          "id": "y",
+          "kind": "action",
+          "action": "db.add",
+          "onError": "continue",
+          "input": {
+            "database": "@voice-ext.i2",
+            "title": "{{ steps.c.you.Text }}",
+            "values": "{{ steps.c.you }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "act",
+      "kind": "if",
+      "when": "steps.c.done",
+      "then": [
+        {
+          "id": "td",
+          "kind": "action",
+          "action": "todos.done",
+          "onError": "continue",
+          "input": {
+            "id": "{{ steps.c.done }}",
+            "note": "{{ steps.c.note }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "replies",
+      "kind": "if",
+      "when": "steps.c.reply",
+      "then": [
+        {
+          "id": "r",
+          "kind": "action",
+          "action": "db.add",
+          "onError": "continue",
+          "input": {
+            "database": "@voice-ext.i2",
+            "title": "{{ steps.c.reply.Text }}",
+            "values": "{{ steps.c.reply }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "kind": "foreach",
+      "items": "steps.c.writes",
+      "nodes": [
+        {
+          "id": "row",
+          "kind": "action",
+          "action": "db.add",
+          "onError": "continue",
+          "input": {
+            "database": "@mind-ext.i3",
+            "title": "{{ item.Text }}",
+            "values": "{{ item }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "kind": "script",
+      "code": "const c = steps.c;\nconst ok = (x) => !!x && !x.error;\nconst kept = (x) => !!x && (typeof x.id === 'number' || typeof x.id === 'string');\n// (a todo it may not mark done: it says so instead of the reply)\nconst blocked = c.done !== null && !ok(steps.td);\nconst heard = !c.you || kept(steps.y);\nconst needs = !heard || blocked ? 'Mind may not do that yet — allow “Mind: your answers” in 🔔 (notifications).' : '';\nconst say = blocked ? '' : c.reply && kept(steps.r) ? c.reply.Text : '';\nreturn { say, go: blocked ? '' : c.go, tip: say || c.you && c.you.Text || '', needs, done: c.done !== null && !blocked };"
+    }
+  ],
+  "output": "{{ steps.out }}"
+}

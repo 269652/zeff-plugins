@@ -1,5 +1,5 @@
 <state name="said" value=""/><state name="n" value="0"/>
-<data name="m" do="db.query" with='{"database": "@voice-ext.i2", "where": {"Conversation": "voice-{{ today() }}"}, "sort": "Run,Order", "limit": 400, "n": {{ state.n | tojson }}}'/>
+<data name="m" do="db.query" with='{"database": "@voice-ext.i2", "where": {"Conversation": "voice-{{ today() }}"}, "sort": "Run,Order", "limit": 400, "n": {{ state.n | tojson }}}' every=5/>
 <col gap=2>
 <row gap=2 align=center wrap=false><voice bind="said" emit="heard" hints="Zeff" label="Speak" tip="Say what to do" wake=true cowork=true/></row>
 <small><muted>Say what to do — “open my todos”, “show the ticket board beside me”, “press Approve”.</muted></small>

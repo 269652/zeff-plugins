@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "mind-ext",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "name": "Mind",
   "description": "A quiet mind in the header: what you seem to be doing right now, a thought that helps, quick steps.",
   "icon": "🧠",
@@ -74,7 +74,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "With 👥 Cowork switched on in the 🎙 panel, Mind may also act: tell you one useful thing, ask you a short question, or answer what you said — out loud, through the voice conversation. What you say to Zeff comes back to it: it takes it in and responds when you answered its question. Mostly it stays quiet. Everything it thought, said and heard is kept in “Mind's stream” below; delete a line there and it is forgotten."
+                "text": "With 👥 Cowork switched on in the 🎙 panel, Mind may also act: tell you one useful thing, ask you a short question, or answer what you said — out loud, through the voice conversation. What you say to Zeff comes back to it: it takes it in and responds when you answered its question. Mostly it stays quiet. When it asks, its answers show in the corner as buttons, and it listens for your answer right after — a short sound says it took it (or that it stopped listening). An answer can do what it says: “Ja, erledigt” marks that todo done, with a note of what was asked. Everything it thought, said and heard is kept in “Mind's stream” below; delete a line there and it is forgotten."
               }
             ]
           },
@@ -111,7 +111,7 @@
       "flow": {
         "name": "mind.think",
         "title": "Mind: what it thinks",
-        "description": "What you seem to be doing right now and what would help: the page you are at, the pages you usually go to next, what is due today, what agents ask you, what arrived — and its own stream of today (its thoughts, what it said, what you said to it). It thinks like a warm colleague at the next desk. The AI task mind-ext.think (small: Haiku when Settings → AI names none) forms one thought and, in cowork (the 👥 switch in the 🎙 panel), decides one act: say something, ask, respond to what you said — mostly nothing. Its thoughts and acts are kept in “Mind's stream”; what it says goes into the voice conversation and is said aloud. Its quick actions are only addresses it was given. Without the AI it says where you are and what is due.",
+        "description": "What you seem to be doing right now and what would help: the page you are at, the pages you usually go to next, what is due today, what agents ask you, what arrived — and its own stream of today (its thoughts, what it said, what you said to it). It thinks like a warm colleague at the next desk. The AI task mind-ext.think (small: Haiku when Settings → AI names none) forms one thought and, in cowork (the 👥 switch in the 🎙 panel), decides one act: say something, ask, respond to what you said — mostly nothing. A question comes with answers to take by a click or by voice (each may mark a todo done or open a page: the flow mind.answer). Its thoughts and acts are kept in “Mind's stream”; what it says goes into the voice conversation and is said aloud. Its quick actions are only addresses it was given. Without the AI it says where you are and what is due.",
         "inputs": [
           {
             "name": "path",
@@ -189,7 +189,7 @@
           {
             "id": "c",
             "kind": "script",
-            "code": "const t = steps.t && steps.t.here ? steps.t : { here: { href: flowInput.path, title: flowInput.path }, steps: [], often: [] };\nconst d = steps.d && Array.isArray(steps.d.due) ? steps.d : { due: [], asking: [] };\nconst here = t.here;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst seen = new Set([here.href]);\nconst cands = [];\nconst add = (href, title, why) => { if (href && !seen.has(href) && cands.length < 12) { seen.add(href); cands.push({ href, title: cut(title, 80), why }); } };\nfor (const s of t.steps || []) add(s.href, s.title, s.kind === 'resume' ? 'where they stopped last time' : 'usually next from here');\nfor (const x of (d.due || []).slice(0, 6)) add('/todos#todo-' + x.id, x.text, x.dueDays < 0 ? 'a todo, overdue' : 'a todo, due today');\nfor (const x of (d.asking || []).slice(0, 3)) add('/todos#todo-' + x.id, x.text, 'an agent asks them: ' + cut(x.question, 100));\nfor (const s of t.often || []) add(s.href, s.title, 'a page they open often');\nconst due = (d.due || []).length;\nconst overdue = (d.due || []).filter((x) => x.dueDays < 0).length;\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst quarter = Math.floor(new Date(env.now).getMinutes() / 15) * 15;\nconst prompt = [\n  'You are Mind: a warm, attentive colleague at the next desk while someone works in Zeff, the app where they keep their work. You see what they see and think along quietly, the way a kind coworker would — and only now and then you say something.',\n  'They are at: ' + cut(here.title, 80) + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + String(env.hour).padStart(2, '0') + ':' + String(quarter).padStart(2, '0') + '.',\n  'Due today: ' + due + (overdue ? ' (' + overdue + ' overdue)' : '') + '.',\n  'What they could go to (address — what it is — why):',\n  ...cands.map((c) => '- ' + c.href + ' — ' + c.title + ' — ' + c.why),\n  'focus: what they seem to be doing, in a few natural words, as you would put it to yourself (\"going through the overdue backlog\") — not a label. thought: your own thought about them right now, one or two natural sentences in the first person, warm and specific (\"Looks like the nine o\\'clock one is the real blocker — I\\'d look at that before the others.\") — empty when nothing useful comes to mind; never generic advice, never clipped notes. actions: at most 4 quick steps, only addresses from the list, each label 2 to 4 words saying what they would do there. All in the language of the titles.',\n].join('\\n');\n// ---- the mind's stream (today), the voice conversation (today), what you said since it last listened\nconst mine = steps.s && Array.isArray(steps.s.rows) ? steps.s.rows.slice().sort((x, y) => String(x.At).localeCompare(String(y.At))) : [];\nconst conv = steps.v && Array.isArray(steps.v.rows) ? steps.v.rows.filter((r) => r.Kind === 'message') : [];\nconst lastHeardAt = mine.filter((r) => r.Kind === 'heard').map((r) => String(r.At || '')).pop() || '';\nconst heard = conv.filter((r) => r.Role === 'you' && String(r.At || '') > lastHeardAt).slice(-4).map((r) => ({ text: cut(r.Text, 300), at: String(r.At || env.now) }));\nconst lastThought = mine.filter((r) => r.Kind === 'thought').map((r) => cut(r.Text, 300)).pop() || '';\nconst acts = mine.filter((r) => ['speak', 'ask', 'respond'].includes(r.Kind));\nconst lastAct = acts.length ? acts[acts.length - 1] : null;\nconst answered = !!lastAct && lastAct.Kind === 'ask' && conv.some((r) => r.Role === 'you' && String(r.At || '') > String(lastAct.At || ''));\nconst p = steps.p && steps.p.pace ? steps.p : null;\nconst cowork = flowInput.cowork === true;\nconst onScreen = Array.isArray(flowInput.seen) ? [...new Set(flowInput.seen.map((s) => cut(s, 80)).filter(Boolean))].slice(0, 40) : [];\nconst mind = [\n  mine.length ? 'Your own stream today (newest last):\\n' + mine.slice(-10).map((r) => '- ' + r.Kind + ': ' + cut(r.Text, 160)).join('\\n') : '',\n  conv.length ? 'The conversation with them today (newest last):\\n' + conv.slice(-6).map((r) => (r.Role === 'you' ? 'They: ' : 'Zeff: ') + cut(r.Text, 200)).join('\\n') : '',\n  onScreen.length ? 'On their screen right now (by name): ' + onScreen.map((s) => '“' + s + '”').join(', ') + '. attend: the one of these your thought or act is about — exactly as written — or empty.' : '',\n  heard.length ? 'They just said: ' + heard.map((h) => '“' + h.text + '”').join(' ') : '',\n  answered ? 'They answered your question (' + cut(lastAct.Text, 120) + ').' : '',\n  p && p.arrived && p.arrived.length ? 'Arrived and not looked at: ' + p.arrived.slice(-3).map((a) => (a.from ? a.from + ': ' : '') + cut(a.title, 80)).join('; ') + '.' : '',\n  cowork\n    ? 'act: what you do now, out loud — kind none, speak (tell them one useful thing), ask (one short question when their answer helps) or respond (to what they just said or answered). text: what you say, the way a friendly coworker says it in passing — natural spoken language, contractions, warm and specific, at most 25 words, no report, no labels or numbers read out unless they matter, no exclamation marks. Good: \"Hey, kurz – um neun steht noch der Status-Check an. Soll ich ihn dir aufmachen?\" or \"Sieht gut aus. Magst du dir als Nächstes die Review anschauen?\" Bad: \"Das 09:00-Item braucht Statuscheck.\" With kind none, text is why you keep quiet, in a few words to yourself (\"you are in the middle of it — later\"). Most of the time: none. Never repeat yourself, never small talk.'\n    : 'act: kind none (you are not speaking with them now); text: empty.',\n].filter(Boolean).join('\\n');\nconst soonest = (t.steps || []).length ? '' : '';\nconst noticed = [cut(here.title, 60), due ? due + ' due' + (overdue ? ' (' + overdue + ' overdue)' : '') : '', p && p.arrived && p.arrived.length ? p.arrived.length + ' new from ' + [...new Set(p.arrived.map((a) => a.from).filter(Boolean))].slice(0, 2).join(', ') : '', heard.length ? 'you said something' : ''].filter(Boolean).join(' · ');\nconst lastLook = mine.filter((r) => r.Kind === 'look').map((r) => cut(r.Text, 300)).pop() || '';\nvoid soonest;\nreturn { onScreen, here, cands, due, overdue, prompt: prompt + (mind ? '\\n' + mind : ''), heard, noticed, lastLook, lastThought, lastActText: lastAct ? cut(lastAct.Text, 300) : '', cowork, run: conv.length && typeof conv[conv.length - 1].Run === 'number' ? conv[conv.length - 1].Run : null, order: conv.length && typeof conv[conv.length - 1].Order === 'number' ? conv[conv.length - 1].Order + 1 : 1 };"
+            "code": "const t = steps.t && steps.t.here ? steps.t : { here: { href: flowInput.path, title: flowInput.path }, steps: [], often: [] };\nconst d = steps.d && Array.isArray(steps.d.due) ? steps.d : { due: [], asking: [] };\nconst here = t.here;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst seen = new Set([here.href]);\nconst cands = [];\nconst add = (href, title, why, todo) => { if (href && !seen.has(href) && cands.length < 12) { seen.add(href); cands.push({ href, title: cut(title, 80), why, ...(todo ? { todo } : {}) }); } };\nfor (const s of t.steps || []) add(s.href, s.title, s.kind === 'resume' ? 'where they stopped last time' : 'usually next from here');\nfor (const x of (d.due || []).slice(0, 6)) add('/todos#todo-' + x.id, x.text, x.dueDays < 0 ? 'a todo, overdue' : 'a todo, due today', x.id);\nfor (const x of (d.asking || []).slice(0, 3)) add('/todos#todo-' + x.id, x.text, 'an agent asks them: ' + cut(x.question, 100), x.id);\nfor (const s of t.often || []) add(s.href, s.title, 'a page they open often');\nconst due = (d.due || []).length;\nconst overdue = (d.due || []).filter((x) => x.dueDays < 0).length;\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst quarter = Math.floor(new Date(env.now).getMinutes() / 15) * 15;\nconst prompt = [\n  'You are Mind: a warm, attentive colleague at the next desk while someone works in Zeff, the app where they keep their work. You see what they see and think along quietly, the way a kind coworker would — and only now and then you say something.',\n  'They are at: ' + cut(here.title, 80) + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + String(env.hour).padStart(2, '0') + ':' + String(quarter).padStart(2, '0') + '.',\n  'Due today: ' + due + (overdue ? ' (' + overdue + ' overdue)' : '') + '.',\n  'What they could go to (address — what it is — why):',\n  ...cands.map((c) => '- ' + c.href + ' — ' + c.title + ' — ' + c.why + (c.todo ? ' (todo ' + c.todo + ')' : '')),\n  'focus: what they seem to be doing, in a few natural words, as you would put it to yourself (\"going through the overdue backlog\") — not a label. thought: your own thought about them right now, one or two natural sentences in the first person, warm and specific (\"Looks like the nine o\\'clock one is the real blocker — I\\'d look at that before the others.\") — empty when nothing useful comes to mind; never generic advice, never clipped notes. actions: at most 4 quick steps, only addresses from the list, each label 2 to 4 words saying what they would do there. All in the language of the titles.',\n].join('\\n');\n// ---- the mind's stream (today), the voice conversation (today), what you said since it last listened\nconst mine = steps.s && Array.isArray(steps.s.rows) ? steps.s.rows.slice().sort((x, y) => String(x.At).localeCompare(String(y.At))) : [];\nconst conv = steps.v && Array.isArray(steps.v.rows) ? steps.v.rows.filter((r) => r.Kind === 'message') : [];\nconst lastHeardAt = mine.filter((r) => r.Kind === 'heard').map((r) => String(r.At || '')).pop() || '';\nconst heard = conv.filter((r) => r.Role === 'you' && String(r.At || '') > lastHeardAt).slice(-4).map((r) => ({ text: cut(r.Text, 300), at: String(r.At || env.now) }));\nconst lastThought = mine.filter((r) => r.Kind === 'thought').map((r) => cut(r.Text, 300)).pop() || '';\nconst acts = mine.filter((r) => ['speak', 'ask', 'respond'].includes(r.Kind));\nconst lastAct = acts.length ? acts[acts.length - 1] : null;\nconst answered = !!lastAct && lastAct.Kind === 'ask' && conv.some((r) => r.Role === 'you' && String(r.At || '') > String(lastAct.At || ''));\nconst p = steps.p && steps.p.pace ? steps.p : null;\nconst cowork = flowInput.cowork === true;\nconst onScreen = Array.isArray(flowInput.seen) ? [...new Set(flowInput.seen.map((s) => cut(s, 80)).filter(Boolean))].slice(0, 40) : [];\nconst mind = [\n  mine.length ? 'Your own stream today (newest last):\\n' + mine.slice(-10).map((r) => '- ' + r.Kind + ': ' + cut(r.Text, 160)).join('\\n') : '',\n  conv.length ? 'The conversation with them today (newest last):\\n' + conv.slice(-6).map((r) => (r.Role === 'you' ? 'They: ' : 'Zeff: ') + cut(r.Text, 200)).join('\\n') : '',\n  onScreen.length ? 'On their screen right now (by name): ' + onScreen.map((s) => '“' + s + '”').join(', ') + '. attend: the one of these your thought or act is about — exactly as written — or empty.' : '',\n  heard.length ? 'They just said: ' + heard.map((h) => '“' + h.text + '”').join(' ') : '',\n  answered ? 'They answered your question (' + cut(lastAct.Text, 120) + ').' : '',\n  p && p.arrived && p.arrived.length ? 'Arrived and not looked at: ' + p.arrived.slice(-3).map((a) => (a.from ? a.from + ': ' : '') + cut(a.title, 80)).join('; ') + '.' : '',\n  cowork\n    ? 'act: what you do now, out loud — kind none, speak (tell them one useful thing), ask (one short question when their answer helps) or respond (to what they just said or answered). text: what you say, the way a friendly coworker says it in passing — natural spoken language, contractions, warm and specific, at most 25 words, no report, no labels or numbers read out unless they matter, no exclamation marks. Good: \"Hey, kurz – um neun steht noch der Status-Check an. Soll ich ihn dir aufmachen?\" or \"Sieht gut aus. Magst du dir als Nächstes die Review anschauen?\" Bad: \"Das 09:00-Item braucht Statuscheck.\" With ask, choices: the 2 or 3 answers they would give, each { label: how they would say it, 1 to 3 words, \\\"Ja, erledigt\\\"; reply: what you say then, warm, at most 12 words; done: the todo number this answer marks done — only a todo of the list, only when the answer means it is done; open: an address of the list this answer opens }. Asking whether the nine o\\'clock one is done: [{ label \\\"Ja, erledigt\\\", reply \\\"Super, hab ich abgehakt.\\\", done 12 }, { label \\\"Noch nicht\\\", reply \\\"Alles klar, dann später.\\\" }]. With kind none, text is why you keep quiet, in a few words to yourself (\"you are in the middle of it — later\"). Most of the time: none. Never repeat yourself, never small talk.'\n    : 'act: kind none (you are not speaking with them now); text: empty.',\n].filter(Boolean).join('\\n');\nconst soonest = (t.steps || []).length ? '' : '';\nconst noticed = [cut(here.title, 60), due ? due + ' due' + (overdue ? ' (' + overdue + ' overdue)' : '') : '', p && p.arrived && p.arrived.length ? p.arrived.length + ' new from ' + [...new Set(p.arrived.map((a) => a.from).filter(Boolean))].slice(0, 2).join(', ') : '', heard.length ? 'you said something' : ''].filter(Boolean).join(' · ');\nconst lastLook = mine.filter((r) => r.Kind === 'look').map((r) => cut(r.Text, 300)).pop() || '';\nvoid soonest;\nreturn { todos: cands.filter((x) => x.todo).map((x) => x.todo), onScreen, here, cands, due, overdue, prompt: prompt + (mind ? '\\n' + mind : ''), heard, noticed, lastLook, lastThought, lastActText: lastAct ? cut(lastAct.Text, 300) : '', cowork, run: conv.length && typeof conv[conv.length - 1].Run === 'number' ? conv[conv.length - 1].Run : null, order: conv.length && typeof conv[conv.length - 1].Order === 'number' ? conv[conv.length - 1].Order + 1 : 1 };"
           },
           {
             "id": "ai",
@@ -242,6 +242,30 @@
                       },
                       "text": {
                         "type": "string"
+                      },
+                      "choices": {
+                        "type": "array",
+                        "maxItems": 3,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "reply": {
+                              "type": "string"
+                            },
+                            "done": {
+                              "type": "number"
+                            },
+                            "open": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -262,7 +286,7 @@
           {
             "id": "out",
             "kind": "script",
-            "code": "const c = steps.c;\nconst a = steps.ai && typeof steps.ai.focus === 'string' ? steps.ai : null;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst actions = [];\nfor (const x of (a && Array.isArray(a.actions) ? a.actions : [])) {\n  const k = c.cands.find((y) => x && y.href === x.href);\n  if (k && !actions.some((y) => y.href === k.href)) actions.push({ href: k.href, label: cut(x.label || k.title, 40) });\n  if (actions.length >= 4) break;\n}\nif (!a) for (const k of c.cands.slice(0, 3)) actions.push({ href: k.href, label: cut(k.title, 40) });\nconst plain = 'On ' + cut(c.here.title, 60) + (c.due ? ' · ' + c.due + ' due today' : '');\nconst focus = a ? cut(a.focus, 120) || plain : plain;\nconst thought = a ? cut(a.thought, 300) : '';\n// ---- the act: only in cowork, only a kind it knows, not the same as the last one\nconst KINDS = ['speak', 'ask', 'respond'];\nconst raw = a && a.act && typeof a.act === 'object' ? a.act : null;\nconst actText = raw ? cut(raw.text, 300) : '';\nconst act = c.cowork && raw && KINDS.includes(raw.kind) && actText && actText !== c.lastActText ? { kind: raw.kind, text: actText } : null;\n// ---- what goes into the stream: what it heard, its thought (a new one), what it did\nconst page = c.here.href;\n// (its attention: only something on their screen, by its name there)\nconst want = a && typeof a.attend === 'string' ? a.attend.replace(/[“”\"]/g, '').trim().toLowerCase() : '';\nconst point = want ? c.onScreen.find((s) => s.toLowerCase() === want) || '' : '';\nconst writes = [];\nconst fresh = c.noticed && c.noticed !== c.lastLook;\nif (fresh) writes.push({ Text: c.noticed, Kind: 'look', At: env.now, Page: page, Day: env.today });\nfor (const h of c.heard) writes.push({ Text: h.text, Kind: 'heard', At: h.at, Page: page, Day: env.today });\nif (thought && thought !== c.lastThought) writes.push({ Text: thought, Kind: 'thought', At: env.now, Page: page, Day: env.today });\nif (act) writes.push({ Text: act.text, Kind: act.kind, At: env.now, Page: page, Day: env.today });\nelse if (c.cowork && raw && raw.kind === 'none' && actText && (fresh || (thought && thought !== c.lastThought))) writes.push({ Text: actText, Kind: 'quiet', At: env.now, Page: page, Day: env.today });\nconst said = act ? { Text: act.text, Conversation: 'voice-' + env.today, Role: 'assistant', Kind: 'message', Order: c.order, At: env.now } : null;\nif (said && c.run !== null) said.Run = c.run;\nconst icon = act ? (act.kind === 'ask' ? '❓' : '🗣') : thought ? '💡' : '🧠';\nreturn { focus, thought, actions, ai: !!a, icon, dot: c.overdue > 0, tip: act ? act.text : thought || focus, say: act ? act.text : '', act, writes, said, point };"
+            "code": "const c = steps.c;\nconst a = steps.ai && typeof steps.ai.focus === 'string' ? steps.ai : null;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst actions = [];\nfor (const x of (a && Array.isArray(a.actions) ? a.actions : [])) {\n  const k = c.cands.find((y) => x && y.href === x.href);\n  if (k && !actions.some((y) => y.href === k.href)) actions.push({ href: k.href, label: cut(x.label || k.title, 40) });\n  if (actions.length >= 4) break;\n}\nif (!a) for (const k of c.cands.slice(0, 3)) actions.push({ href: k.href, label: cut(k.title, 40) });\nconst plain = 'On ' + cut(c.here.title, 60) + (c.due ? ' · ' + c.due + ' due today' : '');\nconst focus = a ? cut(a.focus, 120) || plain : plain;\nconst thought = a ? cut(a.thought, 300) : '';\n// ---- the act: only in cowork, only a kind it knows, not the same as the last one\nconst KINDS = ['speak', 'ask', 'respond'];\nconst raw = a && a.act && typeof a.act === 'object' ? a.act : null;\nconst actText = raw ? cut(raw.text, 300) : '';\nconst act = c.cowork && raw && KINDS.includes(raw.kind) && actText && actText !== c.lastActText ? { kind: raw.kind, text: actText } : null;\n// (a question's answers: what each means is only what it was given — a todo of the list done, an address of the list opened)\nconst choices = [];\nif (act && act.kind === 'ask' && Array.isArray(raw.choices)) for (const x of raw.choices) {\n  const label = x && cut(x.label, 40);\n  if (!label || choices.some((y) => y.label.toLowerCase() === label.toLowerCase())) continue;\n  const ch = { label, reply: cut(x.reply, 160) };\n  if (typeof x.done === 'number' && c.todos.includes(x.done)) ch.done = x.done;\n  if (typeof x.open === 'string' && c.cands.some((k) => k.href === x.open)) ch.open = x.open;\n  choices.push(ch);\n  if (choices.length >= 3) break;\n}\nconst asks = choices.length >= 2 ? choices : null;\n// ---- what goes into the stream: what it heard, its thought (a new one), what it did\nconst page = c.here.href;\n// (its attention: only something on their screen, by its name there)\nconst want = a && typeof a.attend === 'string' ? a.attend.replace(/[“”\"]/g, '').trim().toLowerCase() : '';\nconst point = want ? c.onScreen.find((s) => s.toLowerCase() === want) || '' : '';\nconst writes = [];\nconst fresh = c.noticed && c.noticed !== c.lastLook;\nif (fresh) writes.push({ Text: c.noticed, Kind: 'look', At: env.now, Page: page, Day: env.today });\nfor (const h of c.heard) writes.push({ Text: h.text, Kind: 'heard', At: h.at, Page: page, Day: env.today });\nif (thought && thought !== c.lastThought) writes.push({ Text: thought, Kind: 'thought', At: env.now, Page: page, Day: env.today });\nif (act) writes.push({ Text: act.text, Kind: act.kind, At: env.now, Page: page, Day: env.today, ...(asks ? { Choices: JSON.stringify(asks) } : {}) });\nelse if (c.cowork && raw && raw.kind === 'none' && actText && (fresh || (thought && thought !== c.lastThought))) writes.push({ Text: actText, Kind: 'quiet', At: env.now, Page: page, Day: env.today });\nconst said = act ? { Text: act.text, Conversation: 'voice-' + env.today, Role: 'assistant', Kind: 'message', Order: c.order, At: env.now } : null;\nif (said && c.run !== null) said.Run = c.run;\nconst icon = act ? (act.kind === 'ask' ? '❓' : '🗣') : thought ? '💡' : '🧠';\nreturn { focus, thought, actions, ai: !!a, icon, dot: c.overdue > 0, tip: act ? act.text : thought || focus, say: act ? act.text : '', act, writes, said, point, choices: asks ? asks.map((x) => x.label) : null };"
           },
           {
             "id": "keep",
@@ -303,10 +327,155 @@
           {
             "id": "done",
             "kind": "script",
-            "code": "const o = steps.out;\nconst kept = (x) => !!x && (typeof x.id === 'number' || typeof x.id === 'string');\nconst stream = Array.isArray(steps.keep) ? steps.keep.map((r) => (Array.isArray(r) ? r[0] : r)) : [];\nconst streamKept = !o.writes.length || stream.some(kept);\n// (said only once it is in the conversation — what can't be written there is not said either)\nconst said = !!o.said && kept(steps.said);\nconst needs = (o.writes.length && !streamKept) || (o.said && !said) ? 'Mind may not write its stream or the voice conversation yet — allow it in 🔔 (notifications): “Mind: what it thinks”.' : '';\nreturn { focus: o.focus, thought: o.thought, actions: o.actions, ai: o.ai, icon: said ? o.icon : o.thought ? '💡' : '🧠', dot: o.dot, tip: said ? o.tip : o.thought || o.focus, say: said ? o.say : '', act: said ? o.act : null, point: o.point, needs };"
+            "code": "const o = steps.out;\nconst kept = (x) => !!x && (typeof x.id === 'number' || typeof x.id === 'string');\nconst stream = Array.isArray(steps.keep) ? steps.keep.map((r) => (Array.isArray(r) ? r[0] : r)) : [];\nconst streamKept = !o.writes.length || stream.some(kept);\n// (said only once it is in the conversation — what can't be written there is not said either)\nconst said = !!o.said && kept(steps.said);\nconst needs = (o.writes.length && !streamKept) || (o.said && !said) ? 'Mind may not write its stream or the voice conversation yet — allow it in 🔔 (notifications): “Mind: what it thinks”.' : '';\nreturn { focus: o.focus, thought: o.thought, actions: o.actions, ai: o.ai, icon: said ? o.icon : o.thought ? '💡' : '🧠', dot: o.dot, tip: said ? o.tip : o.thought || o.focus, say: said ? o.say : '', act: said ? o.act : null, choices: said ? o.choices : null, point: o.point, needs };"
           }
         ],
         "output": "{{ steps.done }}"
+      }
+    },
+    {
+      "id": "i4",
+      "parent": "i1",
+      "kind": "page",
+      "title": "Mind: your answers",
+      "icon": "↩",
+      "flow": {
+        "name": "mind.answer",
+        "title": "Mind: your answers",
+        "description": "What you answered Mind's question — by a click on one of its answers or by voice (the header's question card): into the voice conversation and Mind's stream; the answer's own reply is said, and what the answer means is done — a todo marked done (with a note: what was asked, what you said) or a page opened. An answer of its own is only heard: Mind responds to it when it thinks next. No AI here.",
+        "inputs": [
+          {
+            "name": "answer",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "choice",
+            "type": "number"
+          },
+          {
+            "name": "path",
+            "type": "text"
+          }
+        ],
+        "requested": {
+          "todos": true,
+          "write": [
+            "@mind-ext.i3",
+            "@voice-ext.i2"
+          ]
+        },
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "action",
+            "action": "db.query",
+            "onError": "continue",
+            "input": {
+              "database": "@mind-ext.i3",
+              "where": {
+                "Day": "{{ env.today }}"
+              },
+              "limit": 400
+            }
+          },
+          {
+            "id": "v",
+            "kind": "action",
+            "action": "db.query",
+            "onError": "continue",
+            "input": {
+              "database": "@voice-ext.i2",
+              "where": {
+                "Conversation": "voice-{{ env.today }}"
+              },
+              "sort": "Run,Order",
+              "limit": 400
+            }
+          },
+          {
+            "id": "c",
+            "kind": "script",
+            "code": "const cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst mine = steps.s && Array.isArray(steps.s.rows) ? steps.s.rows.slice().sort((x, y) => String(x.At).localeCompare(String(y.At))) : [];\nconst conv = steps.v && Array.isArray(steps.v.rows) ? steps.v.rows.filter((r) => r.Kind === 'message') : [];\nconst ask = mine.filter((r) => r.Kind === 'ask').pop() || null;\nlet choices = [];\ntry { choices = ask && ask.Choices ? JSON.parse(ask.Choices) : []; } catch { choices = []; }\nif (!Array.isArray(choices)) choices = [];\nconst said = cut(flowInput.answer, 300);\nconst i = Number(flowInput.choice);\n// (the answer it was given by its number, else by its words; an answer of its own is only heard — Mind responds to it when it thinks next)\nconst picked = (Number.isInteger(i) && i >= 0 && choices[i]) || choices.find((x) => x && String(x.label).toLowerCase() === said.toLowerCase()) || null;\nconst last = conv.length ? conv[conv.length - 1] : null;\nconst order = last && typeof last.Order === 'number' ? last.Order + 1 : 1;\nconst run = last && typeof last.Run === 'number' ? { Run: last.Run } : {};\nconst day = env.today;\nconst later = new Date(Date.parse(env.now) + 1).toISOString();\nconst you = said ? { Text: said, Conversation: 'voice-' + day, Role: 'you', Kind: 'message', Order: order, At: env.now, ...run } : null;\nconst reply = picked && picked.reply ? { Text: cut(picked.reply, 160), Conversation: 'voice-' + day, Role: 'assistant', Kind: 'message', Order: order + 1, At: later, ...run } : null;\nconst page = cut(flowInput.path, 300);\nconst writes = picked ? [{ Text: said, Kind: 'heard', At: env.now, Page: page, Day: day }, ...(reply ? [{ Text: reply.Text, Kind: 'respond', At: later, Page: page, Day: day }] : [])] : [];\nconst done = picked && typeof picked.done === 'number' ? picked.done : null;\nconst note = 'Mind asked: “' + cut(ask && ask.Text, 160) + '” — you said: “' + said + '”';\nreturn { you, reply, writes, done, note, go: picked && typeof picked.open === 'string' && picked.open.startsWith('/') ? picked.open : '', picked: !!picked };"
+          },
+          {
+            "id": "heard",
+            "kind": "if",
+            "when": "steps.c.you",
+            "then": [
+              {
+                "id": "y",
+                "kind": "action",
+                "action": "db.add",
+                "onError": "continue",
+                "input": {
+                  "database": "@voice-ext.i2",
+                  "title": "{{ steps.c.you.Text }}",
+                  "values": "{{ steps.c.you }}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "act",
+            "kind": "if",
+            "when": "steps.c.done",
+            "then": [
+              {
+                "id": "td",
+                "kind": "action",
+                "action": "todos.done",
+                "onError": "continue",
+                "input": {
+                  "id": "{{ steps.c.done }}",
+                  "note": "{{ steps.c.note }}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "replies",
+            "kind": "if",
+            "when": "steps.c.reply",
+            "then": [
+              {
+                "id": "r",
+                "kind": "action",
+                "action": "db.add",
+                "onError": "continue",
+                "input": {
+                  "database": "@voice-ext.i2",
+                  "title": "{{ steps.c.reply.Text }}",
+                  "values": "{{ steps.c.reply }}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "keep",
+            "kind": "foreach",
+            "items": "steps.c.writes",
+            "nodes": [
+              {
+                "id": "row",
+                "kind": "action",
+                "action": "db.add",
+                "onError": "continue",
+                "input": {
+                  "database": "@mind-ext.i3",
+                  "title": "{{ item.Text }}",
+                  "values": "{{ item }}"
+                }
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "kind": "script",
+            "code": "const c = steps.c;\nconst ok = (x) => !!x && !x.error;\nconst kept = (x) => !!x && (typeof x.id === 'number' || typeof x.id === 'string');\n// (a todo it may not mark done: it says so instead of the reply)\nconst blocked = c.done !== null && !ok(steps.td);\nconst heard = !c.you || kept(steps.y);\nconst needs = !heard || blocked ? 'Mind may not do that yet — allow “Mind: your answers” in 🔔 (notifications).' : '';\nconst say = blocked ? '' : c.reply && kept(steps.r) ? c.reply.Text : '';\nreturn { say, go: blocked ? '' : c.go, tip: say || c.you && c.you.Text || '', needs, done: c.done !== null && !blocked };"
+          }
+        ],
+        "output": "{{ steps.out }}"
       }
     },
     {
@@ -355,15 +524,30 @@
               },
               {
                 "id": "o5",
-                "name": "open",
+                "name": "look",
                 "color": "gray"
               },
               {
                 "id": "o6",
+                "name": "quiet",
+                "color": "gray"
+              },
+              {
+                "id": "o7",
+                "name": "open",
+                "color": "gray"
+              },
+              {
+                "id": "o8",
                 "name": "note",
                 "color": "gray"
               }
             ]
+          },
+          {
+            "id": "choices",
+            "name": "Choices",
+            "type": "text"
           },
           {
             "id": "at",
