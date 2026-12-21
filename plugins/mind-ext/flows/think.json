@@ -1,16 +1,81 @@
 {
   "name": "mind.think",
   "title": "Mind: what it thinks",
-  "description": "What you seem to be doing right now and what would help: the page you are at, the pages you usually go to next, what is due today and what agents ask you — named and thought about by the AI task mind-ext.think (small: Haiku when Settings → AI names none). Its quick actions are only addresses it was given. Asked again when you go elsewhere; the same page within a quarter of an hour is answered from memory. Without the AI it says where you are and what is due.",
-  "inputs": [{ "name": "path", "type": "text", "required": true }],
-  "requested": { "ai": true },
+  "description": "What you seem to be doing right now and what would help: the page you are at, the pages you usually go to next, what is due today, what agents ask you, what arrived — and its own stream of today (its thoughts, what it said, what you said to it). The AI task mind-ext.think (small: Haiku when Settings → AI names none) forms one thought and, in cowork (the 👥 switch in the 🎙 panel), decides one act: say something, ask, respond to what you said — mostly nothing. Its thoughts and acts are kept in “Mind's stream”; what it says goes into the voice conversation and is said aloud. Its quick actions are only addresses it was given. Without the AI it says where you are and what is due.",
+  "inputs": [
+    {
+      "name": "path",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "cowork",
+      "type": "boolean"
+    }
+  ],
+  "requested": {
+    "ai": true,
+    "write": [
+      "@mind-ext.i3",
+      "@voice-ext.i2"
+    ]
+  },
   "nodes": [
-    { "id": "t", "kind": "action", "action": "trail.next", "onError": "continue", "input": { "path": "{{ input.path }}", "max": 5 } },
-    { "id": "d", "kind": "action", "action": "todos.today", "onError": "continue", "input": {} },
+    {
+      "id": "t",
+      "kind": "action",
+      "action": "trail.next",
+      "onError": "continue",
+      "input": {
+        "path": "{{ input.path }}",
+        "max": 5
+      }
+    },
+    {
+      "id": "d",
+      "kind": "action",
+      "action": "todos.today",
+      "onError": "continue",
+      "input": {}
+    },
+    {
+      "id": "p",
+      "kind": "action",
+      "action": "screen.present",
+      "onError": "continue",
+      "input": {}
+    },
+    {
+      "id": "s",
+      "kind": "action",
+      "action": "db.query",
+      "onError": "continue",
+      "input": {
+        "database": "@mind-ext.i3",
+        "where": {
+          "Day": "{{ env.today }}"
+        },
+        "limit": 400
+      }
+    },
+    {
+      "id": "v",
+      "kind": "action",
+      "action": "db.query",
+      "onError": "continue",
+      "input": {
+        "database": "@voice-ext.i2",
+        "where": {
+          "Conversation": "voice-{{ env.today }}"
+        },
+        "sort": "Run,Order",
+        "limit": 400
+      }
+    },
     {
       "id": "c",
       "kind": "script",
-      "code": "const t = steps.t && steps.t.here ? steps.t : { here: { href: flowInput.path, title: flowInput.path }, steps: [], often: [] };\nconst d = steps.d && Array.isArray(steps.d.due) ? steps.d : { due: [], asking: [] };\nconst here = t.here;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst seen = new Set([here.href]);\nconst cands = [];\nconst add = (href, title, why) => { if (href && !seen.has(href) && cands.length < 12) { seen.add(href); cands.push({ href, title: cut(title, 80), why }); } };\nfor (const s of t.steps || []) add(s.href, s.title, s.kind === 'resume' ? 'where they stopped last time' : 'usually next from here');\nfor (const x of (d.due || []).slice(0, 6)) add('/todos#todo-' + x.id, x.text, x.dueDays < 0 ? 'a todo, overdue' : 'a todo, due today');\nfor (const x of (d.asking || []).slice(0, 3)) add('/todos#todo-' + x.id, x.text, 'an agent asks them: ' + cut(x.question, 100));\nfor (const s of t.often || []) add(s.href, s.title, 'a page they open often');\nconst due = (d.due || []).length;\nconst overdue = (d.due || []).filter((x) => x.dueDays < 0).length;\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst quarter = Math.floor(new Date(env.now).getMinutes() / 15) * 15;\nconst prompt = [\n  'You are the quiet mind beside someone working in Zeff, the app where they keep their work. Say what they seem to be doing right now and one thought that would help — not a chat, a short state that is replaced when they move on.',\n  'They are at: ' + cut(here.title, 80) + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + String(env.hour).padStart(2, '0') + ':' + String(quarter).padStart(2, '0') + '.',\n  'Due today: ' + due + (overdue ? ' (' + overdue + ' overdue)' : '') + '.',\n  'What they could go to (address — what it is — why):',\n  ...cands.map((c) => '- ' + c.href + ' — ' + c.title + ' — ' + c.why),\n  'focus: what they seem to be doing, at most 12 words. thought: one or two short sentences that help right now (a next step, something not to forget, a better way) — empty when nothing useful comes to mind; never generic advice. actions: at most 4 quick steps, only addresses from the list, each label 2 to 4 words saying what they would do there. All in the language of the titles.',\n].join('\\n');\nreturn { here, cands, due, overdue, prompt };"
+      "code": "const t = steps.t && steps.t.here ? steps.t : { here: { href: flowInput.path, title: flowInput.path }, steps: [], often: [] };\nconst d = steps.d && Array.isArray(steps.d.due) ? steps.d : { due: [], asking: [] };\nconst here = t.here;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst seen = new Set([here.href]);\nconst cands = [];\nconst add = (href, title, why) => { if (href && !seen.has(href) && cands.length < 12) { seen.add(href); cands.push({ href, title: cut(title, 80), why }); } };\nfor (const s of t.steps || []) add(s.href, s.title, s.kind === 'resume' ? 'where they stopped last time' : 'usually next from here');\nfor (const x of (d.due || []).slice(0, 6)) add('/todos#todo-' + x.id, x.text, x.dueDays < 0 ? 'a todo, overdue' : 'a todo, due today');\nfor (const x of (d.asking || []).slice(0, 3)) add('/todos#todo-' + x.id, x.text, 'an agent asks them: ' + cut(x.question, 100));\nfor (const s of t.often || []) add(s.href, s.title, 'a page they open often');\nconst due = (d.due || []).length;\nconst overdue = (d.due || []).filter((x) => x.dueDays < 0).length;\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst quarter = Math.floor(new Date(env.now).getMinutes() / 15) * 15;\nconst prompt = [\n  'You are the quiet mind beside someone working in Zeff, the app where they keep their work. Say what they seem to be doing right now and one thought that would help — not a chat, a short state that is replaced when they move on.',\n  'They are at: ' + cut(here.title, 80) + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + String(env.hour).padStart(2, '0') + ':' + String(quarter).padStart(2, '0') + '.',\n  'Due today: ' + due + (overdue ? ' (' + overdue + ' overdue)' : '') + '.',\n  'What they could go to (address — what it is — why):',\n  ...cands.map((c) => '- ' + c.href + ' — ' + c.title + ' — ' + c.why),\n  'focus: what they seem to be doing, at most 12 words. thought: one or two short sentences that help right now (a next step, something not to forget, a better way) — empty when nothing useful comes to mind; never generic advice. actions: at most 4 quick steps, only addresses from the list, each label 2 to 4 words saying what they would do there. All in the language of the titles.',\n].join('\\n');\n// ---- the mind's stream (today), the voice conversation (today), what you said since it last listened\nconst mine = steps.s && Array.isArray(steps.s.rows) ? steps.s.rows.slice().sort((x, y) => String(x.At).localeCompare(String(y.At))) : [];\nconst conv = steps.v && Array.isArray(steps.v.rows) ? steps.v.rows.filter((r) => r.Kind === 'message') : [];\nconst lastHeardAt = mine.filter((r) => r.Kind === 'heard').map((r) => String(r.At || '')).pop() || '';\nconst heard = conv.filter((r) => r.Role === 'you' && String(r.At || '') > lastHeardAt).slice(-4).map((r) => ({ text: cut(r.Text, 300), at: String(r.At || env.now) }));\nconst lastThought = mine.filter((r) => r.Kind === 'thought').map((r) => cut(r.Text, 300)).pop() || '';\nconst acts = mine.filter((r) => ['speak', 'ask', 'respond'].includes(r.Kind));\nconst lastAct = acts.length ? acts[acts.length - 1] : null;\nconst answered = !!lastAct && lastAct.Kind === 'ask' && conv.some((r) => r.Role === 'you' && String(r.At || '') > String(lastAct.At || ''));\nconst p = steps.p && steps.p.pace ? steps.p : null;\nconst cowork = flowInput.cowork === true;\nconst mind = [\n  mine.length ? 'Your own stream today (newest last):\\n' + mine.slice(-10).map((r) => '- ' + r.Kind + ': ' + cut(r.Text, 160)).join('\\n') : '',\n  conv.length ? 'The conversation with them today (newest last):\\n' + conv.slice(-6).map((r) => (r.Role === 'you' ? 'They: ' : 'Zeff: ') + cut(r.Text, 200)).join('\\n') : '',\n  heard.length ? 'They just said: ' + heard.map((h) => '“' + h.text + '”').join(' ') : '',\n  answered ? 'They answered your question (' + cut(lastAct.Text, 120) + ').' : '',\n  p && p.arrived && p.arrived.length ? 'Arrived and not looked at: ' + p.arrived.slice(-3).map((a) => (a.from ? a.from + ': ' : '') + cut(a.title, 80)).join('; ') + '.' : '',\n  cowork\n    ? 'act: what you do now, out loud — kind none, speak (tell them one useful thing), ask (one short question when you need their answer to help) or respond (to what they just said or answered); text: one sentence of at most 25 words. Most of the time: none. Never repeat yourself, never small talk.'\n    : 'act: kind none (you are not speaking with them now).',\n].filter(Boolean).join('\\n');\nreturn { here, cands, due, overdue, prompt: prompt + (mind ? '\\n' + mind : ''), heard, lastThought, lastActText: lastAct ? cut(lastAct.Text, 300) : '', cowork, run: conv.length && typeof conv[conv.length - 1].Run === 'number' ? conv[conv.length - 1].Run : null, order: conv.length && typeof conv[conv.length - 1].Order === 'number' ? conv[conv.length - 1].Order + 1 : 1 };"
     },
     {
       "id": "ai",
@@ -24,19 +89,105 @@
         "schema": {
           "type": "object",
           "properties": {
-            "focus": { "type": "string" },
-            "thought": { "type": "string" },
-            "actions": { "type": "array", "maxItems": 4, "items": { "type": "object", "properties": { "href": { "type": "string" }, "label": { "type": "string" } }, "required": ["href", "label"] } }
+            "focus": {
+              "type": "string"
+            },
+            "thought": {
+              "type": "string"
+            },
+            "actions": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "href",
+                  "label"
+                ]
+              }
+            },
+            "act": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "speak",
+                    "ask",
+                    "respond"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
           },
-          "required": ["focus", "actions"]
+          "required": [
+            "focus",
+            "actions"
+          ]
         }
       }
     },
     {
       "id": "out",
       "kind": "script",
-      "code": "const c = steps.c;\nconst a = steps.ai && typeof steps.ai.focus === 'string' ? steps.ai : null;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst actions = [];\nfor (const x of (a && Array.isArray(a.actions) ? a.actions : [])) {\n  const k = c.cands.find((y) => x && y.href === x.href);\n  if (k && !actions.some((y) => y.href === k.href)) actions.push({ href: k.href, label: cut(x.label || k.title, 40) });\n  if (actions.length >= 4) break;\n}\nif (!a) for (const k of c.cands.slice(0, 3)) actions.push({ href: k.href, label: cut(k.title, 40) });\nconst plain = 'On ' + cut(c.here.title, 60) + (c.due ? ' · ' + c.due + ' due today' : '');\nconst focus = a ? cut(a.focus, 120) || plain : plain;\nconst thought = a ? cut(a.thought, 300) : '';\nreturn { focus, thought, actions, ai: !!a, icon: thought ? '💡' : '🧠', dot: c.overdue > 0, tip: thought || focus };"
+      "code": "const c = steps.c;\nconst a = steps.ai && typeof steps.ai.focus === 'string' ? steps.ai : null;\nconst cut = (s, n) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst actions = [];\nfor (const x of (a && Array.isArray(a.actions) ? a.actions : [])) {\n  const k = c.cands.find((y) => x && y.href === x.href);\n  if (k && !actions.some((y) => y.href === k.href)) actions.push({ href: k.href, label: cut(x.label || k.title, 40) });\n  if (actions.length >= 4) break;\n}\nif (!a) for (const k of c.cands.slice(0, 3)) actions.push({ href: k.href, label: cut(k.title, 40) });\nconst plain = 'On ' + cut(c.here.title, 60) + (c.due ? ' · ' + c.due + ' due today' : '');\nconst focus = a ? cut(a.focus, 120) || plain : plain;\nconst thought = a ? cut(a.thought, 300) : '';\n// ---- the act: only in cowork, only a kind it knows, not the same as the last one\nconst KINDS = ['speak', 'ask', 'respond'];\nconst raw = a && a.act && typeof a.act === 'object' ? a.act : null;\nconst actText = raw ? cut(raw.text, 300) : '';\nconst act = c.cowork && raw && KINDS.includes(raw.kind) && actText && actText !== c.lastActText ? { kind: raw.kind, text: actText } : null;\n// ---- what goes into the stream: what it heard, its thought (a new one), what it did\nconst page = c.here.href;\nconst writes = [];\nfor (const h of c.heard) writes.push({ Text: h.text, Kind: 'heard', At: h.at, Page: page, Day: env.today });\nif (thought && thought !== c.lastThought) writes.push({ Text: thought, Kind: 'thought', At: env.now, Page: page, Day: env.today });\nif (act) writes.push({ Text: act.text, Kind: act.kind, At: env.now, Page: page, Day: env.today });\nconst said = act ? { Text: act.text, Conversation: 'voice-' + env.today, Role: 'assistant', Kind: 'message', Order: c.order, At: env.now } : null;\nif (said && c.run !== null) said.Run = c.run;\nconst icon = act ? (act.kind === 'ask' ? '❓' : '🗣') : thought ? '💡' : '🧠';\nreturn { focus, thought, actions, ai: !!a, icon, dot: c.overdue > 0, tip: act ? act.text : thought || focus, say: act ? act.text : '', act, writes, said };"
+    },
+    {
+      "id": "keep",
+      "kind": "foreach",
+      "items": "steps.out.writes",
+      "nodes": [
+        {
+          "id": "row",
+          "kind": "action",
+          "action": "db.add",
+          "onError": "continue",
+          "input": {
+            "database": "@mind-ext.i3",
+            "title": "{{ item.Text }}",
+            "values": "{{ item }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "kind": "if",
+      "when": "steps.out.said",
+      "then": [
+        {
+          "id": "said",
+          "kind": "action",
+          "action": "db.add",
+          "onError": "continue",
+          "input": {
+            "database": "@voice-ext.i2",
+            "title": "{{ steps.out.said.Text }}",
+            "values": "{{ steps.out.said }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "kind": "script",
+      "code": "const o = steps.out;\nreturn { focus: o.focus, thought: o.thought, actions: o.actions, ai: o.ai, icon: o.icon, dot: o.dot, tip: o.tip, say: o.say, act: o.act };"
     }
   ],
-  "output": "{{ steps.out }}"
+  "output": "{{ steps.done }}"
 }

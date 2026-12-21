@@ -1991,7 +1991,7 @@
     {
       "id": "mind-ext",
       "name": "Mind",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "A quiet mind in the header: 🧠 says what you seem to be doing right now, one thought that helps and a few quick steps — a current state that changes as you work, not a chat. A small AI model (Haiku by default) thinks from the page you are at, your usual next pages and what is due; its buttons only lead to your own pages and todos.",
       "keywords": [
         "mind",
@@ -2013,11 +2013,15 @@
           {
             "name": "Mind",
             "icon": "🧠",
-            "version": "0.1.0",
-            "pages": 1
+            "version": "0.2.0",
+            "pages": 1,
+            "databases": 1
           }
         ],
         "pages": 1,
+        "databases": [
+          "Mind's stream"
+        ],
         "flows": [
           {
             "name": "mind.think",
@@ -2029,8 +2033,8 @@
         ]
       },
       "files": 7,
-      "size": 24733,
-      "hash": "a0824c9342280e79b7824c69164e51bf363bd61c0f09a6c21bce60904ca3a8a5",
+      "size": 43947,
+      "hash": "fd9cf4dbff310f43a086f01efc6e2564bb17f92bd9bd9e400640381f10cb3a53",
       "readme": "🧠 in the header: what you seem to be doing right now, one thought that helps and a few quick steps. It's not a chat. It's one\ncurrent state that is replaced as you work. With a thought the button shows 💡, and a red dot means something is overdue.\n\n- **What it reads:**\n  - the page you are at, and the pages you usually go to next (`trail.next`);\n  - what is due today and what agents ask you (`todos.today`)."
     },
     {
@@ -3029,7 +3033,7 @@
     {
       "id": "voice-ext",
       "name": "Voice",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Talk to Zeff instead of clicking: 🎙 in the header, say what to do — it opens pages and apps, shows one in a panel beside you to review and act on, and points at and presses buttons for you with a cursor you can follow. What you say is written out on this machine (Whisper); a button that sends or books something outside Zeff is pressed only after your yes. Built of the kit: a header item, a block, a chat with only the screen tools.",
       "keywords": [
         "voice",
@@ -3051,7 +3055,7 @@
           {
             "name": "Voice",
             "icon": "🎙️",
-            "version": "0.2.0",
+            "version": "0.2.1",
             "pages": 1,
             "databases": 1
           }
@@ -3074,8 +3078,8 @@
         ]
       },
       "files": 8,
-      "size": 33868,
-      "hash": "3d8176730170a606a715b41436ee95ebf91a2fa06852ca42f65fdabbd06d6115",
+      "size": 35088,
+      "hash": "48fa8fbee2bc8d32acbae6cb2d8592c56ebcfb5eb7efe3e3853492a5b885cb3f",
       "readme": "Talk to Zeff instead of clicking. 🎙 in the header → **Speak** → say what to do. It is written out on this machine (faster-whisper via\n`/api/speech`, nothing leaves it) and goes to the plugin's chat, which does it on your screen with the screen tools: opens a page\n(`screen_go`), shows one in a panel beside you (`screen_spotlight`), reads what is on screen, and moves a ghost cursor to a button to\npoint at it or press it. A button that sends or books something outside Zeff is only pointed at until you say yes."
     },
     {

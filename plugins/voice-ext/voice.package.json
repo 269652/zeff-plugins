@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "voice-ext",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "Voice",
   "description": "Talk to Zeff: 🎙 in the header — it opens pages, shows one beside you, points at and presses buttons for you.",
   "icon": "🎙️",
@@ -179,7 +179,7 @@
       "flow": {
         "name": "voice.nudge",
         "title": "Voice: speaking up in cowork",
-        "description": "The 🎙 button's status. In cowork (the switch in its panel) it looks at what you are doing — the page you are on, your last steps, what you wait for, what arrived, what is due and your next appointment, and today's conversation — and the AI task voice-ext.nudge (a quick one: at most every five minutes, an answer remembered while nothing changes) decides whether one short sentence would help now. Mostly it says nothing. What it says is written into today's conversation and said aloud by a voice of this machine. Out of cowork it asks nothing.",
+        "description": "The 🎙 button's status. In cowork (the switch in its panel) it looks at what you are doing — the page you are on, your last steps, what you wait for, what arrived, what is due and your next appointment, and today's conversation — and the AI task voice-ext.nudge (a quick one: at most every five minutes, an answer remembered while nothing changes) decides whether one short sentence would help now. Mostly it says nothing. What it says is written into today's conversation and said aloud by a voice of this machine. Out of cowork it asks nothing — nor when Mind is installed: then Mind thinks and speaks, and this button only shows cowork.",
         "inputs": [
           {
             "name": "path",
@@ -199,9 +199,25 @@
         },
         "nodes": [
           {
+            "id": "z",
+            "kind": "action",
+            "action": "zeff.installed",
+            "onError": "continue",
+            "input": {
+              "ids": [
+                "mind-ext"
+              ]
+            }
+          },
+          {
+            "id": "mi",
+            "kind": "script",
+            "code": "const mind = !!(steps.z && steps.z.installed && steps.z.installed['mind-ext']);\nreturn { mind, speak: flowInput.cowork === true && !mind };"
+          },
+          {
             "id": "on",
             "kind": "if",
-            "when": "input.cowork == true",
+            "when": "steps.mi.speak",
             "then": [
               {
                 "id": "p",
@@ -302,7 +318,7 @@
           {
             "id": "out",
             "kind": "script",
-            "code": "const say = flowInput.cowork && steps.s && steps.s.say ? steps.s.say : '';\nreturn flowInput.cowork ? { icon: '👥', tip: say || 'Cowork: listening, and speaking up when it helps', say } : {};"
+            "code": "const say = steps.mi.speak && steps.s && steps.s.say ? steps.s.say : '';\nreturn flowInput.cowork ? { icon: '👥', tip: say || (steps.mi.mind ? 'Cowork: listening — Mind speaks up when it helps' : 'Cowork: listening, and speaking up when it helps'), say } : {};"
           }
         ],
         "output": "{{ steps.out }}"

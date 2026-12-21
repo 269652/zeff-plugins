@@ -1,4 +1,5 @@
 <data name="m" flow="mind.think" with='{"path": {{ props.path | tojson }}}'/>
+<data name="s" do="db.query" with='{"database": "@mind-ext.i3", "where": {"Day": "{{ today() }}"}, "sort": "At", "limit": 400, "after": {{ data.m.thought | tojson }}}'/>
 {{#if not data.m}}
 <row gap=2 align=center><spinner/><muted>Thinking about what you are doing …</muted></row>
 {{#else}}
@@ -13,7 +14,15 @@
   {{/each}}
 </row>
 {{/if}}
+{{#if data.s.rows}}
+<small><muted>Its stream today</muted></small>
+<col gap=1>
+{{#each data.s.rows | reverse | limit(8) | reverse}}
+{{#if Kind == 'thought'}}<thought text="{{ Text }}" at="{{ At }}"/>{{#else}}<act kind="{{ Kind }}" text="{{ Text }}" at="{{ At }}" href="{{ Page }}"/>{{/if}}
+{{/each}}
+</col>
+{{/if}}
 {{#if not data.m.ai}}<small><muted>Without the AI it only sees where you are and what is due. To let it think along: open the page Mind → “Mind: what it thinks” and allow it to use the AI.</muted></small>{{/if}}
-<small><muted>It changes as you work. What it sent to the AI: Settings → AI.</muted></small>
+<small><muted>It changes as you work. In cowork (👥 in the 🎙 panel) it speaks, asks and answers — what you say to it comes back here. What it sent to the AI: Settings → AI.</muted></small>
 </col>
 {{/if}}
