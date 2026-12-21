@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
+const flow = (name) => JSON.parse(fs.readFileSync(path.join(dir, "flows", `${name}.json`), "utf8"));
 const read = (name) => fs.readFileSync(path.join(dir, "blocks", `${name}.html`), "utf8").replace(/\r\n/g, "\n").trimEnd() + "\n";
 const text = (t) => ({ type: "paragraph", content: [{ type: "text", text: t }] });
 const heading = (t) => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: t }] });
@@ -14,7 +15,7 @@ const select = (id, name, options) => ({ id, name, type: "select", options: opti
 const pkg = {
   format: 1,
   id: "voice-ext",
-  version: "0.1.4",
+  version: "0.2.0",
   name: "Voice",
   description: "Talk to Zeff: 🎙 in the header — it opens pages, shows one beside you, points at and presses buttons for you.",
   icon: "🎙️",
@@ -57,6 +58,7 @@ const pkg = {
         views: [{ id: "table", name: "All messages", type: "table", filter: { op: "and", rules: [] }, sorts: [], hidden: ["shown"] }],
       },
     },
+    { id: "i3", parent: "i1", kind: "page", title: "Voice: speaking up in cowork", icon: "⚡", flow: flow("nudge") },
   ],
   blocks: [
     {

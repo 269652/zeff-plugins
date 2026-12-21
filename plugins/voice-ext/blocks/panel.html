@@ -1,7 +1,8 @@
 <state name="said" value=""/><state name="n" value="0"/>
 <data name="m" do="db.query" with='{"database": "@voice-ext.i2", "where": {"Conversation": "voice-{{ today() }}"}, "sort": "Run,Order", "limit": 400, "n": {{ state.n | tojson }}}'/>
 <col gap=2>
-<row gap=2 align=center wrap=false><voice bind="said" emit="heard" hints="Zeff" label="Speak" tip="Say what to do" wake=true/><col fill=true><small><muted>Say what to do — “open my todos”, “show the ticket board beside me”, “press Approve”.</muted></small></col></row>
+<row gap=2 align=center wrap=false><voice bind="said" emit="heard" hints="Zeff" label="Speak" tip="Say what to do" wake=true cowork=true/></row>
+<small><muted>Say what to do — “open my todos”, “show the ticket board beside me”, “press Approve”.</muted></small>
 <on event="heard" action="say" chat="voice-ext.voice" key="voice-{{ today() }}" title="Voice" text="{{ state.said }} — (I am on {{ props.path }})"/>
 <timeline source="data.m.rows | where('Kind', 'message') | reverse | limit(6) | reverse" side="{{ Role == 'you' ? 'right' : 'left' }}" dot="{{ Role == 'you' ? 'indigo' : 'zinc' }}">
 <box tone="{{ Role == 'you' ? 'accent' : 'plain' }}"><markdown value="{{ Text }}"/></box>

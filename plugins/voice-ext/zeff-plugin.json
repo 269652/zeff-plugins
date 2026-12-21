@@ -2,7 +2,7 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "voice-ext",
   "name": "Voice",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Talk to Zeff instead of clicking: 🎙 in the header, say what to do — it opens pages and apps, shows one in a panel beside you to review and act on, and points at and presses buttons for you with a cursor you can follow. What you say is written out on this machine (Whisper); a button that sends or books something outside Zeff is pressed only after your yes. Built of the kit: a header item, a block, a chat with only the screen tools.",
   "author": "Zeff",
   "keywords": ["voice", "speech", "assistant", "hands-free", "accessibility", "whisper"],
@@ -13,7 +13,18 @@
   "contributes": {
     "workspacePackages": ["voice.package.json"],
     "locales": { "de": "i18n/de.json" },
-    "headerItems": [{ "id": "talk", "icon": "🎙️", "label": "Voice", "block": "voice.panel", "wake": ["hey zeff", "hallo zeff"] }],
+    "headerItems": [{ "id": "talk", "icon": "🎙️", "label": "Voice", "block": "voice.panel", "wake": ["hey zeff", "hallo zeff"], "status": { "flow": "voice.nudge", "live": true } }],
+    "aiTasks": [
+      {
+        "id": "nudge",
+        "label": "Voice: speaking up",
+        "what": "In cowork: whether one short sentence would help right now — from the page you are on, your last steps, what arrived, what is due, your next appointment and today's conversation. Mostly nothing. Quick, at most every five minutes.",
+        "idempotent": true,
+        "lane": "reflex",
+        "limits": { "perHour": 12, "gapSeconds": 300, "timeoutSeconds": 20 },
+        "cacheSeconds": 900
+      }
+    ],
     "chats": [
       {
         "id": "voice",
