@@ -6,7 +6,6 @@
 <col gap=3>
 <small><muted>Right now</muted></small>
 <b>{{ data.m.focus }}</b>
-{{#if data.m.thought}}<box><text>💡 {{ data.m.thought }}</text></box>{{/if}}
 {{#if data.m.actions}}
 <row gap=1 wrap=true>
   {{#each data.m.actions}}
@@ -14,15 +13,18 @@
   {{/each}}
 </row>
 {{/if}}
-{{#if data.s.rows}}
+{{#if data.m.needs}}<small>⚠️ {{ data.m.needs }}</small>{{/if}}
 <small><muted>Its stream today</muted></small>
-<col gap=1>
-{{#each data.s.rows | reverse | limit(8) | reverse}}
+{{#if data.s.rows}}
+<col gap=1 scroll=45 end=true>
+{{#each data.s.rows | reverse | limit(60) | reverse}}
 {{#if Kind == 'thought'}}<thought text="{{ Text }}" at="{{ At }}"/>{{#else}}<act kind="{{ Kind }}" text="{{ Text }}" at="{{ At }}" href="{{ Page }}"/>{{/if}}
 {{/each}}
 </col>
+{{#else}}
+{{#if data.m.thought}}<thought text="{{ data.m.thought }}"/>{{/if}}
 {{/if}}
 {{#if not data.m.ai}}<small><muted>Without the AI it only sees where you are and what is due. To let it think along: open the page Mind → “Mind: what it thinks” and allow it to use the AI.</muted></small>{{/if}}
-<small><muted>It changes as you work. In cowork (👥 in the 🎙 panel) it speaks, asks and answers — what you say to it comes back here. What it sent to the AI: Settings → AI.</muted></small>
+<small><muted>What it noticed, thought and did, as it works beside you. In cowork (👥 in the 🎙 panel) it speaks, asks and answers — what you say to it comes back here. What it sent to the AI: Settings → AI.</muted></small>
 </col>
 {{/if}}

@@ -15,7 +15,7 @@ const heading = (t) => ({ type: "heading", attrs: { level: 2 }, content: [{ type
 const pkg = {
   format: 1,
   id: "mind-ext",
-  version: "0.2.0",
+  version: "0.3.0",
   name: "Mind",
   description: "A quiet mind in the header: what you seem to be doing right now, a thought that helps, quick steps.",
   icon: "🧠",

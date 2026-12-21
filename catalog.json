@@ -1991,7 +1991,7 @@
     {
       "id": "mind-ext",
       "name": "Mind",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "A quiet mind in the header: 🧠 says what you seem to be doing right now, one thought that helps and a few quick steps — a current state that changes as you work, not a chat. A small AI model (Haiku by default) thinks from the page you are at, your usual next pages and what is due; its buttons only lead to your own pages and todos.",
       "keywords": [
         "mind",
@@ -2013,7 +2013,7 @@
           {
             "name": "Mind",
             "icon": "🧠",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "pages": 1,
             "databases": 1
           }
@@ -2033,8 +2033,8 @@
         ]
       },
       "files": 7,
-      "size": 43947,
-      "hash": "fd9cf4dbff310f43a086f01efc6e2564bb17f92bd9bd9e400640381f10cb3a53",
+      "size": 50559,
+      "hash": "2039410e2130713e2161ef6d8071f6ef946c7fd1d461afb50d76a65e4000a485",
       "readme": "🧠 in the header: what you seem to be doing right now, one thought that helps and a few quick steps. It's not a chat. It's one\ncurrent state that is replaced as you work. With a thought the button shows 💡, and a red dot means something is overdue.\n\n- **What it reads:**\n  - the page you are at, and the pages you usually go to next (`trail.next`);\n  - what is due today and what agents ask you (`todos.today`)."
     },
     {
