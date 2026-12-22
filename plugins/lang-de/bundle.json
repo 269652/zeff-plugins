@@ -10017,5 +10017,6 @@
   "Continued — the next steps run.": "Fortgesetzt — die nächsten Schritte laufen.",
   "Count it as done with its gaps: the next steps run (check, Jira comment, screenshots) and take its open points along as known gaps": "Als erledigt mit Lücken zählen: Die nächsten Schritte laufen (Prüfung, Jira-Kommentar, Screenshots) und nehmen seine offenen Punkte als bekannte Lücken mit",
   "Continue anyway": "Trotzdem weiter",
-  "Sent back by “{check}”: {n} point(s) missing in the setup — set up, then checked again.": "Zurückgeschickt von „{check}“: {n} Punkt(e) fehlen in der Einrichtung — wird eingerichtet, dann neu geprüft."
+  "Sent back by “{check}”: {n} point(s) missing in the setup — set up, then checked again.": "Zurückgeschickt von „{check}“: {n} Punkt(e) fehlen in der Einrichtung — wird eingerichtet, dann neu geprüft.",
+  "{n} todos on the briefing's tickets are on the Tickets tab.": "{n} Todos zu den Tickets des Briefings stehen im Tab Tickets."
 }

@@ -127,6 +127,7 @@
 {{/if}}
 {{#if data.st.error}}{{#if not data.st.confirm}}<line look=error>{{ data.st.error }}</line>{{/if}}{{/if}}
 {{#if state.scope == 'open'}}
+{{#if data.x.ticketsNote}}<line look=small><ink tone=link action="state" state="part" value="tickets">{{ data.x.ticketsNote }}</ink></line>{{/if}}
 {{#if data.x.groups}}
 <line look=groups>
 {{#each data.x.groups}}

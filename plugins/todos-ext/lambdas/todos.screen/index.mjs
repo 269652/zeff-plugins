@@ -36,7 +36,14 @@ export async function handler(event, context) {
   const GROUPS = { important: [t("Important"), "#ef4444"], overdue: [t("Overdue"), "#ef4444"], today: [t("Today"), "#f59e0b"], week: [t("This week"), "#0ea5e9"], later: [t("Later"), "#a1a1aa"], none: [t("No due date"), "#a1a1aa"], deferred: [t("Set aside"), "#d4d4d8"] };
 
   const match = (r) => chips.every((c) => c.ids.has(r.id)) && (!q || [r.text, r.ref, r.ticket, r.note, r.source, ...(r.alsoTickets ?? [])].some((s) => String(s ?? "").toLowerCase().includes(q)));
-  const kept = data.rows.filter(match);
+  // With a briefing, the todos on its tickets stand on the Tickets tab (each under its ticket, where the agents work them): your list keeps
+  // the rest of the day. A filter still looks through all of them.
+  const apart = scope === "open" && !!data.briefing && !filtered;
+  const onTickets = apart ? data.rows.filter((r) => r.ticket) : [];
+  const kept = (apart ? data.rows.filter((r) => !r.ticket) : data.rows).filter(match);
+  const counts = apart
+    ? { ...data.counts, open: Math.max(0, Number(data.counts?.open) - onTickets.filter((r) => r.owner !== "other").length), waiting: Math.max(0, Number(data.counts?.waiting) - onTickets.filter((r) => r.owner === "other").length) }
+    : data.counts;
   const hiddenRows = (data.hiddenRows ?? []).filter(match).map((r) => view(r, data));
   // Done and the workers' todos come in pages (the newest first): a long Done list is hundreds of rows — only these are drawn.
   const limit = scope === "open" ? Infinity : want;
@@ -44,7 +51,7 @@ export async function handler(event, context) {
   const views = new Map(shown.map((r) => [r.id, view(r, data)]));
   const rows = shown.map((r) => views.get(r.id));
   // (how many are left: the page's count of the whole scope when nothing filters, else what the wide read found)
-  const total = filtered ? kept.length : Number(data.counts?.[scope]) || kept.length;
+  const total = filtered ? kept.length : Number(counts?.[scope]) || kept.length;
   const more = scope === "open" ? 0 : Math.max(0, total - shown.length);
 
   let groups = [];
@@ -64,7 +71,9 @@ export async function handler(event, context) {
     scope,
     filtering,
     chips: chips.map((c) => ({ pick: c.pick, title: c.title })),
-    counts: data.counts,
+    counts,
+    nTickets: onTickets.length,
+    ticketsNote: onTickets.length ? t("{n} todos on the briefing's tickets are on the Tickets tab.", { n: onTickets.length }) : "",
     briefing: data.briefing,
     groups,
     waiting,
