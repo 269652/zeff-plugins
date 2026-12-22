@@ -1,0 +1,178 @@
+{
+  "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
+  "id": "scrum-ext",
+  "name": "Sprint",
+  "version": "0.1.0",
+  "description": "The running sprint of your Jira scrum boards at a glance, beside the ticket board: the days left, how much is done, what waits in testing or acceptance to be wrapped up, what is not started, what is still on you, and the burndown against the ideal line. A card in Today says it in a few lines. Read from what Zeff's Jira sync keeps — nothing to set up.",
+  "author": "Zeff",
+  "keywords": [
+    "sprint",
+    "scrum",
+    "jira",
+    "burndown",
+    "agile",
+    "progress"
+  ],
+  "category": "developer",
+  "icon": "🏃",
+  "apiVersion": 1,
+  "permissions": [],
+  "contributes": {
+    "workspacePackages": [
+      "scrum.package.json"
+    ],
+    "apps": [
+      {
+        "page": "@scrum-ext.i1",
+        "label": "Sprint",
+        "short": "Sprint",
+        "hint": "Days left, what is open, what is on you"
+      }
+    ],
+    "slotItems": [
+      {
+        "slot": "today.cards",
+        "id": "sprint",
+        "block": "scrum.card",
+        "weight": 3,
+        "why": "The running sprint: days left and what is still on you"
+      }
+    ],
+    "lambdas": "lambdas",
+    "stores": [
+      {
+        "name": "tickets",
+        "adopts": "jira_tickets",
+        "key": "key",
+        "columns": [
+          {
+            "name": "key",
+            "type": "text"
+          },
+          {
+            "name": "summary",
+            "type": "text"
+          },
+          {
+            "name": "status",
+            "type": "text"
+          },
+          {
+            "name": "status_category",
+            "type": "text"
+          },
+          {
+            "name": "assignee",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "type": "text"
+          },
+          {
+            "name": "updated_at",
+            "type": "text"
+          },
+          {
+            "name": "resolved_at",
+            "type": "text"
+          },
+          {
+            "name": "mine",
+            "type": "integer"
+          }
+        ]
+      },
+      {
+        "name": "boards",
+        "adopts": "jira_boards",
+        "key": "id",
+        "columns": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "name",
+            "type": "text"
+          },
+          {
+            "name": "type",
+            "type": "text"
+          },
+          {
+            "name": "enabled",
+            "type": "integer"
+          }
+        ]
+      },
+      {
+        "name": "board_tickets",
+        "adopts": "jira_board_tickets",
+        "key": [
+          "board_id",
+          "key"
+        ],
+        "columns": [
+          {
+            "name": "board_id",
+            "type": "integer"
+          },
+          {
+            "name": "key",
+            "type": "text"
+          },
+          {
+            "name": "sprint",
+            "type": "text"
+          },
+          {
+            "name": "sprint_state",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "name": "sprints",
+        "adopts": "jira_sprints",
+        "key": [
+          "board_id",
+          "id"
+        ],
+        "columns": [
+          {
+            "name": "board_id",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "name",
+            "type": "text"
+          },
+          {
+            "name": "state",
+            "type": "text"
+          },
+          {
+            "name": "start",
+            "type": "text"
+          },
+          {
+            "name": "end",
+            "type": "text"
+          },
+          {
+            "name": "goal",
+            "type": "text"
+          }
+        ]
+      }
+    ],
+    "locales": {
+      "de": "i18n/de.json"
+    }
+  }
+}

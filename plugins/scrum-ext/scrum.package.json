@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "scrum-ext",
+  "version": "0.1.0",
+  "name": "Sprint",
+  "description": "The running sprint of your scrum boards at a glance: days left, what is done, what waits to be wrapped up, what is on you, and the burndown.",
+  "icon": "🏃",
+  "localize": true,
+  "items": [
+    {
+      "id": "i1",
+      "kind": "page",
+      "title": "Sprint",
+      "icon": "🏃",
+      "slug": "sprint",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "zeffBlock",
+            "attrs": {
+              "block": "scrum.overview",
+              "params": "{}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "def": {
+        "name": "scrum.overview",
+        "title": "Sprint overview",
+        "description": "A scrum board's sprint: days left, what is done, what waits in testing or acceptance, what is open, what is on you, and its burndown.",
+        "icon": "🏃",
+        "params": [],
+        "template": "<state name=\"board\" value=\"\" keep=true/>\n<state name=\"sprint\" value=\"\"/>\n<data name=\"s\" lambda=\"scrum.sprint\" with='{\"board\": {{ state.board | tojson }}, \"sprint\": {{ state.sprint | tojson }}}' every=120/>\n{{#if not data.s}}\n  {{#if data.s_error}}<box tone=bad title=\"The sprint couldn't be read\"><text>{{ data.s_error }}</text></box>{{#else}}<row gap=2 align=center><spinner/><muted>Reading the sprint …</muted></row>{{/if}}\n{{#else}}\n<col gap=4>\n<row gap=2 align=center wrap=true>\n  {{#if data.s.manyBoards}}<select bind=\"board\" options=\"{{ data.s.boardOptions | tojson }}\" value=\"{{ data.s.board.id }}\" look=quiet/>{{#else}}<b>{{ data.s.board.name }}</b>{{/if}}\n  {{#if data.s.manySprints}}<select bind=\"sprint\" options=\"{{ data.s.sprintOptions | tojson }}\" value=\"{{ data.s.sprint.id }}\" look=quiet/>{{/if}}\n</row>\n{{#if data.s.none}}\n  <box><muted>{{ data.s.none }}</muted></box>\n{{#else}}\n<col gap=1>\n  <heading level=2>{{ data.s.sprint.name }}</heading>\n  {{#if data.s.sprint.goal}}<muted>🎯 {{ data.s.sprint.goal }}</muted>{{/if}}\n  <small><muted>{{ formatDate(data.s.sprint.start, 'DD.MM.') }} – {{ formatDate(data.s.sprint.end, 'DD.MM.YYYY') }} · day {{ data.s.sprint.dayOfSprint }} of {{ data.s.sprint.length }}</muted></small>\n</col>\n<box tone=\"{{ data.s.verdict.tone == 'good' ? 'good' : data.s.verdict.tone == 'bad' ? 'bad' : data.s.verdict.tone == 'warn' ? 'warn' : 'plain' }}\"><b>{{ data.s.verdict.text }}</b></box>\n<grid cols=5 gap=3 min=130>\n  <tile label=\"Days left\" value=\"{{ data.s.sprint.ended ? '—' : data.s.sprint.daysLeft }}\" sub=\"{{ data.s.sprint.workLeft }} workdays\" tone=\"{{ data.s.sprint.workLeft <= 2 ? 'warn' : 'plain' }}\"/>\n  <tile label=\"Done\" value=\"{{ data.s.counts.done }} / {{ data.s.counts.total }}\" tone=\"good\"/>\n  <tile label=\"To wrap up\" value=\"{{ data.s.counts.wrap }}\" sub=\"testing · acceptance\" tone=\"{{ data.s.counts.wrap ? 'warn' : 'plain' }}\"/>\n  <tile label=\"In progress · open\" value=\"{{ data.s.counts.doing }} · {{ data.s.counts.open }}\"/>\n  <tile label=\"On you\" value=\"{{ data.s.counts.mine }}\" tone=\"{{ data.s.counts.mine ? 'bad' : 'good' }}\"/>\n</grid>\n<progress value=\"{{ data.s.counts.done }}\" max=\"{{ data.s.counts.total }}\" label=\"Done\" tone=good show=true/>\n{{#if data.s.mine}}\n<col gap=1>\n  <heading level=4>Still on you</heading>\n  <list source=\"data.s.mine\" spacing=compact>\n    <row gap=2 align=center>\n      <button action=\"url\" href=\"{{ url }}\" label=\"{{ key }}\" variant=link/>\n      <text>{{ summary | truncate(90) }}</text>\n      <badge color=\"{{ bucket == 'wrap' ? 'yellow' : bucket == 'doing' ? 'blue' : 'gray' }}\">{{ status }}</badge>\n    </row>\n  </list>\n</col>\n{{/if}}\n<grid cols=2 gap=4 min=320>\n<col gap=1>\n  <heading level=4>To wrap up — testing, acceptance ({{ data.s.counts.wrap }})</heading>\n  <list source=\"data.s.wrap\" spacing=compact empty=\"Nothing waits for a test.\">\n    <row gap=2 align=center>\n      <button action=\"url\" href=\"{{ url }}\" label=\"{{ key }}\" variant=link/>\n      <text>{{ summary | truncate(70) }}</text>\n      <badge color=yellow>{{ status }}</badge>\n      <small><muted>{{ assignee }}</muted></small>\n    </row>\n  </list>\n</col>\n<col gap=1>\n  <heading level=4>Burndown</heading>\n  <chart kind=line source=\"data.s.burndown\" group=\"day\" value=\"n\" series=\"line\" calc=sum/>\n</col>\n</grid>\n<grid cols=2 gap=4 min=320>\n<col gap=1>\n  <heading level=4>In progress ({{ data.s.counts.doing }})</heading>\n  <list source=\"data.s.doing\" spacing=compact empty=\"Nothing in progress.\">\n    <row gap=2 align=center>\n      <button action=\"url\" href=\"{{ url }}\" label=\"{{ key }}\" variant=link/>\n      <text>{{ summary | truncate(70) }}</text>\n      <small><muted>{{ assignee }}</muted></small>\n    </row>\n  </list>\n</col>\n<col gap=1>\n  <heading level=4>Not started ({{ data.s.counts.open }})</heading>\n  <list source=\"data.s.open\" spacing=compact empty=\"Everything is started.\">\n    <row gap=2 align=center>\n      <button action=\"url\" href=\"{{ url }}\" label=\"{{ key }}\" variant=link/>\n      <text>{{ summary | truncate(70) }}</text>\n      <badge color=gray>{{ status }}</badge>\n    </row>\n  </list>\n</col>\n</grid>\n{{#if data.s.done}}\n<fold label=\"Done ({{ data.s.counts.done }})\">\n  <list source=\"data.s.done\" spacing=compact>\n    <row gap=2 align=center>\n      <button action=\"url\" href=\"{{ url }}\" label=\"{{ key }}\" variant=link/>\n      <text>{{ summary | truncate(80) }}</text>\n    </row>\n  </list>\n</fold>\n{{/if}}\n{{/if}}\n</col>\n{{/if}}\n"
+      }
+    },
+    {
+      "def": {
+        "name": "scrum.card",
+        "title": "Sprint card",
+        "description": "Today's card: the running sprint in a few lines — days left, how it stands, what is on you.",
+        "icon": "🏃",
+        "params": [],
+        "template": "<data name=\"s\" lambda=\"scrum.sprint\" every=300/>\n{{#if data.s.sprint}}\n<col gap=2>\n  <row gap=2 align=center justify=between>\n    <b>🏃 {{ data.s.sprint.name }}</b>\n    <small><muted>{{ data.s.daysText }}</muted></small>\n  </row>\n  <progress value=\"{{ data.s.counts.done }}\" max=\"{{ data.s.counts.total }}\" tone=\"{{ data.s.verdict.tone == 'bad' ? 'bad' : data.s.verdict.tone == 'warn' ? 'warn' : 'good' }}\"/>\n  <small>{{ data.s.verdict.text }}</small>\n  {{#if data.s.mine}}\n  <small><b>On you:</b> {{ data.s.mineKeys }}</small>\n  {{/if}}\n  {{#if data.s.counts.wrap}}<small><muted>{{ data.s.counts.wrap }} to wrap up (testing, acceptance)</muted></small>{{/if}}\n  <button action=\"url\" href=\"/workspace/sprint\" label=\"Sprint overview →\" variant=link/>\n</col>\n{{/if}}\n"
+      }
+    }
+  ]
+}

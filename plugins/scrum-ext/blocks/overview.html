@@ -1,0 +1,92 @@
+<state name="board" value="" keep=true/>
+<state name="sprint" value=""/>
+<data name="s" lambda="scrum.sprint" with='{"board": {{ state.board | tojson }}, "sprint": {{ state.sprint | tojson }}}' every=120/>
+{{#if not data.s}}
+  {{#if data.s_error}}<box tone=bad title="The sprint couldn't be read"><text>{{ data.s_error }}</text></box>{{#else}}<row gap=2 align=center><spinner/><muted>Reading the sprint …</muted></row>{{/if}}
+{{#else}}
+<col gap=4>
+<row gap=2 align=center wrap=true>
+  {{#if data.s.manyBoards}}<select bind="board" options="{{ data.s.boardOptions | tojson }}" value="{{ data.s.board.id }}" look=quiet/>{{#else}}<b>{{ data.s.board.name }}</b>{{/if}}
+  {{#if data.s.manySprints}}<select bind="sprint" options="{{ data.s.sprintOptions | tojson }}" value="{{ data.s.sprint.id }}" look=quiet/>{{/if}}
+</row>
+{{#if data.s.none}}
+  <box><muted>{{ data.s.none }}</muted></box>
+{{#else}}
+<col gap=1>
+  <heading level=2>{{ data.s.sprint.name }}</heading>
+  {{#if data.s.sprint.goal}}<muted>🎯 {{ data.s.sprint.goal }}</muted>{{/if}}
+  <small><muted>{{ formatDate(data.s.sprint.start, 'DD.MM.') }} – {{ formatDate(data.s.sprint.end, 'DD.MM.YYYY') }} · day {{ data.s.sprint.dayOfSprint }} of {{ data.s.sprint.length }}</muted></small>
+</col>
+<box tone="{{ data.s.verdict.tone == 'good' ? 'good' : data.s.verdict.tone == 'bad' ? 'bad' : data.s.verdict.tone == 'warn' ? 'warn' : 'plain' }}"><b>{{ data.s.verdict.text }}</b></box>
+<grid cols=5 gap=3 min=130>
+  <tile label="Days left" value="{{ data.s.sprint.ended ? '—' : data.s.sprint.daysLeft }}" sub="{{ data.s.sprint.workLeft }} workdays" tone="{{ data.s.sprint.workLeft <= 2 ? 'warn' : 'plain' }}"/>
+  <tile label="Done" value="{{ data.s.counts.done }} / {{ data.s.counts.total }}" tone="good"/>
+  <tile label="To wrap up" value="{{ data.s.counts.wrap }}" sub="testing · acceptance" tone="{{ data.s.counts.wrap ? 'warn' : 'plain' }}"/>
+  <tile label="In progress · open" value="{{ data.s.counts.doing }} · {{ data.s.counts.open }}"/>
+  <tile label="On you" value="{{ data.s.counts.mine }}" tone="{{ data.s.counts.mine ? 'bad' : 'good' }}"/>
+</grid>
+<progress value="{{ data.s.counts.done }}" max="{{ data.s.counts.total }}" label="Done" tone=good show=true/>
+{{#if data.s.mine}}
+<col gap=1>
+  <heading level=4>Still on you</heading>
+  <list source="data.s.mine" spacing=compact>
+    <row gap=2 align=center>
+      <button action="url" href="{{ url }}" label="{{ key }}" variant=link/>
+      <text>{{ summary | truncate(90) }}</text>
+      <badge color="{{ bucket == 'wrap' ? 'yellow' : bucket == 'doing' ? 'blue' : 'gray' }}">{{ status }}</badge>
+    </row>
+  </list>
+</col>
+{{/if}}
+<grid cols=2 gap=4 min=320>
+<col gap=1>
+  <heading level=4>To wrap up — testing, acceptance ({{ data.s.counts.wrap }})</heading>
+  <list source="data.s.wrap" spacing=compact empty="Nothing waits for a test.">
+    <row gap=2 align=center>
+      <button action="url" href="{{ url }}" label="{{ key }}" variant=link/>
+      <text>{{ summary | truncate(70) }}</text>
+      <badge color=yellow>{{ status }}</badge>
+      <small><muted>{{ assignee }}</muted></small>
+    </row>
+  </list>
+</col>
+<col gap=1>
+  <heading level=4>Burndown</heading>
+  <chart kind=line source="data.s.burndown" group="day" value="n" series="line" calc=sum/>
+</col>
+</grid>
+<grid cols=2 gap=4 min=320>
+<col gap=1>
+  <heading level=4>In progress ({{ data.s.counts.doing }})</heading>
+  <list source="data.s.doing" spacing=compact empty="Nothing in progress.">
+    <row gap=2 align=center>
+      <button action="url" href="{{ url }}" label="{{ key }}" variant=link/>
+      <text>{{ summary | truncate(70) }}</text>
+      <small><muted>{{ assignee }}</muted></small>
+    </row>
+  </list>
+</col>
+<col gap=1>
+  <heading level=4>Not started ({{ data.s.counts.open }})</heading>
+  <list source="data.s.open" spacing=compact empty="Everything is started.">
+    <row gap=2 align=center>
+      <button action="url" href="{{ url }}" label="{{ key }}" variant=link/>
+      <text>{{ summary | truncate(70) }}</text>
+      <badge color=gray>{{ status }}</badge>
+    </row>
+  </list>
+</col>
+</grid>
+{{#if data.s.done}}
+<fold label="Done ({{ data.s.counts.done }})">
+  <list source="data.s.done" spacing=compact>
+    <row gap=2 align=center>
+      <button action="url" href="{{ url }}" label="{{ key }}" variant=link/>
+      <text>{{ summary | truncate(80) }}</text>
+    </row>
+  </list>
+</fold>
+{{/if}}
+{{/if}}
+</col>
+{{/if}}

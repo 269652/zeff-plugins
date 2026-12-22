@@ -1,0 +1,11 @@
+{
+  "name": "scrum.sprint",
+  "label": "Sprint overview",
+  "what": "A scrum board's sprint as it stands: the days left, how much is done, what waits in testing or acceptance, what is still open, what is on you, and its burndown.",
+  "kind": "function",
+  "zeff": [
+    "sql.query"
+  ],
+  "timeoutMs": 30000,
+  "memoryMb": 128
+}

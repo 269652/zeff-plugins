@@ -1,0 +1,16 @@
+<data name="s" lambda="scrum.sprint" every=300/>
+{{#if data.s.sprint}}
+<col gap=2>
+  <row gap=2 align=center justify=between>
+    <b>🏃 {{ data.s.sprint.name }}</b>
+    <small><muted>{{ data.s.daysText }}</muted></small>
+  </row>
+  <progress value="{{ data.s.counts.done }}" max="{{ data.s.counts.total }}" tone="{{ data.s.verdict.tone == 'bad' ? 'bad' : data.s.verdict.tone == 'warn' ? 'warn' : 'good' }}"/>
+  <small>{{ data.s.verdict.text }}</small>
+  {{#if data.s.mine}}
+  <small><b>On you:</b> {{ data.s.mineKeys }}</small>
+  {{/if}}
+  {{#if data.s.counts.wrap}}<small><muted>{{ data.s.counts.wrap }} to wrap up (testing, acceptance)</muted></small>{{/if}}
+  <button action="url" href="/workspace/sprint" label="Sprint overview →" variant=link/>
+</col>
+{{/if}}
