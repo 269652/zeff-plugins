@@ -14,5 +14,9 @@
   "Smarter buttons with AI (optional)": "Klügere Knöpfe mit KI (freiwillig)",
   "If you allow it, a small AI model picks the most helpful of those pages for right now and names them by what you would do there (“Plan the day” instead of “Board”). It only chooses among your pages, can't do anything itself and is asked at most once per page and hour. To switch it on: open “Quick steps: a small model's picks” below and allow it to use the AI. A small or local model is enough (Settings → AI → Quick steps).": "Wenn du es erlaubst, wählt ein kleines KI-Modell davon das Hilfreichste für den Moment und benennt es nach dem, was du dort tun würdest („Den Tag planen“ statt „Board“). Es wählt nur unter deinen Seiten, kann selbst nichts tun und wird höchstens einmal pro Seite und Stunde gefragt. Zum Einschalten: Öffne unten „Schnelle Schritte: die Auswahl eines kleinen Modells“ und erlaube ihm die KI. Ein kleines oder lokales Modell reicht (Einstellungen → KI → Schnelle Schritte).",
   "Nothing yet — Zeff needs a few days of you using it. Pages you open twice or more show up here, and in the strip.": "Noch nichts — Zeff braucht ein paar Tage, in denen du es benutzt. Seiten, die du zweimal oder öfter öffnest, erscheinen hier und in der Leiste.",
-  "What Quick steps has learned": "Was Schnelle Schritte gelernt hat"
+  "What Quick steps has learned": "Was Schnelle Schritte gelernt hat",
+  "Quick steps shown": "Gezeigte Schnellschritte",
+  "What was shown, and taken": "Was gezeigt und genommen wurde",
+  "Step": "Schritt",
+  "Shown lately: {{ data.l.rows | count }} — taken: {{ data.l.rows | where('Taken', 'yes') | count }}. A step shown four times and never taken is left out; when hardly anything is taken, the strip shows only Mind's thought and one step.": "Zuletzt gezeigt: {{ data.l.rows | count }} — genommen: {{ data.l.rows | where('Taken', 'yes') | count }}. Ein Schritt, der viermal gezeigt und nie genommen wurde, fällt weg; wird kaum etwas genommen, zeigt die Leiste nur Minds Gedanken und einen Schritt."
 }

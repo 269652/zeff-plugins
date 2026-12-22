@@ -11,3 +11,7 @@ where you stopped (↩). × hides it for a day.
   hour: one question per page and hour at most. Without an AI, or when it fails, the bar shows `trail.next`'s steps.
 - **Built of the kit.** The manifest slot `bars` draws the block `proactive.bar` (in `proactive.package.json`, written from
   `blocks/bar.html` and `flows/ideas.json` by `build.mjs`) with the param `path`. The page *Quick steps* explains it.
+- **It learns from what you take.** Each step it shows is noted (the database *Quick steps shown*) and counts as taken when you open its
+  page within ten minutes. One shown four times and never taken is left out; what you did take is named to the model; when you take
+  hardly anything (fewer than 1 in 25), the strip gets quiet: Mind's thought and at most one step.
+- **Mind's thought in front.** With Mind installed, its newest thought (from *Mind's stream*, at most half an hour old) leads the strip, softly.

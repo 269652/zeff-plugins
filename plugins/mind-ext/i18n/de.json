@@ -12,5 +12,16 @@
   "The page you are at, the pages you usually go to next, what is due today and what agents ask you — their titles, never what is written on a page. A small AI model (Haiku, or the one you choose in Settings → AI → Mind) thinks about that, at most once per page and quarter of an hour. Everything it sent is listed in Settings → AI. Its buttons only lead to your own pages and todos; it does nothing by itself.": "Die Seite, auf der du bist, die Seiten, zu denen du meistens als Nächstes gehst, was heute fällig ist und was Agenten dich fragen — deren Titel, nie, was auf einer Seite steht. Ein kleines KI-Modell (Haiku oder das, das du in Einstellungen → KI → Mind wählst) denkt darüber nach, höchstens einmal pro Seite und Viertelstunde. Alles, was es geschickt hat, steht in Einstellungen → KI. Seine Knöpfe führen nur zu deinen eigenen Seiten und Todos; von selbst tut es nichts.",
   "Switching the AI on or off": "Die KI ein- oder ausschalten",
   "It may use the AI once it is installed. To stop that, open “Mind: what it thinks” below and take the AI away; it then only shows where you are and what is due.": "Nach der Installation darf es die KI benutzen. Willst du das nicht, öffne unten „Mind: was es denkt“ und nimm ihm die KI weg; dann zeigt es nur, wo du bist und was fällig ist.",
-  "A quiet mind in the header: what you seem to be doing right now, a thought that helps, quick steps.": "Ein stiller Begleiter in der Kopfzeile: was du gerade zu tun scheinst, ein hilfreicher Gedanke, schnelle Schritte."
+  "A quiet mind in the header: what you seem to be doing right now, a thought that helps, quick steps.": "Ein stiller Begleiter in der Kopfzeile: was du gerade zu tun scheinst, ein hilfreicher Gedanke, schnelle Schritte.",
+  "Work on it together": "Gemeinsam erledigen",
+  "✅ Go through my todos": "✅ Meine Todos durchgehen",
+  "One todo after the other, held in view; it asks when it isn't sure": "Ein Todo nach dem anderen, im Blick gehalten; es fragt, wenn es unsicher ist",
+  "👀 This page": "👀 Diese Seite",
+  "It points at what matters on this page": "Es zeigt, worauf es auf dieser Seite ankommt",
+  "Speak": "Sprechen",
+  "Say what to do": "Sag, was zu tun ist",
+  "… or type it": "… oder tippe es",
+  "Listen": "Anhören",
+  "Its stream today": "Sein Strom heute",
+  "In cowork (👥) it listens 30 seconds after it spoke — answer it out loud. ⇲ folds it into the button at the bottom right.": "Im Cowork (👥) hört es 30 Sekunden zu, nachdem es gesprochen hat — antworte laut. ⇲ klappt es in den Knopf unten rechts."
 }

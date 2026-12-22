@@ -1,8 +1,8 @@
 <data name="t" do="trail.next" with='{"path": {{ props.path | tojson }}, "max": 4}' hold="path"/>
 <data name="ai" flow="proactive.ideas" with='{"path": {{ props.path | tojson }}}'/>
-{{#if data.ai_status == 'ok' and data.ai.count}}
-<row gap=1 align=center wrap=false>
-  <small>✨ Next:</small>
+{{#if data.ai_status == 'ok' and (data.ai.thought or data.ai.count)}}
+<row gap=2 align=center wrap=false>
+  {{#if data.ai_status == 'ok' and data.ai.thought}}<small><muted>🧠 {{ data.ai.thought | truncate(120) }}</muted></small>{{/if}}
   {{#each data.ai.steps}}
   <button action="url" href="{{ href }}" label="{{ kind == 'resume' ? '↩ ' : '' }}{{ label | truncate(40) }}" tip="{{ why ? why : title }}" variant=chip/>
   {{/each}}

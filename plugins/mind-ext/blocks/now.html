@@ -1,11 +1,17 @@
+<state name="said" value=""/><state name="n" value="0"/>
 <data name="m" flow="mind.think" with='{"path": {{ props.path | tojson }}}'/>
+<data name="c" do="db.query" with='{"database": "@voice-ext.i2", "where": {"Conversation": "voice-{{ today() }}"}, "sort": "Run,Order", "limit": 400, "n": {{ state.n | tojson }}}' every=4/>
 <data name="s" do="db.query" with='{"database": "@mind-ext.i3", "where": {"Day": "{{ today() }}"}, "sort": "At", "limit": 400, "after": {{ data.m.thought | tojson }}}'/>
+<col gap=3>
 {{#if not data.m}}
 <row gap=2 align=center><spinner/><muted>Thinking about what you are doing …</muted></row>
 {{#else}}
-<col gap=3>
+<box tone=accent>
+<col gap=1>
 <small><muted>Right now</muted></small>
 <b>{{ data.m.focus }}</b>
+{{#if data.m.thought}}<thought text="{{ data.m.thought }}"/>{{/if}}
+{{#if data.m.needs}}<small>⚠️ {{ data.m.needs }}</small>{{/if}}
 {{#if data.m.actions}}
 <row gap=1 wrap=true>
   {{#each data.m.actions}}
@@ -13,18 +19,32 @@
   {{/each}}
 </row>
 {{/if}}
-{{#if data.m.needs}}<small>⚠️ {{ data.m.needs }}</small>{{/if}}
-<small><muted>Its stream today</muted></small>
+</col>
+</box>
+{{/if}}
+<small><muted>Work on it together</muted></small>
+<row gap=1 wrap=true>
+  <button action="say" chat="voice-ext.voice" key="voice-{{ today() }}" title="Voice" text="Go through my open todos with me, one by one: tick what is clearly done, dismiss what no longer applies, ask me when you are not sure. (I am on {{ props.path }})" label="✅ Go through my todos" variant=primary tip="One todo after the other, held in view; it asks when it isn't sure"/>
+  <button action="say" chat="voice-ext.voice" key="voice-{{ today() }}" title="Voice" text="Look at this page with me: point at what matters here and what I should do next. (I am on {{ props.path }})" label="👀 This page" tip="It points at what matters on this page"/>
+</row>
+<row gap=2 align=center wrap=false><voice bind="said" emit="heard" hints="Zeff, Todos" label="Speak" tip="Say what to do" wake=true cowork=true/></row>
+<on event="heard" action="say" chat="voice-ext.voice" key="voice-{{ today() }}" title="Voice" text="{{ state.said }} — (I am on {{ props.path }})"/>
+{{#if data.c.rows}}
+<timeline source="data.c.rows | where('Kind', 'message') | reverse | limit(8) | reverse" side="{{ Role == 'you' ? 'right' : 'left' }}" dot="{{ Role == 'you' ? 'indigo' : 'zinc' }}">
+<box tone="{{ Role == 'you' ? 'accent' : 'plain' }}"><markdown value="{{ Text }}"/></box>
+</timeline>
+{{/if}}
+<speak text="{{ data.c.rows | where('Kind', 'message') | where('Role', 'assistant') | pluck('Text') | last }}" auto=true label="Listen"/>
+<chat chat="voice-ext.voice" key="voice-{{ today() }}" title="Voice" placeholder="… or type it" write=true bump="n"/>
 {{#if data.s.rows}}
-<col gap=1 scroll=45 end=true>
-{{#each data.s.rows | reverse | limit(60) | reverse}}
+<fold label="Its stream today" store="mind-stream">
+<col gap=1 scroll=35 end=true>
+{{#each data.s.rows | reverse | limit(40) | reverse}}
 {{#if Kind == 'thought'}}<thought text="{{ Text }}" at="{{ At }}"/>{{#else}}<act kind="{{ Kind }}" text="{{ Text }}" at="{{ At }}" href="{{ Page }}"/>{{/if}}
 {{/each}}
 </col>
-{{#else}}
-{{#if data.m.thought}}<thought text="{{ data.m.thought }}"/>{{/if}}
+</fold>
 {{/if}}
-{{#if not data.m.ai}}<small><muted>Without the AI it only sees where you are and what is due. To let it think along: open the page Mind → “Mind: what it thinks” and allow it to use the AI.</muted></small>{{/if}}
-<small><muted>What it noticed, thought and did, as it works beside you. In cowork (👥 in the 🎙 panel) it speaks, asks and answers — what you say to it comes back here. What it sent to the AI: Settings → AI.</muted></small>
+{{#if data.m}}{{#if not data.m.ai}}<small><muted>Without the AI it only sees where you are and what is due. To let it think along: open the page Mind → “Mind: what it thinks” and allow it to use the AI.</muted></small>{{/if}}{{/if}}
+<small><muted>In cowork (👥) it listens 30 seconds after it spoke — answer it out loud. ⇲ folds it into the button at the bottom right.</muted></small>
 </col>
-{{/if}}

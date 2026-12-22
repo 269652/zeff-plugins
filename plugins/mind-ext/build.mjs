@@ -15,9 +15,9 @@ const heading = (t) => ({ type: "heading", attrs: { level: 2 }, content: [{ type
 const pkg = {
   format: 1,
   id: "mind-ext",
-  version: "0.4.1",
+  version: "0.5.0",
   name: "Mind",
-  description: "A quiet mind in the header: what you seem to be doing right now, a thought that helps, quick steps.",
+  description: "An assistant beside you: a sidebar that folds into a round button — what you seem to be doing, a thought that helps, and working through your todos with you.",
   icon: "🧠",
   localize: true,
   items: [
@@ -67,7 +67,7 @@ const pkg = {
       def: {
         name: "mind.now",
         title: "Mind: right now",
-        description: "What you seem to be doing, a thought, quick steps (the flow mind.think) — the header popover, drawn with the page you are at.",
+        description: "The sidebar: what you seem to be doing, a thought, quick steps (the flow mind.think), working through your todos with you (the Voice conversation) — drawn with the page you are at.",
         icon: "🧠",
         params: [{ name: "path", type: "text", required: true, help: "The address you are at" }],
         template: read("now"),

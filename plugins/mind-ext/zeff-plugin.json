@@ -2,8 +2,8 @@
   "$schema": "http://127.0.0.1:9333/ext/sdk/zeff-plugin.schema.json",
   "id": "mind-ext",
   "name": "Mind",
-  "version": "0.4.1",
-  "description": "A quiet mind in the header: 🧠 says what you seem to be doing right now, one thought that helps and a few quick steps — a current state that changes as you work, not a chat. A small AI model (Haiku by default) thinks from the page you are at, your usual next pages and what is due; its buttons only lead to your own pages and todos.",
+  "version": "0.5.0",
+  "description": "An assistant beside you on the page: a sidebar at the right that folds into a round button. It says what you seem to be doing and one thought that helps, and you work through things together — it goes through your todos with you, holding each in view, ticking what is settled and asking when unsure, through the Voice conversation (out loud in cowork). A small AI model (Haiku by default) thinks from the page you are at, your usual next pages and what is due.",
   "author": "Zeff",
   "keywords": ["mind", "proactive", "assistant", "thoughts", "quick actions", "focus"],
   "category": "ai",
@@ -13,7 +13,7 @@
   "contributes": {
     "workspacePackages": ["mind.package.json"],
     "locales": { "de": "i18n/de.json" },
-    "headerItems": [{ "id": "now", "icon": "🧠", "label": "Mind", "block": "mind.now", "status": { "flow": "mind.think", "live": true, "answer": "mind.answer" } }],
+    "headerItems": [{ "id": "now", "icon": "🧠", "label": "Mind", "block": "mind.now", "dock": true, "wake": ["hey zeff", "hallo zeff"], "status": { "flow": "mind.think", "live": true, "answer": "mind.answer" } }],
     "aiTasks": [{ "id": "think", "label": "Mind", "what": "Says what you seem to be doing, one helpful thought and quick steps — from the page you are at, your usual next pages and what is due. Short and frequent: a small model.", "idempotent": true, "small": true }]
   }
 }

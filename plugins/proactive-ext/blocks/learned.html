@@ -1,4 +1,5 @@
 <data name="t" do="trail.next" with='{"path": "/quick-steps-overview", "max": 1}'/>
+<data name="l" do="db.query" with='{"database": "@proactive-ext.i3", "sort": "-At", "limit": 400}'/>
 {{#if data.t.often}}
 <row gap=1 wrap=true>
   {{#each data.t.often}}
@@ -7,4 +8,7 @@
 </row>
 {{#else}}
 <text tone=muted>Nothing yet — Zeff needs a few days of you using it. Pages you open twice or more show up here, and in the strip.</text>
+{{/if}}
+{{#if data.l.rows}}
+<small><muted>Shown lately: {{ data.l.rows | count }} — taken: {{ data.l.rows | where('Taken', 'yes') | count }}. A step shown four times and never taken is left out; when hardly anything is taken, the strip shows only Mind's thought and one step.</muted></small>
 {{/if}}

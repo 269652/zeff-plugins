@@ -1,15 +1,66 @@
 {
   "name": "proactive.ideas",
   "title": "Quick steps: a small model's picks",
-  "description": "What would help right now, picked and named by the AI task proactive-ext.anticipate (Settings → AI: give it a small or local model) — only among the pages trail.next knows: where you usually go from here, where you stopped, what you open most. Asked at most once per page and hour (the task is idempotent and the prompt names the hour). Without the AI, or when it fails: no picks — the bar shows trail.next's own.",
-  "inputs": [{ "name": "path", "type": "text", "required": true }],
-  "requested": { "ai": true },
+  "description": "What would help right now, picked and named by the AI task proactive-ext.anticipate (Settings → AI: a small or local model) — only among the pages trail.next knows. It learns from what you take: each step shown is noted (Quick steps shown) and counted as taken when you open it within ten minutes; one shown four times and never taken is left out, and when hardly anything is taken the strip gets quiet (one step). In front, Mind's thought, when it is fresh. Asked at most once per page and hour. Without the AI: trail.next's steps, what was learned still applied.",
+  "inputs": [
+    {
+      "name": "path",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "requested": {
+    "ai": true
+  },
   "nodes": [
-    { "id": "t", "kind": "action", "action": "trail.next", "input": { "path": "{{ input.path }}", "max": 6 } },
+    {
+      "id": "t",
+      "kind": "action",
+      "action": "trail.next",
+      "input": {
+        "path": "{{ input.path }}",
+        "max": 6
+      }
+    },
+    {
+      "id": "rec",
+      "kind": "action",
+      "action": "screen.recent",
+      "onError": "continue",
+      "input": {
+        "limit": 100
+      }
+    },
+    {
+      "id": "log",
+      "kind": "action",
+      "action": "db.query",
+      "onError": "continue",
+      "input": {
+        "database": "@proactive-ext.i3",
+        "sort": "-At",
+        "limit": 400
+      }
+    },
+    {
+      "id": "mind",
+      "kind": "action",
+      "action": "db.query",
+      "onError": "continue",
+      "input": {
+        "database": "@mind-ext.i3",
+        "where": {
+          "Day": "{{ env.today }}",
+          "Kind": "thought"
+        },
+        "sort": "-At",
+        "limit": 1
+      }
+    },
     {
       "id": "c",
       "kind": "script",
-      "code": "const t = steps.t || {};\nconst here = t.here || { href: flowInput.path, title: flowInput.path };\nconst seen = new Set([here.href]);\nconst list = [];\nfor (const s of [...(t.steps || []), ...(t.often || [])]) {\n  if (!s.href || seen.has(s.href)) continue;\n  seen.add(s.href);\n  list.push({ href: s.href, title: s.title, kind: s.kind, n: s.n });\n}\nconst cands = list.slice(0, 10);\nconst why = (s) => s.kind === 'resume' ? 'where they stopped last time' : s.kind === 'next' ? 'usually opened next from here (' + s.n + ' times)' : 'opened ' + s.n + ' times lately';\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst prompt = [\n  'You help someone using Zeff, the app where they keep their work. Suggest the quick steps that would help them most right now.',\n  'They are at: ' + here.title + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + env.hour + ' o\\'clock.',\n  'Pages they could go to (address — title — why it is a candidate):',\n  ...cands.map((s) => '- ' + s.href + ' — ' + s.title + ' — ' + why(s)),\n  'Pick at most 3, the most helpful first; leave out what would not help now. Use only the addresses listed above.',\n  'label: 2 to 4 words saying what they would do there (not only the page name), in the language of the titles. why: one short sentence.',\n].join('\\n');\nreturn { list: cands, ask: cands.length >= 2, prompt };"
+      "code": "const t = steps.t || {};\nconst here = t.here || { href: flowInput.path, title: flowInput.path };\nconst now = Date.parse(env.now);\nconst WAIT = 10 * 60e3;\n// What was offered and whether it was taken: an offer counts as taken when its page was opened within ten minutes after it (screen.recent:\n// the last visit of each address), judged once it is ten minutes old and kept in the row.\nconst visits = new Map(((steps.rec && steps.rec.pages) || []).map((p) => [p.path, Date.parse(p.at)]));\nconst rows = (steps.log && steps.log.rows) || [];\nconst judged = [];\nconst stats = {};\nfor (const r of rows) {\n  const at = Date.parse(r.At);\n  if (!r.Href || isNaN(at)) continue;\n  let took = r.Taken || '';\n  if (!took && now - at > WAIT) {\n    const v = visits.get(r.Href);\n    took = v && v > at && v - at <= WAIT ? 'yes' : 'no';\n    judged.push({ row: r.id, values: { Taken: took } });\n  }\n  if (!took) continue;\n  const s = (stats[r.Href] = stats[r.Href] || { offered: 0, taken: 0, title: r.Title || r.Href });\n  s.offered++;\n  if (took === 'yes') s.taken++;\n}\nconst all = Object.values(stats);\nconst offered = all.reduce((n, s) => n + s.offered, 0);\nconst taken = all.reduce((n, s) => n + s.taken, 0);\n// Learned: a step shown four times and never taken is left out; when hardly anything is taken the strip gets quiet — one step, Mind's thought first.\nconst dropped = new Set(Object.keys(stats).filter((h) => stats[h].offered >= 4 && stats[h].taken === 0));\nconst quiet = offered >= 25 && taken / offered < 0.04;\nconst max = quiet ? 1 : 3;\nconst seen = new Set([here.href]);\nconst list = [];\nfor (const s of [...(t.steps || []), ...(t.often || [])]) {\n  if (!s.href || seen.has(s.href) || dropped.has(s.href)) continue;\n  seen.add(s.href);\n  list.push({ href: s.href, title: s.title, kind: s.kind, n: s.n });\n}\nconst cands = list.slice(0, 10);\nconst why = (s) => (s.kind === 'resume' ? 'where they stopped last time' : s.kind === 'next' ? 'usually opened next from here (' + s.n + ' times)' : 'opened ' + s.n + ' times lately');\nconst liked = Object.keys(stats).filter((h) => stats[h].taken > 0).slice(0, 5);\nconst ignored = Object.keys(stats).filter((h) => stats[h].offered >= 2 && stats[h].taken === 0 && !dropped.has(h)).slice(0, 5);\nconst days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];\nconst prompt = [\n  'You help someone using Zeff, the app where they keep their work. Suggest the quick steps that would help them most right now.',\n  'They are at: ' + here.title + ' (' + here.href + '). It is ' + days[env.weekday] + ', ' + env.hour + \" o'clock.\",\n  'Pages they could go to (address — title — why it is a candidate):',\n  ...cands.map((s) => '- ' + s.href + ' — ' + s.title + ' — ' + why(s)),\n  ...(liked.length ? ['They did take these when suggested: ' + liked.join(', ') + '.'] : []),\n  ...(ignored.length ? ['Suggested before and ignored (only pick one of these if it clearly fits now): ' + ignored.join(', ') + '.'] : []),\n  'Pick at most ' + max + ', the most helpful first; leave out what would not help now — none is a fine answer. Use only the addresses listed above.',\n  'label: 2 to 4 words saying what they would do there (not only the page name), in the language of the titles. why: one short sentence.',\n].join('\\n');\n// Mind's thought (its stream, if it is there): a soft line in front, when it is fresh.\nconst m = steps.mind && steps.mind.rows && steps.mind.rows[0];\nconst thought = m && m.Text && now - Date.parse(m.At) < 30 * 60e3 ? String(m.Text) : '';\nconst recent = rows.filter((r) => r.Page === here.href && now - Date.parse(r.At) < 60 * 60e3).map((r) => r.Href);\nreturn { list: cands, ask: cands.length >= 2, prompt, max, quiet, thought, judged, recent, here: here.href, learned: { offered, taken, dropped: dropped.size } };\n"
     },
     {
       "id": "maybe",
@@ -33,12 +84,28 @@
                   "maxItems": 3,
                   "items": {
                     "type": "object",
-                    "properties": { "href": { "type": "string", "description": "One of the addresses listed" }, "label": { "type": "string" }, "why": { "type": "string" } },
-                    "required": ["href", "label"]
+                    "properties": {
+                      "href": {
+                        "type": "string",
+                        "description": "One of the addresses listed"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "why": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "href",
+                      "label"
+                    ]
                   }
                 }
               },
-              "required": ["steps"]
+              "required": [
+                "steps"
+              ]
             }
           }
         }
@@ -48,7 +115,42 @@
     {
       "id": "out",
       "kind": "script",
-      "code": "const list = (steps.c && steps.c.list) || [];\nconst said = steps.ai && Array.isArray(steps.ai.steps) ? steps.ai.steps : [];\nconst picked = [];\nfor (const s of said) {\n  const c = list.find((x) => s && x.href === s.href);\n  if (!c || picked.some((p) => p.href === c.href)) continue;\n  picked.push({ href: c.href, title: c.title, kind: c.kind, label: String(s.label || c.title).slice(0, 40), why: String(s.why || '').slice(0, 160) });\n  if (picked.length >= 3) break;\n}\nreturn { steps: picked, count: picked.length };"
+      "code": "const c = steps.c || {};\nconst list = c.list || [];\nconst said = steps.ai && Array.isArray(steps.ai.steps) ? steps.ai.steps : null;\nconst max = c.max || 3;\nconst picked = [];\nif (said) {\n  for (const s of said) {\n    const x = list.find((y) => s && y.href === s.href);\n    if (!x || picked.some((p) => p.href === x.href)) continue;\n    picked.push({ href: x.href, title: x.title, kind: x.kind, label: String(s.label || x.title).slice(0, 40), why: String(s.why || '').slice(0, 160) });\n    if (picked.length >= max) break;\n  }\n} else {\n  // (no AI or it failed: the trail's own, what was learned still applied)\n  for (const x of list.filter((y) => y.kind !== 'often').slice(0, max)) picked.push({ href: x.href, title: x.title, kind: x.kind, label: String(x.title).slice(0, 40), why: x.kind === 'resume' ? 'Where you stopped last time' : 'You usually go here next' });\n}\n// What is shown is noted (once an hour per page and step), to learn from what is taken.\nconst offers = picked.filter((p) => !(c.recent || []).includes(p.href)).map((p) => ({ Href: p.href, Title: p.label, Page: c.here, At: env.now, Day: env.today }));\nreturn { steps: picked, count: picked.length, quiet: !!c.quiet, thought: c.thought || '', learned: c.learned, offers, judged: c.judged || [] };\n"
+    },
+    {
+      "id": "note",
+      "kind": "foreach",
+      "items": "steps.out.offers",
+      "nodes": [
+        {
+          "id": "add",
+          "kind": "action",
+          "action": "db.add",
+          "onError": "continue",
+          "input": {
+            "database": "@proactive-ext.i3",
+            "title": "{{ item.Title }}",
+            "values": "{{ item }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "kind": "foreach",
+      "items": "steps.out.judged",
+      "nodes": [
+        {
+          "id": "set",
+          "kind": "action",
+          "action": "db.update",
+          "onError": "continue",
+          "input": {
+            "row": "{{ item.row }}",
+            "values": "{{ item.values }}"
+          }
+        }
+      ]
     }
   ],
   "output": "{{ steps.out }}"

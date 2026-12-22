@@ -15,7 +15,7 @@ const use = (block, params = {}) => ({ type: "zeffBlock", attrs: { block, params
 const pkg = {
   format: 1,
   id: "proactive-ext",
-  version: "0.2.2",
+  version: "0.3.0",
   name: "Quick steps",
   description: "A strip under the header with what you usually do next, read from what you did.",
   icon: "✨",
@@ -40,13 +40,31 @@ const pkg = {
       },
     },
     { id: "i2", parent: "i1", kind: "page", title: "Quick steps: a small model's picks", icon: "⚡", flow: flow("ideas") },
+    {
+      id: "i3",
+      parent: "i1",
+      kind: "database",
+      title: "Quick steps shown",
+      icon: "👁️",
+      schema: {
+        titleName: "Step",
+        properties: [
+          { id: "href", name: "Href", type: "text" },
+          { id: "page", name: "Page", type: "text" },
+          { id: "at", name: "At", type: "text" },
+          { id: "day", name: "Day", type: "text" },
+          { id: "taken", name: "Taken", type: "select", options: [{ id: "o0", name: "yes", color: "green" }, { id: "o1", name: "no", color: "gray" }] },
+        ],
+        views: [{ id: "table", name: "What was shown, and taken", type: "table", filter: { op: "and", rules: [] }, sorts: [], hidden: [] }],
+      },
+    },
   ],
   blocks: [
     {
       def: {
         name: "proactive.bar",
         title: "Quick steps",
-        description: "Where you usually go from the page you are at: the small model's picks (the flow proactive.ideas) when there is an AI, else trail.next's — a chip for each, ↩ for where you stopped last time. Draws nothing until there is a habit.",
+        description: "Mind's thought, softly, and the steps that would help from the page you are at (the flow proactive.ideas: the small model's picks, else trail.next's) — learning from what you take: what you never take is left out, and it gets quiet when you take hardly anything.",
         icon: "✨",
         params: [{ name: "path", type: "text", required: true, help: "The address you are at" }],
         template: read("bar"),
